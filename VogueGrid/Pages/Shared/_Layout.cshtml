@@ -1,0 +1,145 @@
+﻿@using Microsoft.AspNetCore.Http
+@{
+    var role = Context.Session.GetString("UserRole");
+    var userName = Context.Session.GetString("UserName");
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - VogueGrid</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <style>
+        body {
+            background: radial-gradient(circle at 20% 80%, rgba(235, 87, 87, 0.55), transparent 45%), radial-gradient(circle at 85% 30%, rgba(242, 153, 74, 0.50), transparent 50%), linear-gradient(160deg, #163840 0%, #1f4e5b 45%, #102a33 100%), url('/images/login-bg.jpg') center/cover no-repeat fixed !important;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .glass-navbar {
+            background: rgba(255, 255, 255, 0.08) !important;
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+        }
+
+            .glass-navbar .navbar-brand {
+                color: #ffffff !important;
+                font-weight: 700;
+                letter-spacing: 0.6px;
+            }
+
+            .glass-navbar .nav-link {
+                color: rgba(255, 255, 255, 0.88) !important;
+                font-size: 0.9rem;
+                font-weight: 500;
+                border-radius: 20px;
+                padding: 0.42rem 0.85rem !important;
+                transition: background 0.2s ease, color 0.2s ease;
+            }
+
+                .glass-navbar .nav-link:hover {
+                    background: rgba(255, 255, 255, 0.16);
+                    color: #ffffff !important;
+                }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1.5px solid rgba(255, 255, 255, 0.55);
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+            color: #ffffff;
+        }
+
+        .glass-pill-btn {
+            background: #ffffff;
+            color: #111111;
+            border: none;
+            border-radius: 30px;
+            font-weight: 600;
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+            .glass-pill-btn:hover {
+                background: #f1f1f1;
+                color: #111111;
+                transform: translateY(-1px);
+            }
+
+        .glass-outline-btn {
+            background: transparent;
+            color: #ffffff;
+            border: 1.5px solid rgba(255, 255, 255, 0.75);
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+            .glass-outline-btn:hover {
+                background: rgba(255, 255, 255, 0.16);
+                color: #ffffff;
+            }
+    </style>
+</head>
+<body>
+    <header>
+        <nav class="navbar navbar-expand-lg navbar-dark glass-navbar mb-4">
+            <div class="container">
+                <a class="navbar-brand" asp-page="/Index">VogueGrid</a>
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav me-auto gap-1">
+                        @if (role == "Customer")
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Customer/Catalog">C02: Catalog</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Customer/ProductDetails">C03: Product Details</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Customer/Checkout">C04: Cart &amp; Checkout</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Customer/MyOrders">C05: My Orders</a></li>
+                        }
+                        else if (role == "Associate")
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Associate/OrdersPOS">S01: Orders &amp; POS</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Associate/BranchStock">S02: Branch Stock</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Associate/ReturnsQueue">S03: Returns Queue</a></li>
+                        }
+                        else if (role == "Admin")
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Admin/Dashboard">A01: Dashboard</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Admin/ManageUsers">A02: Users &amp; Branches</a></li>
+                            <li class="nav-item"><a class="nav-link" asp-page="/Admin/ManageCatalog">A03: Catalog &amp; Stock</a></li>
+                        }
+                        else
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-page="/Index">C01: Login / Register</a></li>
+                        }
+                    </ul>
+
+                    @if (!string.IsNullOrEmpty(role))
+                    {
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="small" style="color: rgba(255,255,255,0.85);">
+                                @userName <span class="badge rounded-pill ms-1" style="background: rgba(255,255,255,0.2);">@role</span>
+                            </span>
+                            <a asp-page="/Index" asp-page-handler="Logout" class="btn glass-outline-btn btn-sm px-3">Logout</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container pb-5">
+        <main role="main">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

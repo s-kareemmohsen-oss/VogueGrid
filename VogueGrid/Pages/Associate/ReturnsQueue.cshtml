@@ -1,0 +1,258 @@
+﻿@page
+@model VogueGrid.Pages.Associate.ReturnsQueueModel
+@{
+}
+<style>
+    .returns-glass-card {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1.5px solid rgba(255, 255, 255, 0.65);
+        border-radius: 22px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        color: #ffffff;
+    }
+
+    .glass-underline-field {
+        position: relative;
+        margin-bottom: 0;
+    }
+
+        .glass-underline-field select,
+        .glass-underline-input {
+            width: 100%;
+            background: transparent !important;
+            border: none;
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.85);
+            border-radius: 0;
+            padding: 0.45rem 0.2rem;
+            color: #ffffff !important;
+            font-size: 0.95rem;
+            outline: none;
+            box-shadow: none !important;
+        }
+
+            .glass-underline-field select option {
+                background-color: #163840;
+                color: #ffffff;
+            }
+
+        .glass-underline-field label {
+            display: block;
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 0.15rem;
+        }
+
+    .glass-white-pill {
+        background: #ffffff;
+        color: #111111;
+        border: none;
+        border-radius: 30px;
+        font-weight: 600;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+        .glass-white-pill:hover {
+            background: #f1f1f1;
+            color: #111111;
+            transform: translateY(-1px);
+        }
+
+    .glass-ghost-pill {
+        background: transparent;
+        color: #ffffff;
+        border: 1.5px solid rgba(255, 255, 255, 0.75);
+        border-radius: 30px;
+        font-weight: 500;
+        transition: background 0.15s ease;
+    }
+
+        .glass-ghost-pill:hover {
+            background: rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+        }
+
+    .glass-danger-pill {
+        background: rgba(220, 53, 69, 0.22);
+        color: #ffb3ba;
+        border: 1.5px solid rgba(255, 130, 140, 0.75);
+        border-radius: 30px;
+        font-weight: 600;
+    }
+
+        .glass-danger-pill:hover {
+            background: rgba(220, 53, 69, 0.45);
+            color: #ffffff;
+        }
+
+    .glass-queue-table {
+        color: #ffffff !important;
+        margin-bottom: 0;
+    }
+
+        .glass-queue-table thead th {
+            background: rgba(255, 255, 255, 0.12);
+            color: rgba(255, 255, 255, 0.95);
+            border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 0.95rem 0.85rem;
+        }
+
+        .glass-queue-table tbody td {
+            background: transparent !important;
+            color: rgba(255, 255, 255, 0.92);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 0.9rem 0.85rem;
+        }
+
+        .glass-queue-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .glass-queue-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.08) !important;
+        }
+
+    .sku-tag {
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+        padding: 0.22rem 0.65rem;
+        border-radius: 20px;
+        font-family: monospace;
+        font-size: 0.84rem;
+    }
+</style>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+        <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.5);">
+            S03 / SALES ASSOCIATE PORTAL
+        </span>
+        <h2 class="fw-bold mb-0">Returns &amp; Exchanges Queue</h2>
+        <small style="color: rgba(255,255,255,0.82);">
+            Assigned branch: <strong>@Model.AssignedBranch</strong>
+        </small>
+    </div>
+    <div class="d-flex gap-2">
+        <a asp-page="/Associate/OrdersPOS" class="btn glass-ghost-pill btn-sm px-3">Orders &amp; POS (S01)</a>
+        <a asp-page="/Associate/BranchStock" class="btn glass-ghost-pill btn-sm px-3">Branch Stock (S02)</a>
+    </div>
+</div>
+
+@if (!string.IsNullOrEmpty(Model.ActionMessage))
+{
+    <div class="alert alert-light alert-dismissible fade show py-2 px-4 mb-4 rounded-pill shadow-sm" role="alert">
+        @Model.ActionMessage
+        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="returns-glass-card p-4 mb-4">
+    <form method="get" class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <div class="glass-underline-field">
+                <label>Filter by Request Status</label>
+                <select asp-for="StatusFilter">
+                    <option value="">All Requests</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-5 d-flex gap-2">
+            <button type="submit" class="btn glass-white-pill px-4 py-2">Apply Filter</button>
+            <a asp-page="/Associate/ReturnsQueue" class="btn glass-ghost-pill px-4 py-2">Reset</a>
+        </div>
+    </form>
+</div>
+
+<div class="returns-glass-card overflow-hidden">
+    <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="border-bottom: 1.5px solid rgba(255,255,255,0.35);">
+        <h5 class="mb-0 fw-semibold">Branch Return / Exchange Requests</h5>
+        <span class="small" style="color: rgba(255,255,255,0.82);">Showing @Model.Requests.Count request(s)</span>
+    </div>
+
+    <div class="table-responsive">
+        <table class="table glass-queue-table align-middle">
+            <thead>
+                <tr>
+                    <th>Return ID</th>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Returned SKU</th>
+                    <th>Type</th>
+                    <th>Qty</th>
+                    <th>Reason</th>
+                    <th>Request Date</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Requests)
+                {
+                    <tr>
+                        <td class="fw-semibold">#@r.Return_ID</td>
+                        <td>#@r.Order_ID</td>
+                        <td>@r.CustomerName</td>
+                        <td><span class="sku-tag">@r.SKU</span></td>
+                        <td>
+                            <span class="badge rounded-pill px-3" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.5);">
+                                @r.Request_Type
+                            </span>
+                        </td>
+                        <td>@r.Quantity</td>
+                        <td class="small" style="color: rgba(255,255,255,0.85);">@r.Reason</td>
+                        <td class="small">@r.Request_Date.ToString("yyyy-MM-dd HH:mm")</td>
+                        <td>
+                            @if (r.Request_Status == "Pending")
+                            {
+                                <span class="badge rounded-pill px-3" style="background: rgba(255, 193, 7, 0.28); border: 1px solid #ffd54f; color: #fff3cd;">Pending</span>
+                            }
+                            else if (r.Request_Status == "Approved")
+                            {
+                                <span class="badge rounded-pill px-3" style="background: rgba(40, 167, 69, 0.32); border: 1px solid #75b798; color: #d1e7dd;">Approved</span>
+                            }
+                            else
+                            {
+                                <span class="badge rounded-pill px-3" style="background: rgba(220, 53, 69, 0.32); border: 1px solid #ea868f; color: #f8d7da;">Rejected</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            @if (r.Request_Status == "Pending")
+                            {
+                                <form method="post" class="d-inline-flex gap-2 align-items-center">
+                                    <input type="hidden" name="returnId" value="@r.Return_ID" />
+                                    <input type="hidden" name="sku" value="@r.SKU" />
+                                    <input type="hidden" name="qty" value="@r.Quantity" />
+                                    <input type="hidden" name="requestType" value="@r.Request_Type" />
+
+                                    @if (r.Request_Type == "Exchange")
+                                    {
+                                        <input type="text" name="replacementSku" value="SKU-002"
+                                               class="glass-underline-input text-center" style="width: 88px;"
+                                               title="Replacement SKU (S03-4)" />
+                                    }
+
+                                    <button type="submit" asp-page-handler="Approve" class="btn glass-white-pill btn-sm px-3">Approve</button>
+                                    <button type="submit" asp-page-handler="Reject" class="btn glass-danger-pill btn-sm px-3">Reject</button>
+                                    <button type="submit" asp-page-handler="Delete" class="btn glass-ghost-pill btn-sm px-3" title="Delete Pending Request (S03-5)">Delete</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="small" style="color: rgba(255,255,255,0.6);">Processed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

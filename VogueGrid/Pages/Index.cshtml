@@ -1,0 +1,266 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Home page";
+}
+
+
+<style>
+    body {
+        background:
+            radial-gradient(circle at 20% 80%, rgba(235, 87, 87, 0.55), transparent 45%),
+            radial-gradient(circle at 85% 30%, rgba(242, 153, 74, 0.50), transparent 50%),
+            linear-gradient(160deg, #163840 0%, #1f4e5b 45%, #102a33 100%),
+            url('/images/login-bg.jpg') center/cover no-repeat fixed !important;
+        min-height: 100vh;
+    }
+
+    .glass-wrapper {
+        min-height: calc(100vh - 110px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1.5rem 1rem;
+    }
+
+    .glass-card {
+        width: 100%;
+        max-width: 420px;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1.5px solid rgba(255, 255, 255, 0.65);
+        border-radius: 22px;
+        padding: 2.6rem 2.3rem;
+        color: #ffffff;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+        transition: max-width 0.25s ease;
+    }
+
+    .glass-card.register-mode {
+        max-width: 650px;
+    }
+
+    .glass-title {
+        font-size: 2rem;
+        font-weight: 700;
+        text-align: center;
+        margin-bottom: 2rem;
+        letter-spacing: 0.5px;
+    }
+
+  
+    .glass-field {
+        position: relative;
+        margin-bottom: 1.75rem;
+    }
+
+    .glass-field input,
+    .glass-field select {
+        width: 100%;
+        background: transparent !important;
+        border: none;
+        border-bottom: 1.5px solid rgba(255, 255, 255, 0.85);
+        border-radius: 0;
+        padding: 0.55rem 0.15rem;
+        color: #ffffff !important;
+        font-size: 0.98rem;
+        outline: none;
+        box-shadow: none !important;
+    }
+
+    .glass-field select option {
+        background-color: #163840;
+        color: #ffffff;
+    }
+
+    .glass-field label {
+        position: absolute;
+        left: 0.15rem;
+        top: 0.55rem;
+        color: rgba(255, 255, 255, 0.9);
+        font-size: 0.98rem;
+        pointer-events: none;
+        transition: all 0.2s ease;
+    }
+
+    .glass-field input:focus ~ label,
+    .glass-field input:not(:placeholder-shown) ~ label,
+    .glass-field select:focus ~ label,
+    .glass-field select.has-value ~ label {
+        top: -0.95rem;
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.8);
+    }
+
+    .glass-options {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.88rem;
+        margin-bottom: 1.6rem;
+    }
+
+    .glass-options a,
+    .glass-footer a {
+        color: #ffffff;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .glass-options a:hover,
+    .glass-footer a:hover {
+        text-decoration: underline;
+    }
+
+    .glass-btn {
+        width: 100%;
+        background: #ffffff;
+        color: #111111;
+        border: none;
+        border-radius: 30px;
+        padding: 0.78rem 1rem;
+        font-size: 1.02rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+
+    .glass-btn:hover {
+        background: #f1f1f1;
+        transform: translateY(-1px);
+    }
+
+    .glass-footer {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.92);
+    }
+</style>
+
+<div class="glass-wrapper">
+    <div class="glass-card @(Model.ShowRegister ? "register-mode" : "")">
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="alert alert-danger alert-dismissible fade show py-2 px-3 mb-3 small" role="alert">
+                @Model.ErrorMessage
+                <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
+            </div>
+        }
+
+        @if (!Model.ShowRegister)
+        {
+            <h2 class="glass-title">Login</h2>
+
+            <form method="post" asp-page-handler="Login">
+                <div class="glass-field">
+                    <input asp-for="LoginEmail" type="email" placeholder=" " required />
+                    <label>Email</label>
+                </div>
+
+                <div class="glass-field">
+                    <input asp-for="LoginPassword" type="password" placeholder=" " required />
+                    <label>Password</label>
+                </div>
+
+                <div class="glass-options">
+                    <label class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
+                        <input type="checkbox" class="form-check-input mt-0" checked />
+                        <span>Remember me</span>
+                    </label>
+                    <a href="#">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="glass-btn">Login</button>
+            </form>
+
+            <div class="glass-footer">
+                Don't have an account? <a asp-page="/Index" asp-route-ShowRegister="true">Register</a>
+            </div>
+        }
+        else
+        {
+            <h2 class="glass-title">Register</h2>
+
+            <form method="post" asp-page-handler="Register">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="glass-field">
+                            <input asp-for="FirstName" placeholder=" " required />
+                            <label>First Name *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-field">
+                            <input asp-for="LastName" placeholder=" " />
+                            <label>Last Name</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-field">
+                            <input asp-for="Username" placeholder=" " required />
+                            <label>Username *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="glass-field">
+                            <input asp-for="PhoneNumber" placeholder=" " required />
+                            <label>Phone Number *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="glass-field">
+                            <input asp-for="Email" type="email" placeholder=" " required />
+                            <label>Email *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-field">
+                            <select asp-for="PreferredSize" class="has-value">
+                                <option value="XS">XS</option>
+                                <option value="S">S</option>
+                                <option value="M" selected>M</option>
+                                <option value="L">L</option>
+                                <option value="XL">XL</option>
+                            </select>
+                            <label>Preferred Size</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="glass-field">
+                            <input asp-for="Password" type="password" placeholder=" " required />
+                            <label>Password *</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-field mb-2">
+                            <input asp-for="AddressCity" placeholder=" " />
+                            <label>City</label>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="glass-field mb-2">
+                            <input asp-for="AddressStreet" placeholder=" " />
+                            <label>Street</label>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="glass-field mb-2">
+                            <input asp-for="BuildingNo" placeholder=" " />
+                            <label>Building No.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="glass-btn mt-3">Create Account</button>
+            </form>
+
+            <div class="glass-footer">
+                Already have an account? <a asp-page="/Index">Login</a>
+            </div>
+        }
+
+    </div>
+</div>
