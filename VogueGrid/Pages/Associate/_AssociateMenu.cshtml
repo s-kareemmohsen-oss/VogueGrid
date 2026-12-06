@@ -1,0 +1,13 @@
+@model string
+@* Sales associate side menu. Model = active screen code: "S01", "S02", "S03" *@
+<nav class="assoc-menu">
+    <div class="assoc-menu-title">Sales associate menu</div>
+    <a href="/Associate/OrdersPOS" class="@(Model == "S01" ? "active" : "")">
+        @(Model == "S01" ? "[active] " : "")Orders dashboard → S01
+    </a>
+    <a href="/Associate/BranchStock" class="@(Model == "S02" ? "active" : "")">
+        @(Model == "S02" ? "[active] " : "")Branch stock → S02
+    </a>
+    <a href="/Associate/ReturnsQueue" class="@(Model == "S03" ? "active" : "")">Returns queue → S03</a>
+    <a href="/">Logout → C01</a>
+</nav>

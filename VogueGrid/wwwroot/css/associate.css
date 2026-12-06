@@ -1,0 +1,221 @@
+﻿/* Sales Associate screens (S01, S02) */
+.assoc-shell {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+.assoc-menu {
+    width: 200px;
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.assoc-menu-title {
+    font-size: .8rem;
+    font-style: italic;
+    color: #666;
+}
+
+.assoc-menu a {
+    border: 1px solid #333;
+    padding: 8px 10px;
+    text-decoration: none;
+    color: #111;
+    font-size: .9rem;
+    background: #fff;
+}
+
+    .assoc-menu a.active {
+        font-weight: 600;
+        background: #eee;
+    }
+
+.assoc-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.assoc-crumb {
+    font-size: .75rem;
+    color: #666;
+    letter-spacing: .03em;
+}
+
+.assoc-card {
+    border: 1px solid #999;
+    padding: 14px 16px;
+    margin: 14px 0;
+    background: #fff;
+}
+
+    .assoc-card h2 {
+        font-size: 1.05rem;
+        margin: 0 0 10px;
+    }
+
+.assoc-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    margin: 8px 0;
+}
+
+    .assoc-row label {
+        display: flex;
+        flex-direction: column;
+        font-size: .8rem;
+        gap: 4px;
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .assoc-row input, .assoc-row select {
+        padding: 6px 8px;
+        border: 1px solid #777;
+        font-size: .9rem;
+    }
+
+        .assoc-row input[readonly] {
+            background: #eee;
+            color: #444;
+        }
+
+.assoc-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 10px 0;
+}
+
+.btn {
+    border: 1px solid #333;
+    background: #fff;
+    padding: 6px 12px;
+    font-size: .85rem;
+    cursor: pointer;
+    text-decoration: none;
+    color: #111;
+    display: inline-block;
+}
+
+    .btn.sm {
+        padding: 3px 8px;
+        font-size: .8rem;
+    }
+
+    .btn:hover {
+        background: #f0f0f0;
+    }
+
+.assoc-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0;
+    font-size: .85rem;
+}
+
+    .assoc-table th, .assoc-table td {
+        border: 1px solid #999;
+        padding: 6px 8px;
+        text-align: left;
+    }
+
+    .assoc-table th {
+        background: #eee;
+    }
+
+    .assoc-table tr.sel td {
+        background: #f6f6ff;
+    }
+
+    .assoc-table tr.low td {
+        background: #fff4f2;
+    }
+
+.assoc-stat {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid #ddd;
+    font-size: .9rem;
+}
+
+    .assoc-stat:last-child {
+        border-bottom: 0;
+    }
+
+.assoc-total {
+    text-align: right;
+    font-size: 1rem;
+    margin: 8px 0;
+}
+
+.assoc-alert {
+    padding: 8px 12px;
+    margin: 10px 0;
+    border: 1px solid;
+    font-size: .9rem;
+}
+
+    .assoc-alert.ok {
+        border-color: #2e7d32;
+        background: #edf7ee;
+    }
+
+    .assoc-alert.err {
+        border-color: #c62828;
+        background: #fdeeee;
+    }
+
+.muted {
+    color: #666;
+}
+
+.small {
+    font-size: .8rem;
+}
+
+@media (max-width: 800px) {
+    .assoc-shell {
+        flex-direction: column;
+    }
+
+    .assoc-menu {
+        width: 100%;
+    }
+}
+/* Fix: dark site theme makes text white inside the white cards */
+.assoc-card, .assoc-card * {
+    color: #111;
+}
+
+    .assoc-card .muted {
+        color: #666;
+    }
+
+    .assoc-card input, .assoc-card select {
+        background: #fff;
+        color: #111;
+    }
+
+        .assoc-card input[readonly] {
+            background: #eee;
+            color: #444;
+        }
+
+    .assoc-card .btn {
+        background: #fff;
+        color: #111;
+    }
+
+.assoc-alert {
+    color: #111;
+}
+
+.assoc-main > .muted {
+    color: #ddd;
+}

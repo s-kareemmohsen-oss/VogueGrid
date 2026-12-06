@@ -1,4 +1,98 @@
 ﻿@page
 @model VogueGrid.Pages.Associate.BranchStockModel
 @{
+    ViewData["Title"] = "Branch stock";
 }
+
+<link rel="stylesheet" href="~/css/associate.css" asp-append-version="true" />
+
+<div class="assoc-shell">
+    <partial name="_AssociateMenu" model="@("S02")" />
+
+    <main class="assoc-main">
+        <div class="assoc-crumb">S02 / SALES ASSOCIATE DESKTOP</div>
+        <h1>Branch stock</h1>
+        <p>Assigned branch: @Model.Branch.Name [read-only]. View variant quantities and reorder warnings.</p>
+
+        <section class="assoc-card">
+            <h2>Stock filters</h2>
+            <form method="get" id="stockFilter" class="assoc-row">
+                <label>Category
+                    <select name="Category">
+                        <option value="">All categories</option>
+                        @foreach (var c in Model.Categories)
+                        {
+                            <option value="@c" selected="@(c == Model.Category)">@c</option>
+                        }
+                    </select>
+                </label>
+                <label>Variant / SKU
+                    <select name="Variant">
+                        <option value="">All variants</option>
+                        @foreach (var v in Model.Variants)
+                        {
+                            <option value="@v.Sku" selected="@(v.Sku == Model.Variant)">@v.Label</option>
+                        }
+                    </select>
+                </label>
+                <label>Size
+                    <select name="Size">
+                        <option value="">All sizes</option>
+                        @foreach (var s in Model.Sizes)
+                        {
+                            <option value="@s" selected="@(s == Model.Size)">@s</option>
+                        }
+                    </select>
+                </label>
+                <label>Color
+                    <select name="Color">
+                        <option value="">All colors</option>
+                        @foreach (var c in Model.Colors)
+                        {
+                            <option value="@c" selected="@(c == Model.Color)">@c</option>
+                        }
+                    </select>
+                </label>
+            </form>
+            <div class="assoc-actions">
+                <button type="submit" form="stockFilter" class="btn">Apply filters</button>
+                <a class="btn" asp-page="./BranchStock">Reset filters</a>
+            </div>
+        </section>
+
+        <section class="assoc-card">
+            <h2>@Model.Branch.Name · Variant stock</h2>
+            <table class="assoc-table">
+                <thead>
+                    <tr><th>SKU</th><th>Item</th><th>Color</th><th>Size</th><th>Quantity</th><th>Reorder threshold</th><th>Stock notice</th></tr>
+                </thead>
+                <tbody>
+                @foreach (var s in Model.Rows)
+                {
+                    <tr class="@(s.IsLow ? "low" : "")">
+                        <td>@s.Sku</td>
+                        <td>@s.ItemName</td>
+                        <td>@s.Color</td>
+                        <td>@s.Size</td>
+                        <td>@s.Quantity</td>
+                        <td>@s.ReorderThreshold</td>
+                        <td>@(s.IsLow ? "WARNING · Low stock" : "Above threshold")</td>
+                    </tr>
+                }
+                @if (!Model.Rows.Any())
+                {
+                    <tr><td colspan="7" class="muted">No variants match the filters.</td></tr>
+                }
+                </tbody>
+            </table>
+            <p class="muted small">WARNING means quantity is below the reorder threshold. Stock editing is available to admins.</p>
+        </section>
+
+        <div class="assoc-actions">
+            <a class="btn" asp-page="./OrdersPOS">Back to dashboard → S01</a>
+            <a class="btn" asp-page="./OrdersPOS" asp-fragment="walkin">Create walk-in order → S01</a>
+        </div>
+
+        <p class="muted small">* Required · ▼ Dropdown · [read-only] Not editable</p>
+    </main>
+</div>
