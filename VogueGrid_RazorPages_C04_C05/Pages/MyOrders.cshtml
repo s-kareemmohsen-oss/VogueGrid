@@ -1,0 +1,212 @@
+@page
+@model VogueGrid.Pages.MyOrdersModel
+@{
+    ViewData["Title"] = "Screen C05 - My Orders & Tracking";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1"><i class="bi bi-clock-history me-2"></i>My Orders & Tracking</h2>
+            <p class="text-muted mb-0">Screen C05: View order history, item breakdown, and real-time shipment status.</p>
+        </div>
+        <a asp-page="/Checkout" class="btn btn-primary">
+            <i class="bi bi-cart3 me-1"></i> Back to Cart (C04)
+        </a>
+    </div>
+
+    <!-- Placement Success Banner -->
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle-fill fs-3 me-3"></i>
+                <div>
+                    <h5 class="alert-heading mb-0">Thank You for Your Order!</h5>
+                    <p class="mb-0">@Model.SuccessMessage Your order is currently being processed by our store team.</p>
+                </div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Status Filter Tabs -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body py-2">
+            <ul class="nav nav-pills nav-fill">
+                <li class="nav-item">
+                    <a class="nav-link @(Model.StatusFilter == "All" ? "active" : "")" asp-page="/MyOrders" asp-route-status="All">
+                        <i class="bi bi-collection me-1"></i> All Orders
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.StatusFilter == "Pending" ? "active" : "")" asp-page="/MyOrders" asp-route-status="Pending">
+                        <i class="bi bi-hourglass-split me-1"></i> Pending
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.StatusFilter == "Shipped" ? "active" : "")" asp-page="/MyOrders" asp-route-status="Shipped">
+                        <i class="bi bi-truck me-1"></i> Shipped
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.StatusFilter == "Delivered" ? "active" : "")" asp-page="/MyOrders" asp-route-status="Delivered">
+                        <i class="bi bi-check-circle me-1"></i> Delivered
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.StatusFilter == "Cancelled" ? "active" : "")" asp-page="/MyOrders" asp-route-status="Cancelled">
+                        <i class="bi bi-x-circle me-1"></i> Cancelled
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Orders List -->
+    @if (Model.Orders.Count == 0)
+    {
+        <div class="card shadow-sm text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-box-seam text-muted display-1 mb-3"></i>
+                <h4>No Orders Found</h4>
+                <p class="text-muted">You have no order history matching the "@Model.StatusFilter" filter.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            @foreach (var order in Model.Orders)
+            {
+                bool isHighlighted = Model.HighlightOrderId.HasValue && Model.HighlightOrderId.Value == order.OrderId;
+                <div class="col-12">
+                    <div class="card shadow-sm border-0 @(isHighlighted ? "border-2 border-success" : "")">
+                        <!-- Order Header Bar -->
+                        <div class="card-header bg-light d-flex flex-wrap justify-content-between align-items-center py-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="h5 mb-0 fw-bold text-dark">Order #VG-@order.OrderId</span>
+                                <small class="text-muted"><i class="bi bi-calendar3 me-1"></i>@order.OrderDate.ToString("MMM dd, yyyy - hh:mm tt")</small>
+                                @if (order.OrderType == "Delivery")
+                                {
+                                    <span class="badge bg-primary"><i class="bi bi-truck me-1"></i>Home Delivery</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary"><i class="bi bi-shop me-1"></i>Store Pickup</span>
+                                }
+                            </div>
+                            <div class="d-flex align-items-center gap-3 mt-2 mt-sm-0">
+                                @switch (order.OrderStatus)
+                                {
+                                    case "Pending":
+                                        <span class="badge bg-warning text-dark fs-6 px-3 py-2"><i class="bi bi-clock me-1"></i>Pending</span>
+                                        break;
+                                    case "Shipped":
+                                        <span class="badge bg-info text-dark fs-6 px-3 py-2"><i class="bi bi-truck me-1"></i>Shipped</span>
+                                        break;
+                                    case "Delivered":
+                                        <span class="badge bg-success fs-6 px-3 py-2"><i class="bi bi-check-circle me-1"></i>Delivered</span>
+                                        break;
+                                    default:
+                                        <span class="badge bg-secondary fs-6 px-3 py-2">@order.OrderStatus</span>
+                                        break;
+                                }
+                                <span class="h5 mb-0 fw-bold text-success">$@order.TotalAmount.ToString("F2")</span>
+                            </div>
+                        </div>
+
+                        <div class="card-body">
+                            <!-- Visual Order Status Progress Stepper -->
+                            <div class="mb-4 px-3 py-3 bg-light rounded">
+                                <div class="d-flex justify-content-between position-relative">
+                                    <div class="text-center flex-fill">
+                                        <div class="rounded-circle bg-success text-white mx-auto d-flex align-items-center justify-content-center mb-1" style="width: 36px; height: 36px;">
+                                            <i class="bi bi-receipt"></i>
+                                        </div>
+                                        <small class="fw-bold d-block">Order Placed</small>
+                                    </div>
+                                    <div class="text-center flex-fill">
+                                        <div class="rounded-circle @(order.OrderStatus == "Shipped" || order.OrderStatus == "Delivered" ? "bg-success text-white" : "bg-warning text-dark") mx-auto d-flex align-items-center justify-content-center mb-1" style="width: 36px; height: 36px;">
+                                            <i class="bi bi-box-seam"></i>
+                                        </div>
+                                        <small class="fw-bold d-block">Processing</small>
+                                    </div>
+                                    <div class="text-center flex-fill">
+                                        <div class="rounded-circle @(order.OrderStatus == "Shipped" || order.OrderStatus == "Delivered" ? "bg-success text-white" : "bg-secondary text-white") mx-auto d-flex align-items-center justify-content-center mb-1" style="width: 36px; height: 36px;">
+                                            <i class="bi bi-truck"></i>
+                                        </div>
+                                        <small class="fw-bold d-block">Out for Delivery</small>
+                                    </div>
+                                    <div class="text-center flex-fill">
+                                        <div class="rounded-circle @(order.OrderStatus == "Delivered" ? "bg-success text-white" : "bg-secondary text-white") mx-auto d-flex align-items-center justify-content-center mb-1" style="width: 36px; height: 36px;">
+                                            <i class="bi bi-house-check"></i>
+                                        </div>
+                                        <small class="fw-bold d-block">Delivered</small>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Fulfillment & Payment Meta Information -->
+                            <div class="row g-3 mb-3 text-sm">
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded bg-white">
+                                        <h6 class="fw-bold text-muted mb-1"><i class="bi bi-geo-alt me-1"></i>Fulfillment Details</h6>
+                                        @if (order.OrderType == "Delivery")
+                                        {
+                                            <p class="mb-0"><strong>Address:</strong> @order.DeliveryStreet, @order.DeliveryCity</p>
+                                        }
+                                        else
+                                        {
+                                            <p class="mb-0"><strong>Branch:</strong> @order.BranchName</p>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 border rounded bg-white">
+                                        <h6 class="fw-bold text-muted mb-1"><i class="bi bi-credit-card me-1"></i>Payment Information</h6>
+                                        <p class="mb-0"><strong>Method:</strong> @order.PaymentMethod | <strong>Status:</strong> <span class="text-success fw-semibold">Paid / Recorded</span></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Itemized Order Items Table -->
+                            <h6 class="fw-bold mb-2"><i class="bi bi-basket me-1"></i>Purchased Items (@order.Items.Count)</h6>
+                            <div class="table-responsive">
+                                <table class="table table-sm table-bordered align-middle mb-0">
+                                    <thead class="table-light">
+                                        <tr>
+                                            <th>SKU</th>
+                                            <th>Item Name</th>
+                                            <th>Color / Size</th>
+                                            <th class="text-center">Qty</th>
+                                            <th class="text-end">Unit Price</th>
+                                            <th class="text-end">Subtotal</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var item in order.Items)
+                                        {
+                                            <tr>
+                                                <td><code>@item.SKU</code></td>
+                                                <td class="fw-semibold">@item.ItemName</td>
+                                                <td>
+                                                    <span class="badge bg-secondary">@item.Color</span>
+                                                    <span class="badge bg-info text-dark">@item.Size</span>
+                                                </td>
+                                                <td class="text-center fw-bold">@item.Quantity</td>
+                                                <td class="text-end">$@item.UnitPrice.ToString("F2")</td>
+                                                <td class="text-end fw-bold text-success">$@item.LineTotal.ToString("F2")</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
