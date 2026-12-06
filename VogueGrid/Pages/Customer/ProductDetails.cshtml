@@ -19,31 +19,38 @@
 
             body {
                 font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-                color: #1f1f1f;
-                background-color: #ffffff;
+                color: #f3f6f8;
+                min-height: 100vh;
                 display: flex;
                 flex-direction: column;
-                min-height: 100vh;
+                background-color: #162226;
+                background-image: radial-gradient(circle at 18% 82%, rgba(168, 72, 62, 0.36) 0%, transparent 45%), radial-gradient(circle at 82% 35%, rgba(176, 118, 56, 0.28) 0%, transparent 45%), radial-gradient(circle at 20% 15%, rgba(28, 78, 92, 0.55) 0%, transparent 50%), linear-gradient(135deg, #17272c 0%, #233336 52%, #2c3533 100%);
+                background-attachment: fixed;
             }
 
             /* Top Header Bar */
             .top-header {
                 display: flex;
-                justify-content: space-between;
                 align-items: center;
-                padding: 14px 20px;
-                border-bottom: 1px solid #999999;
+                gap: 18px;
+                padding: 13px 24px;
+                background: rgba(20, 30, 34, 0.65);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
             }
 
             .brand-name {
                 font-size: 16px;
-                font-weight: 400;
-                color: #111111;
+                font-weight: 600;
+                color: #ffffff;
+                letter-spacing: 0.2px;
             }
 
             .header-meta {
                 font-size: 12px;
-                color: #555555;
+                color: rgba(243, 246, 248, 0.72);
+                margin-left: auto;
             }
 
             /* Main Layout Container */
@@ -54,16 +61,20 @@
 
             /* Left Sidebar */
             .sidebar {
-                width: 245px;
-                border-right: 1px solid #999999;
-                padding: 20px 14px;
+                width: 250px;
                 flex-shrink: 0;
+                padding: 22px 16px;
+                background: rgba(18, 28, 32, 0.42);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                border-right: 1px solid rgba(255, 255, 255, 0.14);
             }
 
             .sidebar-title {
                 font-size: 12px;
-                color: #444444;
+                color: rgba(243, 246, 248, 0.68);
                 margin-bottom: 12px;
+                padding-left: 4px;
             }
 
             .nav-list {
@@ -76,63 +87,72 @@
             .nav-item {
                 display: block;
                 text-decoration: none;
-                color: #1f1f1f;
+                color: rgba(243, 246, 248, 0.9);
                 font-size: 13px;
-                padding: 10px 12px;
-                border: 1px solid #cccccc;
-                background-color: #ffffff;
+                padding: 10px 14px;
+                border-radius: 10px;
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                background: rgba(255, 255, 255, 0.05);
                 line-height: 1.35;
-                transition: background-color 0.15s;
+                transition: background-color 0.18s, border-color 0.18s;
             }
 
                 .nav-item:hover {
-                    background-color: #f9f9f9;
+                    background: rgba(255, 255, 255, 0.12);
+                    border-color: rgba(255, 255, 255, 0.3);
                 }
 
                 .nav-item.active {
-                    background-color: #efefef;
-                    border: 1px solid #333333;
-                    font-weight: 700;
+                    background: rgba(255, 255, 255, 0.18);
+                    border-color: rgba(255, 255, 255, 0.45);
+                    color: #ffffff;
+                    font-weight: 600;
                 }
 
                 .nav-item.logout {
                     width: fit-content;
-                    padding-right: 16px;
+                    margin-top: 4px;
+                    padding-right: 18px;
                 }
 
             /* Main Content Area */
             .main-content {
                 flex: 1;
-                padding: 28px 30px;
-                max-width: 1250px;
+                padding: 28px 32px;
+                max-width: 1260px;
             }
 
             .breadcrumb {
                 font-size: 11px;
-                color: #555555;
+                color: rgba(243, 246, 248, 0.68);
                 text-transform: uppercase;
-                letter-spacing: 0.3px;
-                margin-bottom: 8px;
+                letter-spacing: 0.6px;
+                margin-bottom: 6px;
             }
 
             .page-title {
-                font-size: 24px;
-                font-weight: 700;
-                color: #111111;
+                font-size: 26px;
+                font-weight: 600;
+                color: #ffffff;
                 margin-bottom: 22px;
             }
 
-            /* Wireframe Section Box */
-            .wireframe-box {
-                border: 1px solid #999999;
-                padding: 20px;
+            /* Glassmorphic Section Box */
+            .glass-box {
+                background: rgba(34, 48, 52, 0.62);
+                backdrop-filter: blur(16px);
+                -webkit-backdrop-filter: blur(16px);
+                border: 1px solid rgba(255, 255, 255, 0.22);
+                border-radius: 16px;
+                box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+                padding: 22px;
                 margin-bottom: 20px;
             }
 
             .section-title {
                 font-size: 16px;
-                font-weight: 700;
-                color: #111111;
+                font-weight: 600;
+                color: #ffffff;
                 margin-bottom: 16px;
             }
 
@@ -141,25 +161,25 @@
                 list-style: none;
                 display: flex;
                 flex-direction: column;
-                gap: 12px;
+                gap: 10px;
                 font-size: 13px;
-                color: #222222;
-                margin-bottom: 18px;
+                color: rgba(243, 246, 248, 0.86);
+                margin-bottom: 20px;
             }
 
             /* Form Grids */
             .form-grid-3 {
                 display: grid;
                 grid-template-columns: repeat(3, 1fr);
-                gap: 14px;
-                margin-bottom: 16px;
+                gap: 16px;
+                margin-bottom: 18px;
             }
 
             .form-grid-2 {
                 display: grid;
                 grid-template-columns: repeat(2, 1fr);
-                gap: 14px;
-                margin-bottom: 16px;
+                gap: 16px;
+                margin-bottom: 20px;
             }
 
             .form-group {
@@ -175,7 +195,7 @@
 
             .form-group label {
                 font-size: 12px;
-                color: #222222;
+                color: rgba(243, 246, 248, 0.82);
                 margin-bottom: 6px;
             }
 
@@ -187,61 +207,104 @@
 
             .form-control {
                 width: 100%;
-                height: 40px;
-                padding: 0 12px;
+                height: 38px;
+                padding: 0 28px 0 4px;
                 font-size: 13px;
-                color: #444444;
-                border: 1px solid #999999;
-                background-color: #ffffff;
+                color: #ffffff;
+                background: transparent;
+                border: none;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+                border-radius: 0;
                 appearance: none;
                 -webkit-appearance: none;
                 -moz-appearance: none;
-                border-radius: 0;
+                outline: none;
                 font-family: inherit;
+                transition: border-color 0.18s;
             }
 
-                .form-control[readonly] {
-                    background-color: #efefef;
-                    color: #555555;
-                    cursor: default;
+                .form-control:focus {
+                    border-bottom-color: #ffffff;
                 }
+
+                .form-control::placeholder {
+                    color: rgba(243, 246, 248, 0.48);
+                }
+
+            select.form-control option {
+                background-color: #1f2e32;
+                color: #ffffff;
+            }
+
+            .form-control[readonly] {
+                background: rgba(255, 255, 255, 0.06);
+                border: 1px solid rgba(255, 255, 255, 0.16);
+                border-radius: 8px;
+                padding: 0 12px;
+                color: rgba(243, 246, 248, 0.72);
+                cursor: default;
+            }
 
             textarea.form-control {
                 height: 76px;
-                padding: 12px;
+                padding: 10px 12px;
+                background: rgba(255, 255, 255, 0.04);
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                border-radius: 8px;
                 resize: vertical;
             }
 
             .select-wrapper::after {
                 content: "▼";
                 font-size: 9px;
-                color: #111111;
+                color: rgba(255, 255, 255, 0.8);
                 position: absolute;
-                right: 12px;
+                right: 6px;
                 pointer-events: none;
             }
 
-            /* Buttons */
+            /* Pill Buttons */
             .action-row {
                 display: flex;
-                gap: 10px;
+                gap: 12px;
             }
 
-            .btn-wireframe {
+            .btn-primary-pill {
                 background-color: #ffffff;
-                border: 1px solid #333333;
-                color: #111111;
+                color: #182529;
+                border: 1px solid #ffffff;
+                border-radius: 999px;
                 font-size: 13px;
-                padding: 9px 14px;
+                font-weight: 600;
+                padding: 9px 20px;
                 cursor: pointer;
                 text-decoration: none;
                 display: inline-block;
-                border-radius: 0;
                 font-family: inherit;
+                transition: background-color 0.18s;
             }
 
-                .btn-wireframe:hover {
-                    background-color: #f4f4f4;
+                .btn-primary-pill:hover {
+                    background-color: #e6eef0;
+                }
+
+            .btn-secondary-pill {
+                background: rgba(255, 255, 255, 0.08);
+                color: #ffffff;
+                border: 1px solid rgba(255, 255, 255, 0.35);
+                border-radius: 999px;
+                font-size: 13px;
+                padding: 9px 18px;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-block;
+                font-family: inherit;
+                transition: background-color 0.18s, border-color 0.18s;
+            }
+
+                .btn-secondary-pill:hover {
+                    background: rgba(255, 255, 255, 0.16);
+                    border-color: rgba(255, 255, 255, 0.55);
                 }
 
             /* Customer Reviews Table */
@@ -254,21 +317,22 @@
 
                 .reviews-table th,
                 .reviews-table td {
-                    border: 1px solid #999999;
-                    padding: 12px 10px;
+                    border: 1px solid rgba(255, 255, 255, 0.18);
+                    padding: 12px 12px;
                     text-align: left;
-                    color: #222222;
+                    color: rgba(243, 246, 248, 0.88);
                 }
 
                 .reviews-table th {
-                    background-color: #efefef;
-                    font-weight: 700;
+                    background: rgba(255, 255, 255, 0.09);
+                    color: #ffffff;
+                    font-weight: 600;
                 }
 
             /* Footer Legend */
             .footer-legend {
                 font-size: 11px;
-                color: #555555;
+                color: rgba(243, 246, 248, 0.65);
                 margin-top: 4px;
             }
 
@@ -287,7 +351,7 @@
                 .sidebar {
                     width: 100%;
                     border-right: none;
-                    border-bottom: 1px solid #999999;
+                    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
                 }
 
                 .form-grid-3,
@@ -311,22 +375,22 @@
             <div class="sidebar-title">Customer menu</div>
             <ul class="nav-list">
                 <li>
-                    <a asp-page="/Catalog" class="nav-item">Catalog &rarr; C02</a>
+                    <a href="/Customer/Catalog" class="nav-item">Catalog</a>
                 </li>
                 <li>
-                    <a asp-page="/ProductDetails" class="nav-item active">Product details &rarr; C03</a>
+                    <a href="/Customer/ProductDetails" class="nav-item active">Product details</a>
                 </li>
                 <li>
-                    <a asp-page="/CartCheckout" class="nav-item">Cart + Checkout &rarr; C04</a>
+                    <a href="/Customer/CartCheckout" class="nav-item">Cart + Checkout</a>
                 </li>
                 <li>
-                    <a asp-page="/MyOrders" class="nav-item">My Orders &rarr; C05</a>
+                    <a href="/Customer/MyOrders" class="nav-item">My Orders</a>
                 </li>
                 <li>
-                    <a asp-page="/MyOrders" asp-fragment="profile" class="nav-item">Profile &middot; C05 section</a>
+                    <a href="/Customer/MyOrders#profile" class="nav-item">Profile</a>
                 </li>
                 <li>
-                    <a asp-page="/Logout" class="nav-item logout">Logout &rarr; C01</a>
+                    <a href="/Customer/Logout" class="nav-item logout">Logout</a>
                 </li>
             </ul>
         </aside>
@@ -337,7 +401,7 @@
             <h1 class="page-title">Product details with reviews</h1>
 
             <!-- Section 1: Product Information & Add to Cart -->
-            <section class="wireframe-box">
+            <section class="glass-box">
                 <h2 class="section-title">Item 01 &middot; Clothing information</h2>
 
                 <ul class="item-details-list">
@@ -390,14 +454,14 @@
                     </div>
 
                     <div class="action-row">
-                        <button type="submit" class="btn-wireframe">Add to cart &rarr; C04</button>
-                        <a asp-page="/Catalog" class="btn-wireframe">Back to catalog &rarr; C02</a>
+                        <button type="submit" class="btn-primary-pill">Add to cart &rarr; C04</button>
+                        <a asp-page="/Catalog" class="btn-secondary-pill">Back to catalog &rarr; C02</a>
                     </div>
                 </form>
             </section>
 
             <!-- Section 2: Customer Reviews -->
-            <section class="wireframe-box">
+            <section class="glass-box">
                 <h2 class="section-title">Customer reviews</h2>
 
                 <table class="reviews-table">
@@ -421,7 +485,7 @@
             </section>
 
             <!-- Section 3: Write a Review -->
-            <section class="wireframe-box">
+            <section class="glass-box">
                 <h2 class="section-title">Write a review</h2>
 
                 <form method="post" asp-page-handler="SubmitReview">
@@ -444,10 +508,14 @@
                         <textarea id="comment" name="Comment" class="form-control" placeholder="Enter review comment"></textarea>
                     </div>
 
-                    <button type="submit" class="btn-wireframe">Submit review</button>
+                    <button type="submit" class="btn-primary-pill">Submit review</button>
                 </form>
             </section>
 
+            <!-- Footer Legend -->
+            <footer class="footer-legend">
+                * Required &middot; &#9660; Dropdown &middot; [read-only] Not editable
+            </footer>
         </main>
     </div>
 
