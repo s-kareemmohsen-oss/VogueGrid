@@ -7,8 +7,6 @@
 <link rel="stylesheet" href="~/css/associate.css" asp-append-version="true" />
 
 <div class="assoc-shell">
-    <partial name="_AssociateMenu" model="@("S02")" />
-
     <main class="assoc-main">
         <div class="assoc-crumb">S02 / SALES ASSOCIATE DESKTOP</div>
         <h1>Branch stock</h1>
@@ -17,7 +15,8 @@
         <section class="assoc-card">
             <h2>Stock filters</h2>
             <form method="get" id="stockFilter" class="assoc-row">
-                <label>Category
+                <label>
+                    Category
                     <select name="Category">
                         <option value="">All categories</option>
                         @foreach (var c in Model.Categories)
@@ -26,7 +25,8 @@
                         }
                     </select>
                 </label>
-                <label>Variant / SKU
+                <label>
+                    Variant / SKU
                     <select name="Variant">
                         <option value="">All variants</option>
                         @foreach (var v in Model.Variants)
@@ -35,7 +35,8 @@
                         }
                     </select>
                 </label>
-                <label>Size
+                <label>
+                    Size
                     <select name="Size">
                         <option value="">All sizes</option>
                         @foreach (var s in Model.Sizes)
@@ -44,7 +45,8 @@
                         }
                     </select>
                 </label>
-                <label>Color
+                <label>
+                    Color
                     <select name="Color">
                         <option value="">All colors</option>
                         @foreach (var c in Model.Colors)
@@ -67,22 +69,22 @@
                     <tr><th>SKU</th><th>Item</th><th>Color</th><th>Size</th><th>Quantity</th><th>Reorder threshold</th><th>Stock notice</th></tr>
                 </thead>
                 <tbody>
-                @foreach (var s in Model.Rows)
-                {
-                    <tr class="@(s.IsLow ? "low" : "")">
-                        <td>@s.Sku</td>
-                        <td>@s.ItemName</td>
-                        <td>@s.Color</td>
-                        <td>@s.Size</td>
-                        <td>@s.Quantity</td>
-                        <td>@s.ReorderThreshold</td>
-                        <td>@(s.IsLow ? "WARNING · Low stock" : "Above threshold")</td>
-                    </tr>
-                }
-                @if (!Model.Rows.Any())
-                {
-                    <tr><td colspan="7" class="muted">No variants match the filters.</td></tr>
-                }
+                    @foreach (var s in Model.Rows)
+                    {
+                        <tr class="@(s.IsLow ? "low" : "")">
+                            <td>@s.Sku</td>
+                            <td>@s.ItemName</td>
+                            <td>@s.Color</td>
+                            <td>@s.Size</td>
+                            <td>@s.Quantity</td>
+                            <td>@s.ReorderThreshold</td>
+                            <td>@(s.IsLow ? "WARNING · Low stock" : "Above threshold")</td>
+                        </tr>
+                    }
+                    @if (!Model.Rows.Any())
+                    {
+                        <tr><td colspan="7" class="muted">No variants match the filters.</td></tr>
+                    }
                 </tbody>
             </table>
             <p class="muted small">WARNING means quantity is below the reorder threshold. Stock editing is available to admins.</p>

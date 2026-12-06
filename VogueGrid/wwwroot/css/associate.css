@@ -1,54 +1,26 @@
 ﻿/* Sales Associate screens (S01, S02) */
 .assoc-shell {
-    display: flex;
-    gap: 20px;
-    align-items: flex-start;
+    display: block;
 }
-
-.assoc-menu {
-    width: 200px;
-    flex: none;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.assoc-menu-title {
-    font-size: .8rem;
-    font-style: italic;
-    color: #666;
-}
-
-.assoc-menu a {
-    border: 1px solid #333;
-    padding: 8px 10px;
-    text-decoration: none;
-    color: #111;
-    font-size: .9rem;
-    background: #fff;
-}
-
-    .assoc-menu a.active {
-        font-weight: 600;
-        background: #eee;
-    }
 
 .assoc-main {
-    flex: 1;
     min-width: 0;
+    color: #fff;
 }
 
 .assoc-crumb {
     font-size: .75rem;
-    color: #666;
+    color: rgba(255,255,255,.65);
     letter-spacing: .03em;
 }
 
+/* Cards: transparent, so they take the page background; light border keeps them visible */
 .assoc-card {
-    border: 1px solid #999;
+    border: 1px solid rgba(255,255,255,.35);
     padding: 14px 16px;
     margin: 14px 0;
-    background: #fff;
+    background: transparent;
+    color: #fff;
 }
 
     .assoc-card h2 {
@@ -71,17 +43,33 @@
         gap: 4px;
         flex: 1;
         min-width: 150px;
+        color: #fff;
     }
 
     .assoc-row input, .assoc-row select {
         padding: 6px 8px;
-        border: 1px solid #777;
+        border: 1px solid rgba(255,255,255,.55);
         font-size: .9rem;
+        background: transparent;
+        color: #fff;
     }
 
+        .assoc-row input::placeholder {
+            color: rgba(255,255,255,.55);
+        }
+
         .assoc-row input[readonly] {
-            background: #eee;
-            color: #444;
+            border-style: dashed;
+            color: rgba(255,255,255,.75);
+        }
+
+        .assoc-row select option {
+            background: #1f3a44;
+            color: #fff;
+        }
+
+        .assoc-row input[type="date"] {
+            color-scheme: dark;
         }
 
 .assoc-actions {
@@ -92,13 +80,13 @@
 }
 
 .btn {
-    border: 1px solid #333;
-    background: #fff;
+    border: 1px solid rgba(255,255,255,.7);
+    background: transparent;
     padding: 6px 12px;
     font-size: .85rem;
     cursor: pointer;
     text-decoration: none;
-    color: #111;
+    color: #fff;
     display: inline-block;
 }
 
@@ -108,7 +96,8 @@
     }
 
     .btn:hover {
-        background: #f0f0f0;
+        background: rgba(255,255,255,.15);
+        color: #fff;
     }
 
 .assoc-table {
@@ -116,31 +105,32 @@
     border-collapse: collapse;
     margin: 10px 0;
     font-size: .85rem;
+    color: #fff;
 }
 
     .assoc-table th, .assoc-table td {
-        border: 1px solid #999;
+        border: 1px solid rgba(255,255,255,.35);
         padding: 6px 8px;
         text-align: left;
     }
 
     .assoc-table th {
-        background: #eee;
+        background: rgba(255,255,255,.12);
     }
 
     .assoc-table tr.sel td {
-        background: #f6f6ff;
+        background: rgba(255,255,255,.10);
     }
 
     .assoc-table tr.low td {
-        background: #fff4f2;
+        background: rgba(255,120,100,.18);
     }
 
 .assoc-stat {
     display: flex;
     justify-content: space-between;
     padding: 6px 0;
-    border-bottom: 1px solid #ddd;
+    border-bottom: 1px solid rgba(255,255,255,.25);
     font-size: .9rem;
 }
 
@@ -159,63 +149,23 @@
     margin: 10px 0;
     border: 1px solid;
     font-size: .9rem;
+    color: #fff;
 }
 
     .assoc-alert.ok {
-        border-color: #2e7d32;
-        background: #edf7ee;
+        border-color: #66bb6a;
+        background: rgba(102,187,106,.18);
     }
 
     .assoc-alert.err {
-        border-color: #c62828;
-        background: #fdeeee;
+        border-color: #ef5350;
+        background: rgba(239,83,80,.18);
     }
 
 .muted {
-    color: #666;
+    color: rgba(255,255,255,.65);
 }
 
 .small {
     font-size: .8rem;
-}
-
-@media (max-width: 800px) {
-    .assoc-shell {
-        flex-direction: column;
-    }
-
-    .assoc-menu {
-        width: 100%;
-    }
-}
-/* Fix: dark site theme makes text white inside the white cards */
-.assoc-card, .assoc-card * {
-    color: #111;
-}
-
-    .assoc-card .muted {
-        color: #666;
-    }
-
-    .assoc-card input, .assoc-card select {
-        background: #fff;
-        color: #111;
-    }
-
-        .assoc-card input[readonly] {
-            background: #eee;
-            color: #444;
-        }
-
-    .assoc-card .btn {
-        background: #fff;
-        color: #111;
-    }
-
-.assoc-alert {
-    color: #111;
-}
-
-.assoc-main > .muted {
-    color: #ddd;
 }

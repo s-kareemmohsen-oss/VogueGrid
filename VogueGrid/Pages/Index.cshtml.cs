@@ -42,7 +42,7 @@ namespace VogueGrid.Pages
             {
                 HttpContext.Session.SetString("UserRole", "Associate");
                 HttpContext.Session.SetString("UserName", email);
-                return RedirectToPage("/Associate/OrderPOS"); 
+                return RedirectToPage("/Associate/OrdersPOS");
             }
             else if (email.StartsWith("c-"))
             {
