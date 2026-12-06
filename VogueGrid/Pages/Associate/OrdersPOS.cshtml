@@ -7,14 +7,18 @@
 <link rel="stylesheet" href="~/css/associate.css" asp-append-version="true" />
 
 <div class="assoc-shell">
-    <partial name="_AssociateMenu" model="@("S01")" />
-
     <main class="assoc-main">
         <div class="assoc-crumb">S01 / SALES ASSOCIATE DESKTOP</div>
         <h1>Orders dashboard</h1>
 
-        @if (Model.Message != null) { <div class="assoc-alert ok">@Model.Message</div> }
-        @if (Model.Error != null) { <div class="assoc-alert err">@Model.Error</div> }
+        @if (Model.Message != null)
+        {
+            <div class="assoc-alert ok">@Model.Message</div>
+        }
+        @if (Model.Error != null)
+        {
+            <div class="assoc-alert err">@Model.Error</div>
+        }
 
         <section class="assoc-card">
             <h2>Assigned branch</h2>
@@ -36,10 +40,12 @@
         <section class="assoc-card">
             <h2>Orders · @Model.Branch.Name</h2>
             <form method="get" id="filterForm" class="assoc-row">
-                <label>Order search
+                <label>
+                    Order search
                     <input name="Search" value="@Model.Search" placeholder="Order reference" />
                 </label>
-                <label>Status
+                <label>
+                    Status
                     <select name="StatusFilter">
                         <option value="">All statuses</option>
                         @foreach (var s in Model.StatusOptions)
@@ -48,7 +54,8 @@
                         }
                     </select>
                 </label>
-                <label>Date
+                <label>
+                    Date
                     <input type="date" name="DateFilter" value="@Model.DateFilter?.ToString("yyyy-MM-dd")" />
                 </label>
             </form>
@@ -63,28 +70,28 @@
                     <tr><th>Order</th><th>Customer</th><th>Type</th><th>Date</th><th>Status</th><th>Total</th><th>Actions</th></tr>
                 </thead>
                 <tbody>
-                @foreach (var o in Model.Orders)
-                {
-                    <tr class="@(o.OrderId == Model.SelectedOrderId ? "sel" : "")">
-                        <td>@o.OrderId</td>
-                        <td>@o.Customer</td>
-                        <td>@o.Type</td>
-                        <td>@o.Date.ToString("yyyy-MM-dd")</td>
-                        <td>@o.Status</td>
-                        <td>@o.Total.ToString("C2")</td>
-                        <td>
-                            <a class="btn sm" asp-page="./OrdersPOS"
-                               asp-route-SelectedOrderId="@o.OrderId"
-                               asp-route-Search="@Model.Search"
-                               asp-route-StatusFilter="@Model.StatusFilter"
-                               asp-route-DateFilter="@Model.DateFilter?.ToString("yyyy-MM-dd")">Select order</a>
-                        </td>
-                    </tr>
-                }
-                @if (!Model.Orders.Any())
-                {
-                    <tr><td colspan="7" class="muted">No orders match the filters.</td></tr>
-                }
+                    @foreach (var o in Model.Orders)
+                    {
+                        <tr class="@(o.OrderId == Model.SelectedOrderId ? "sel" : "")">
+                            <td>@o.OrderId</td>
+                            <td>@o.Customer</td>
+                            <td>@o.Type</td>
+                            <td>@o.Date.ToString("yyyy-MM-dd")</td>
+                            <td>@o.Status</td>
+                            <td>@o.Total.ToString("C2")</td>
+                            <td>
+                                <a class="btn sm" asp-page="./OrdersPOS"
+                                   asp-route-SelectedOrderId="@o.OrderId"
+                                   asp-route-Search="@Model.Search"
+                                   asp-route-StatusFilter="@Model.StatusFilter"
+                                   asp-route-DateFilter="@Model.DateFilter?.ToString("yyyy-MM-dd")">Select order</a>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Orders.Any())
+                    {
+                        <tr><td colspan="7" class="muted">No orders match the filters.</td></tr>
+                    }
                 </tbody>
             </table>
         </section>
@@ -99,19 +106,23 @@
                 <table class="assoc-table">
                     <thead><tr><th>Item / SKU</th><th>Variant</th><th>Quantity</th><th>Unit price</th><th>Total</th></tr></thead>
                     <tbody>
-                    @foreach (var l in so.Lines)
-                    {
-                        <tr>
-                            <td>@l.ItemName / @l.Sku</td><td>@l.Variant</td><td>@l.Quantity</td>
-                            <td>@l.UnitPrice.ToString("C2")</td><td>@l.Total.ToString("C2")</td>
-                        </tr>
-                    }
+                        @foreach (var l in so.Lines)
+                        {
+                            <tr>
+                                <td>@l.ItemName / @l.Sku</td>
+                                <td>@l.Variant</td>
+                                <td>@l.Quantity</td>
+                                <td>@l.UnitPrice.ToString("C2")</td>
+                                <td>@l.Total.ToString("C2")</td>
+                            </tr>
+                        }
                     </tbody>
                 </table>
 
                 <form method="post" asp-page-handler="UpdateStatus" class="assoc-row">
                     <input type="hidden" name="SelectedOrderId" value="@so.OrderId" />
-                    <label>Order status *
+                    <label>
+                        Order status *
                         <select name="NewStatus">
                             @foreach (var s in Model.StatusOptions)
                             {
@@ -119,7 +130,8 @@
                             }
                         </select>
                     </label>
-                    <label>Order total [read-only]
+                    <label>
+                        Order total [read-only]
                         <input value="@so.Total.ToString("C2")" readonly />
                     </label>
                     <div class="assoc-actions">
@@ -145,10 +157,12 @@
             <section class="assoc-card">
                 <h2>Customer lookup or guest details</h2>
                 <div class="assoc-row">
-                    <label>Customer lookup
+                    <label>
+                        Customer lookup
                         <input asp-for="CustomerLookup" placeholder="Username / email / phone" />
                     </label>
-                    <label>Selected customer [read-only]
+                    <label>
+                        Selected customer [read-only]
                         <input value="@Model.SelectedCustomer" readonly placeholder="Customer 01 - user 01" />
                     </label>
                 </div>
@@ -167,10 +181,12 @@
             <section class="assoc-card">
                 <h2>Find and add variant</h2>
                 <div class="assoc-row">
-                    <label>Item / SKU search
+                    <label>
+                        Item / SKU search
                         <input asp-for="VariantSearch" placeholder="Item 01" />
                     </label>
-                    <label>Variant *
+                    <label>
+                        Variant *
                         <select asp-for="SelectedSku">
                             <option value="">Select variant</option>
                             @foreach (var v in Model.VariantOptions)
@@ -179,7 +195,8 @@
                             }
                         </select>
                     </label>
-                    <label>Quantity *
+                    <label>
+                        Quantity *
                         <input asp-for="Quantity" type="number" min="1" placeholder="1" />
                     </label>
                 </div>
@@ -194,27 +211,32 @@
                 <table class="assoc-table">
                     <thead><tr><th>Item / SKU</th><th>Variant</th><th>Quantity</th><th>Unit price</th><th>Total</th><th>Actions</th></tr></thead>
                     <tbody>
-                    @for (var i = 0; i < Model.Draft.Count; i++)
-                    {
-                        var l = Model.Draft[i];
-                        <tr>
-                            <td>@l.ItemName / @l.Sku</td><td>@l.Variant</td><td>@l.Quantity</td>
-                            <td>@l.UnitPrice.ToString("C2")</td><td>@l.Total.ToString("C2")</td>
-                            <td><button class="btn sm" asp-page-handler="RemoveLine" asp-route-index="@i">Remove line</button></td>
-                        </tr>
-                    }
-                    @if (Model.Draft.Count == 0)
-                    {
-                        <tr><td colspan="6" class="muted">No lines added yet.</td></tr>
-                    }
+                        @for (var i = 0; i < Model.Draft.Count; i++)
+                        {
+                            var l = Model.Draft[i];
+                            <tr>
+                                <td>@l.ItemName / @l.Sku</td>
+                                <td>@l.Variant</td>
+                                <td>@l.Quantity</td>
+                                <td>@l.UnitPrice.ToString("C2")</td>
+                                <td>@l.Total.ToString("C2")</td>
+                                <td><button class="btn sm" asp-page-handler="RemoveLine" asp-route-index="@i">Remove line</button></td>
+                            </tr>
+                        }
+                        @if (Model.Draft.Count == 0)
+                        {
+                            <tr><td colspan="6" class="muted">No lines added yet.</td></tr>
+                        }
                     </tbody>
                 </table>
 
                 <div class="assoc-row">
-                    <label>Payment method *
+                    <label>
+                        Payment method *
                         <select asp-for="PaymentMethod" asp-items="Model.PaymentOptions"></select>
                     </label>
-                    <label>Payment record [read-only]
+                    <label>
+                        Payment record [read-only]
                         <input value="To be recorded with order" readonly />
                     </label>
                 </div>
