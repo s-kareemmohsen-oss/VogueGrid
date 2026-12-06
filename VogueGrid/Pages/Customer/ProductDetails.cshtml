@@ -1,4 +1,455 @@
 ﻿@page
-@model VogueGrid.Pages.Customer.ProductDetailsModel
 @{
+    Layout = null; // Remove this line if using a shared _Layout.cshtml
+    ViewData["Title"] = "Product details with reviews - VogueGrid";
 }
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"]</title>
+    <style>
+            * {
+                box-sizing: border-box;
+                margin: 0;
+                padding: 0;
+            }
+
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+                color: #1f1f1f;
+                background-color: #ffffff;
+                display: flex;
+                flex-direction: column;
+                min-height: 100vh;
+            }
+
+            /* Top Header Bar */
+            .top-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 14px 20px;
+                border-bottom: 1px solid #999999;
+            }
+
+            .brand-name {
+                font-size: 16px;
+                font-weight: 400;
+                color: #111111;
+            }
+
+            .header-meta {
+                font-size: 12px;
+                color: #555555;
+            }
+
+            /* Main Layout Container */
+            .page-container {
+                display: flex;
+                flex: 1;
+            }
+
+            /* Left Sidebar */
+            .sidebar {
+                width: 245px;
+                border-right: 1px solid #999999;
+                padding: 20px 14px;
+                flex-shrink: 0;
+            }
+
+            .sidebar-title {
+                font-size: 12px;
+                color: #444444;
+                margin-bottom: 12px;
+            }
+
+            .nav-list {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .nav-item {
+                display: block;
+                text-decoration: none;
+                color: #1f1f1f;
+                font-size: 13px;
+                padding: 10px 12px;
+                border: 1px solid #cccccc;
+                background-color: #ffffff;
+                line-height: 1.35;
+                transition: background-color 0.15s;
+            }
+
+                .nav-item:hover {
+                    background-color: #f9f9f9;
+                }
+
+                .nav-item.active {
+                    background-color: #efefef;
+                    border: 1px solid #333333;
+                    font-weight: 700;
+                }
+
+                .nav-item.logout {
+                    width: fit-content;
+                    padding-right: 16px;
+                }
+
+            /* Main Content Area */
+            .main-content {
+                flex: 1;
+                padding: 28px 30px;
+                max-width: 1250px;
+            }
+
+            .breadcrumb {
+                font-size: 11px;
+                color: #555555;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+                margin-bottom: 8px;
+            }
+
+            .page-title {
+                font-size: 24px;
+                font-weight: 700;
+                color: #111111;
+                margin-bottom: 22px;
+            }
+
+            /* Wireframe Section Box */
+            .wireframe-box {
+                border: 1px solid #999999;
+                padding: 20px;
+                margin-bottom: 20px;
+            }
+
+            .section-title {
+                font-size: 16px;
+                font-weight: 700;
+                color: #111111;
+                margin-bottom: 16px;
+            }
+
+            /* Item Metadata List */
+            .item-details-list {
+                list-style: none;
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                font-size: 13px;
+                color: #222222;
+                margin-bottom: 18px;
+            }
+
+            /* Form Grids */
+            .form-grid-3 {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 14px;
+                margin-bottom: 16px;
+            }
+
+            .form-grid-2 {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 14px;
+                margin-bottom: 16px;
+            }
+
+            .form-group {
+                display: flex;
+                flex-direction: column;
+                margin-bottom: 16px;
+            }
+
+            .form-grid-3 .form-group,
+            .form-grid-2 .form-group {
+                margin-bottom: 0;
+            }
+
+            .form-group label {
+                font-size: 12px;
+                color: #222222;
+                margin-bottom: 6px;
+            }
+
+            .select-wrapper {
+                position: relative;
+                display: flex;
+                align-items: center;
+            }
+
+            .form-control {
+                width: 100%;
+                height: 40px;
+                padding: 0 12px;
+                font-size: 13px;
+                color: #444444;
+                border: 1px solid #999999;
+                background-color: #ffffff;
+                appearance: none;
+                -webkit-appearance: none;
+                -moz-appearance: none;
+                border-radius: 0;
+                font-family: inherit;
+            }
+
+                .form-control[readonly] {
+                    background-color: #efefef;
+                    color: #555555;
+                    cursor: default;
+                }
+
+            textarea.form-control {
+                height: 76px;
+                padding: 12px;
+                resize: vertical;
+            }
+
+            .select-wrapper::after {
+                content: "▼";
+                font-size: 9px;
+                color: #111111;
+                position: absolute;
+                right: 12px;
+                pointer-events: none;
+            }
+
+            /* Buttons */
+            .action-row {
+                display: flex;
+                gap: 10px;
+            }
+
+            .btn-wireframe {
+                background-color: #ffffff;
+                border: 1px solid #333333;
+                color: #111111;
+                font-size: 13px;
+                padding: 9px 14px;
+                cursor: pointer;
+                text-decoration: none;
+                display: inline-block;
+                border-radius: 0;
+                font-family: inherit;
+            }
+
+                .btn-wireframe:hover {
+                    background-color: #f4f4f4;
+                }
+
+            /* Customer Reviews Table */
+            .reviews-table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 13px;
+                table-layout: fixed;
+            }
+
+                .reviews-table th,
+                .reviews-table td {
+                    border: 1px solid #999999;
+                    padding: 12px 10px;
+                    text-align: left;
+                    color: #222222;
+                }
+
+                .reviews-table th {
+                    background-color: #efefef;
+                    font-weight: 700;
+                }
+
+            /* Footer Legend */
+            .footer-legend {
+                font-size: 11px;
+                color: #555555;
+                margin-top: 4px;
+            }
+
+            /* Responsive adjustments */
+            @@media (max-width: 992px) {
+                .form-grid-3 {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            @@media (max-width: 768px) {
+                .page-container {
+                    flex-direction: column;
+                }
+
+                .sidebar {
+                    width: 100%;
+                    border-right: none;
+                    border-bottom: 1px solid #999999;
+                }
+
+                .form-grid-3,
+                .form-grid-2 {
+                    grid-template-columns: 1fr;
+                }
+            }
+    </style>
+</head>
+<body>
+
+    <!-- Top Header -->
+    <header class="top-header">
+        <div class="brand-name">VogueGrid</div>
+        <div class="header-meta">Customer &middot; Desktop</div>
+    </header>
+
+    <div class="page-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-title">Customer menu</div>
+            <ul class="nav-list">
+                <li>
+                    <a asp-page="/Catalog" class="nav-item">Catalog &rarr; C02</a>
+                </li>
+                <li>
+                    <a asp-page="/ProductDetails" class="nav-item active">Product details &rarr; C03</a>
+                </li>
+                <li>
+                    <a asp-page="/CartCheckout" class="nav-item">Cart + Checkout &rarr; C04</a>
+                </li>
+                <li>
+                    <a asp-page="/MyOrders" class="nav-item">My Orders &rarr; C05</a>
+                </li>
+                <li>
+                    <a asp-page="/MyOrders" asp-fragment="profile" class="nav-item">Profile &middot; C05 section</a>
+                </li>
+                <li>
+                    <a asp-page="/Logout" class="nav-item logout">Logout &rarr; C01</a>
+                </li>
+            </ul>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <div class="breadcrumb">CUSTOMER DESKTOP</div>
+            <h1 class="page-title">Product details with reviews</h1>
+
+            <!-- Section 1: Product Information & Add to Cart -->
+            <section class="wireframe-box">
+                <h2 class="section-title">Item 01 &middot; Clothing information</h2>
+
+                <ul class="item-details-list">
+                    <li>Category: Tops</li>
+                    <li>Supplier: Supplier 01</li>
+                    <li>Gender: Unisex</li>
+                    <li>Base price: $25.00</li>
+                    <li>Description: Generic clothing description. Material / fit information placeholder.</li>
+                </ul>
+
+                <form method="post" asp-page-handler="AddToCart">
+                    <div class="form-grid-3">
+                        <div class="form-group">
+                            <label for="size">Size*</label>
+                            <div class="select-wrapper">
+                                <select id="size" name="Size" class="form-control">
+                                    <option value="M" selected>M (S / M / L)</option>
+                                    <option value="S">S</option>
+                                    <option value="L">L</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="color">Color*</label>
+                            <div class="select-wrapper">
+                                <select id="color" name="Color" class="form-control">
+                                    <option value="Gray" selected>Gray (Gray / Black)</option>
+                                    <option value="Black">Black</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="quantity">Quantity*</label>
+                            <input type="number" id="quantity" name="Quantity" class="form-control" value="2" min="1" />
+                        </div>
+                    </div>
+
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label for="selectedSku">Selected SKU [read-only]</label>
+                            <input type="text" id="selectedSku" name="SelectedSku" class="form-control" value="SKU-001" readonly />
+                        </div>
+
+                        <div class="form-group">
+                            <label for="availability">Availability [read-only]</label>
+                            <input type="text" id="availability" name="Availability" class="form-control" value="4 units · Branch 01" readonly />
+                        </div>
+                    </div>
+
+                    <div class="action-row">
+                        <button type="submit" class="btn-wireframe">Add to cart &rarr; C04</button>
+                        <a asp-page="/Catalog" class="btn-wireframe">Back to catalog &rarr; C02</a>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Section 2: Customer Reviews -->
+            <section class="wireframe-box">
+                <h2 class="section-title">Customer reviews</h2>
+
+                <table class="reviews-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Rating</th>
+                            <th>Comment</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Customer 01</td>
+                            <td>4/5</td>
+                            <td>Sample review comment.</td>
+                            <td>2026-10-20</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- Section 3: Write a Review -->
+            <section class="wireframe-box">
+                <h2 class="section-title">Write a review</h2>
+
+                <form method="post" asp-page-handler="SubmitReview">
+                    <div class="form-group">
+                        <label for="rating">Rating*</label>
+                        <div class="select-wrapper">
+                            <select id="rating" name="Rating" class="form-control">
+                                <option value="">Select 1 / 2 / 3 / 4 / 5</option>
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3">3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="comment">Comment*</label>
+                        <textarea id="comment" name="Comment" class="form-control" placeholder="Enter review comment"></textarea>
+                    </div>
+
+                    <button type="submit" class="btn-wireframe">Submit review</button>
+                </form>
+            </section>
+
+        </main>
+    </div>
+
+</body>
+</html>
