@@ -1,4 +1,243 @@
-﻿@page
+@page
 @model VogueGrid.Pages.Admin.ManageUsersModel
 @{
+    ViewData["Title"] = "Manage Users & Staff (A02)";
 }
+
+<style>
+    .vg-admin-nav {
+        background: linear-gradient(135deg, #163840 0%, #1f4e5b 100%);
+        border-radius: 14px;
+    }
+    .vg-section-card {
+        border: none;
+        border-radius: 14px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Admin Portal Navigation Bar -->
+    <div class="vg-admin-nav text-white p-3 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h4 class="mb-0 fw-bold">VogueGrid Admin Console — Users &amp; Staff</h4>
+            <small class="text-white-50">Signed in as @Model.AdminEmail</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-page="/Admin/Dashboard" class="btn btn-outline-light btn-sm">A01 Dashboard</a>
+            <a asp-page="/Admin/ManageUsers" class="btn btn-light btn-sm fw-semibold text-dark">A02 Manage Users</a>
+            <a asp-page="/Admin/ManageCatalog" class="btn btn-outline-light btn-sm">A03 Manage Catalog</a>
+            <a asp-page="/Index" asp-page-handler="Logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Create New Account Card -->
+    <div class="card vg-section-card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-bold">Create New Account (Admin, Sales Associate, or Customer)</h5>
+            <small class="text-muted">Tip: Use email prefixes <code>a-</code> (Admin), <code>s-</code> (Associate), or <code>c-</code> (Customer) to match login routing.</small>
+        </div>
+        <div class="card-body">
+            <form method="post" asp-page-handler="CreateUser" class="row g-3">
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Account Role</label>
+                    <select asp-for="NewUser.RoleType" class="form-select form-select-sm">
+                        <option value="Associate">Sales Associate</option>
+                        <option value="Admin">Administrator</option>
+                        <option value="Customer">Customer</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">First Name *</label>
+                    <input asp-for="NewUser.FirstName" class="form-control form-control-sm" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Last Name</label>
+                    <input asp-for="NewUser.LastName" class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Username *</label>
+                    <input asp-for="NewUser.Username" class="form-control form-control-sm" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Email *</label>
+                    <input asp-for="NewUser.Email" type="email" class="form-control form-control-sm" placeholder="s-name@voguegrid.com" required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Phone *</label>
+                    <input asp-for="NewUser.PhoneNumber" class="form-control form-control-sm" placeholder="+2010..." required />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Password *</label>
+                    <input asp-for="NewUser.Password" type="password" class="form-control form-control-sm" required />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Assigned Branch (Associates)</label>
+                    <select asp-for="NewUser.BranchId" class="form-select form-select-sm">
+                        <option value="">-- Select Branch --</option>
+                        @foreach (var b in Model.Branches)
+                        {
+                            <option value="@b.BranchId">@b.BranchName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Admin Title (Admins)</label>
+                    <input asp-for="NewUser.AdminRole" class="form-control form-control-sm" placeholder="Operations Admin" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">City / Street / Bldg (Customers)</label>
+                    <div class="input-group input-group-sm">
+                        <input asp-for="NewUser.AddressCity" class="form-control" placeholder="City" />
+                        <input asp-for="NewUser.AddressStreet" class="form-control" placeholder="Street" />
+                        <input asp-for="NewUser.BuildingNo" class="form-control" placeholder="No" style="max-width:60px;" />
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary btn-sm w-100">Create User</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Role Filter Tabs + Search -->
+    <div class="card vg-section-card shadow-sm">
+        <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <ul class="nav nav-pills">
+                <li class="nav-item">
+                    <a class="nav-link @(Model.RoleFilter == "All" ? "active" : "")"
+                       asp-page="/Admin/ManageUsers" asp-route-RoleFilter="All" asp-route-SearchTerm="@Model.SearchTerm">
+                        All (@Model.TotalCount)
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.RoleFilter == "Admin" ? "active" : "")"
+                       asp-page="/Admin/ManageUsers" asp-route-RoleFilter="Admin" asp-route-SearchTerm="@Model.SearchTerm">
+                        Admins (@Model.AdminCount)
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.RoleFilter == "Associate" ? "active" : "")"
+                       asp-page="/Admin/ManageUsers" asp-route-RoleFilter="Associate" asp-route-SearchTerm="@Model.SearchTerm">
+                        Associates (@Model.AssociateCount)
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.RoleFilter == "Customer" ? "active" : "")"
+                       asp-page="/Admin/ManageUsers" asp-route-RoleFilter="Customer" asp-route-SearchTerm="@Model.SearchTerm">
+                        Customers (@Model.CustomerCount)
+                    </a>
+                </li>
+            </ul>
+
+            <form method="get" class="d-flex gap-2">
+                <input type="hidden" name="RoleFilter" value="@Model.RoleFilter" />
+                <input type="text" name="SearchTerm" value="@Model.SearchTerm" class="form-control form-control-sm" placeholder="Search name, username, email..." />
+                <button type="submit" class="btn btn-outline-primary btn-sm">Search</button>
+            </form>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name &amp; Username</th>
+                            <th>Email &amp; Phone</th>
+                            <th>Role</th>
+                            <th>Role Assignment / Details</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Users.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="6" class="text-center text-muted py-4">No accounts found.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var u in Model.Users)
+                            {
+                                var roleBadge = u.RoleType switch
+                                {
+                                    "Admin" => "bg-dark",
+                                    "Associate" => "bg-info text-dark",
+                                    "Customer" => "bg-success",
+                                    _ => "bg-secondary"
+                                };
+                                <tr>
+                                    <td class="fw-semibold">#@u.AccountId</td>
+                                    <td>
+                                        <div class="fw-bold">@u.FullName</div>
+                                        <small class="text-muted">@u.Username</small>
+                                    </td>
+                                    <td>
+                                        <div>@u.Email</div>
+                                        <small class="text-muted">@u.PhoneNumber</small>
+                                    </td>
+                                    <td><span class="badge @roleBadge">@u.RoleType</span></td>
+                                    <td>
+                                        @if (u.RoleType == "Associate")
+                                        {
+                                            <form method="post" asp-page-handler="UpdateBranch" class="d-flex gap-1 align-items-center">
+                                                <input type="hidden" name="accountId" value="@u.AccountId" />
+                                                <select name="branchId" class="form-select form-select-sm" style="max-width: 220px;">
+                                                    @foreach (var b in Model.Branches)
+                                                    {
+                                                        <option value="@b.BranchId" selected="@(u.BranchId == b.BranchId)">@b.BranchName</option>
+                                                    }
+                                                </select>
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                                            </form>
+                                        }
+                                        else if (u.RoleType == "Admin")
+                                        {
+                                            <form method="post" asp-page-handler="UpdateAdminRole" class="d-flex gap-1 align-items-center">
+                                                <input type="hidden" name="accountId" value="@u.AccountId" />
+                                                <input type="text" name="adminRole" value="@u.AdminRole" class="form-control form-control-sm" style="max-width: 190px;" />
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                                            </form>
+                                        }
+                                        else if (u.RoleType == "Customer")
+                                        {
+                                            <small class="text-muted">Size: <strong>@(u.PreferredSize ?? "N/A")</strong> | City: @(u.AddressCity ?? "N/A")</small>
+                                        }
+                                        else
+                                        {
+                                            <small class="text-muted">—</small>
+                                        }
+                                    </td>
+                                    <td class="text-end">
+                                        <form method="post" asp-page-handler="DeleteUser" class="d-inline"
+                                              onsubmit="return confirm('Delete account #@u.AccountId (@u.Username)?');">
+                                            <input type="hidden" name="accountId" value="@u.AccountId" />
+                                            <input type="hidden" name="roleType" value="@u.RoleType" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

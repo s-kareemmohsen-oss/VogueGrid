@@ -1,4 +1,331 @@
-﻿@page
+@page
 @model VogueGrid.Pages.Admin.DashboardModel
 @{
+    ViewData["Title"] = "Admin Dashboard (A01)";
 }
+
+<style>
+    .vg-admin-nav {
+        background: linear-gradient(135deg, #163840 0%, #1f4e5b 100%);
+        border-radius: 14px;
+    }
+    .vg-kpi-card {
+        border: none;
+        border-radius: 14px;
+        transition: transform 0.15s ease;
+    }
+    .vg-kpi-card:hover {
+        transform: translateY(-2px);
+    }
+    .vg-section-card {
+        border: none;
+        border-radius: 14px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Admin Portal Navigation Bar -->
+    <div class="vg-admin-nav text-white p-3 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h4 class="mb-0 fw-bold">VogueGrid Admin Console</h4>
+            <small class="text-white-50">Signed in as @Model.AdminEmail</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-page="/Admin/Dashboard" class="btn btn-light btn-sm fw-semibold text-dark">A01 Dashboard</a>
+            <a asp-page="/Admin/ManageUsers" class="btn btn-outline-light btn-sm">A02 Manage Users</a>
+            <a asp-page="/Admin/ManageCatalog" class="btn btn-outline-light btn-sm">A03 Manage Catalog</a>
+            <a asp-page="/Index" asp-page-handler="Logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger shadow-sm" role="alert">
+            <strong>Notice:</strong> @Model.ErrorMessage
+        </div>
+    }
+
+    <!-- KPI Row 1: Financial & Orders -->
+    <div class="row g-3 mb-3">
+        <div class="col-md-3">
+            <div class="card vg-kpi-card shadow-sm h-100 border-start border-4 border-primary">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold">Total Order Value</div>
+                    <div class="fs-3 fw-bold text-dark mt-1">EGP @Model.Kpi.TotalOrderValue.ToString("N2")</div>
+                    <small class="text-muted">@Model.Kpi.TotalOrders total orders</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card vg-kpi-card shadow-sm h-100 border-start border-4 border-success">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold">Recorded Paid (Delivered)</div>
+                    <div class="fs-3 fw-bold text-success mt-1">EGP @Model.Kpi.RecordedPaidAmount.ToString("N2")</div>
+                    <small class="text-muted">Completed & settled</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card vg-kpi-card shadow-sm h-100 border-start border-4 border-warning">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold">In-Flight / Pending Value</div>
+                    <div class="fs-3 fw-bold text-warning mt-1">EGP @Model.Kpi.PendingAmount.ToString("N2")</div>
+                    <small class="text-muted">Pending, Processing, Shipped</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card vg-kpi-card shadow-sm h-100 border-start border-4 border-danger">
+                <div class="card-body">
+                    <div class="text-muted small text-uppercase fw-semibold">Alerts & Open Requests</div>
+                    <div class="fs-3 fw-bold text-danger mt-1">@Model.Kpi.LowStockRecords <span class="fs-6 text-muted">low stock</span></div>
+                    <small class="text-muted">@Model.Kpi.OpenRequests open return/exchange requests</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- KPI Row 2: Organization Snapshot -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="card vg-kpi-card shadow-sm text-center py-2">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Store Branches</div>
+                    <div class="fs-4 fw-bold">@Model.Kpi.TotalBranches</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card vg-kpi-card shadow-sm text-center py-2">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Customers</div>
+                    <div class="fs-4 fw-bold">@Model.Kpi.TotalCustomers</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card vg-kpi-card shadow-sm text-center py-2">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Sales Associates</div>
+                    <div class="fs-4 fw-bold">@Model.Kpi.TotalAssociates</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="card vg-kpi-card shadow-sm text-center py-2">
+                <div class="card-body py-2">
+                    <div class="text-muted small">Product Reviews</div>
+                    <div class="fs-4 fw-bold">@Model.Kpi.TotalReviews</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Branch Performance Overview -->
+    <div class="card vg-section-card shadow-sm mb-4">
+        <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-bold">Branch Performance Overview</h5>
+            <a asp-page="/Admin/ManageCatalog" asp-route-LowStockOnly="true" class="btn btn-outline-danger btn-sm">Review Low Stock</a>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Branch Name</th>
+                            <th>City</th>
+                            <th class="text-center">Orders</th>
+                            <th class="text-center">Open Requests</th>
+                            <th class="text-center">Low-Stock SKUs</th>
+                            <th class="text-end">Quick Filter</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var b in Model.BranchSummaries)
+                        {
+                            <tr>
+                                <td class="fw-semibold">#@b.BranchId</td>
+                                <td class="fw-semibold">@b.BranchName</td>
+                                <td>@b.City</td>
+                                <td class="text-center"><span class="badge bg-primary rounded-pill">@b.OrdersCount</span></td>
+                                <td class="text-center">
+                                    <span class="badge @(b.OpenRequestsCount > 0 ? "bg-warning text-dark" : "bg-secondary") rounded-pill">
+                                        @b.OpenRequestsCount
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <span class="badge @(b.LowStockVariants > 0 ? "bg-danger" : "bg-success") rounded-pill">
+                                        @b.LowStockVariants
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <a asp-page="/Admin/Dashboard" asp-route-BranchId="@b.BranchId" class="btn btn-sm btn-outline-primary">Filter Orders</a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Details Inspector Panel (shown when Inspect is clicked) -->
+    @if (Model.SelectedOrder != null)
+    {
+        <div class="card vg-section-card shadow-sm border border-primary mb-4">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center py-3">
+                <h5 class="mb-0">Order #@Model.SelectedOrder.OrderId Details</h5>
+                <a asp-page="/Admin/Dashboard"
+                   asp-route-BranchId="@Model.BranchId"
+                   asp-route-OrderStatus="@Model.OrderStatus"
+                   asp-route-StartDate="@Model.StartDate?.ToString("yyyy-MM-dd")"
+                   asp-route-EndDate="@Model.EndDate?.ToString("yyyy-MM-dd")"
+                   class="btn btn-sm btn-light">Close</a>
+            </div>
+            <div class="card-body">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <strong>Customer:</strong> @Model.SelectedOrder.CustomerName<br />
+                        <small class="text-muted">@Model.SelectedOrder.CustomerEmail | @Model.SelectedOrder.CustomerPhone</small>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Branch:</strong> @Model.SelectedOrder.BranchName<br />
+                        <small class="text-muted">@Model.SelectedOrder.OrderDate.ToString("yyyy-MM-dd HH:mm") (@Model.SelectedOrder.OrderType)</small>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Payment:</strong> @Model.SelectedOrder.PaymentMethod (EGP @Model.SelectedOrder.AmountPaid.ToString("N2"))<br />
+                        <strong>Status:</strong> <span class="badge bg-info text-dark">@Model.SelectedOrder.OrderStatus</span>
+                    </div>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>SKU</th>
+                                <th>Item Name</th>
+                                <th>Variant</th>
+                                <th class="text-center">Qty</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Line Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var line in Model.SelectedOrder.Items)
+                            {
+                                <tr>
+                                    <td><code>@line.Sku</code></td>
+                                    <td>@line.ItemName</td>
+                                    <td>@line.Color / @line.Size</td>
+                                    <td class="text-center">@line.Quantity</td>
+                                    <td class="text-end">EGP @line.UnitPrice.ToString("N2")</td>
+                                    <td class="text-end fw-semibold">EGP @line.LineTotal.ToString("N2")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Filterable Orders Monitor -->
+    <div class="card vg-section-card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-3 fw-bold">Orders Monitor</h5>
+            <form method="get" class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small fw-semibold">Branch</label>
+                    <select name="BranchId" class="form-select form-select-sm">
+                        <option value="">All Branches</option>
+                        @foreach (var b in Model.Branches)
+                        {
+                            <option value="@b.BranchId" selected="@(Model.BranchId == b.BranchId)">@b.BranchName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Status</label>
+                    <select name="OrderStatus" class="form-select form-select-sm">
+                        <option value="">All Statuses</option>
+                        @foreach (var st in new[] { "Pending", "Processing", "Shipped", "Delivered", "Cancelled" })
+                        {
+                            <option value="@st" selected="@(Model.OrderStatus == st)">@st</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">Start Date</label>
+                    <input type="date" name="StartDate" value="@Model.StartDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small fw-semibold">End Date</label>
+                    <input type="date" name="EndDate" value="@Model.EndDate?.ToString("yyyy-MM-dd")" class="form-control form-control-sm" />
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Apply Filters</button>
+                    <a asp-page="/Admin/Dashboard" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </div>
+            </form>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Order #</th>
+                            <th>Date</th>
+                            <th>Customer</th>
+                            <th>Branch</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th class="text-end">Total</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Orders.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-4">No orders match the selected filters.</td>
+                            </tr>
+                        }
+                        else
+                        {
+                            @foreach (var o in Model.Orders)
+                            {
+                                var badgeClass = o.OrderStatus switch
+                                {
+                                    "Delivered" => "bg-success",
+                                    "Shipped" => "bg-info text-dark",
+                                    "Processing" => "bg-primary",
+                                    "Pending" => "bg-warning text-dark",
+                                    "Cancelled" => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                                <tr>
+                                    <td class="fw-bold">#@o.OrderId</td>
+                                    <td>@o.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                    <td>@o.CustomerName</td>
+                                    <td>@o.BranchName</td>
+                                    <td>@o.OrderType</td>
+                                    <td><span class="badge @badgeClass">@o.OrderStatus</span></td>
+                                    <td class="text-end fw-semibold">EGP @o.TotalAmount.ToString("N2")</td>
+                                    <td class="text-end">
+                                        <a asp-page="/Admin/Dashboard"
+                                           asp-route-ViewOrderId="@o.OrderId"
+                                           asp-route-BranchId="@Model.BranchId"
+                                           asp-route-OrderStatus="@Model.OrderStatus"
+                                           asp-route-StartDate="@Model.StartDate?.ToString("yyyy-MM-dd")"
+                                           asp-route-EndDate="@Model.EndDate?.ToString("yyyy-MM-dd")"
+                                           class="btn btn-sm btn-outline-dark">Inspect</a>
+                                    </td>
+                                </tr>
+                            }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

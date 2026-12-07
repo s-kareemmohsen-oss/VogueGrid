@@ -1,4 +1,304 @@
-﻿@page
+@page
 @model VogueGrid.Pages.Admin.ManageCatalogModel
 @{
+    ViewData["Title"] = "Manage Catalog & Inventory (A03)";
 }
+
+<style>
+    .vg-admin-nav {
+        background: linear-gradient(135deg, #163840 0%, #1f4e5b 100%);
+        border-radius: 14px;
+    }
+    .vg-section-card {
+        border: none;
+        border-radius: 14px;
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Admin Portal Navigation Bar -->
+    <div class="vg-admin-nav text-white p-3 mb-4 shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h4 class="mb-0 fw-bold">VogueGrid Admin Console — Catalog &amp; Stock</h4>
+            <small class="text-white-50">Signed in as @Model.AdminEmail</small>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a asp-page="/Admin/Dashboard" class="btn btn-outline-light btn-sm">A01 Dashboard</a>
+            <a asp-page="/Admin/ManageUsers" class="btn btn-outline-light btn-sm">A02 Manage Users</a>
+            <a asp-page="/Admin/ManageCatalog" class="btn btn-light btn-sm fw-semibold text-dark">A03 Manage Catalog</a>
+            <a asp-page="/Index" asp-page-handler="Logout" class="btn btn-danger btn-sm">Logout</a>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            @Model.SuccessMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            @Model.ErrorMessage
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    }
+
+    <!-- Quick Add Row: New Clothing Item + New Variant -->
+    <div class="row g-4 mb-4">
+        <div class="col-lg-7">
+            <div class="card vg-section-card shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-bold">Add New Clothing Item</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="AddItem" class="row g-2">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Item Name *</label>
+                            <input asp-for="NewItem.ItemName" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Category *</label>
+                            <input asp-for="NewItem.Category" class="form-control form-control-sm" placeholder="Shirts, Dresses..." required />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Supplier *</label>
+                            <input asp-for="NewItem.Supplier" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Gender *</label>
+                            <select asp-for="NewItem.Gender" class="form-select form-select-sm">
+                                <option value="M">M</option>
+                                <option value="F">F</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Base Price (EGP) *</label>
+                            <input asp-for="NewItem.BasePrice" type="number" step="0.01" min="0" class="form-control form-control-sm" required />
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary btn-sm w-100">Add Item</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card vg-section-card shadow-sm h-100">
+                <div class="card-header bg-white py-3">
+                    <h6 class="mb-0 fw-bold">Add Product Variant (SKU)</h6>
+                </div>
+                <div class="card-body">
+                    <form method="post" asp-page-handler="AddVariant" class="row g-2">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">Clothing Item *</label>
+                            <select asp-for="NewVariant.ItemId" class="form-select form-select-sm" required>
+                                <option value="">-- Choose Item --</option>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <option value="@item.ItemId">#@item.ItemId - @item.ItemName</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">SKU *</label>
+                            <input asp-for="NewVariant.Sku" class="form-control form-control-sm" placeholder="VG-025-M-BLK" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Color *</label>
+                            <input asp-for="NewVariant.Color" class="form-control form-control-sm" placeholder="Navy" required />
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Size *</label>
+                            <select asp-for="NewVariant.ItemSize" class="form-select form-select-sm">
+                                @foreach (var sz in new[] { "XS", "S", "M", "L", "XL", "XXL" })
+                                {
+                                    <option value="@sz">@sz</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-end">
+                            <button type="submit" class="btn btn-dark btn-sm w-100">Add SKU</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: Clothing Items Table -->
+    <div class="card vg-section-card shadow-sm mb-4">
+        <div class="card-header bg-white py-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <h5 class="mb-0 fw-bold">Clothing Items (@Model.Items.Count)</h5>
+                <form method="get" class="d-flex flex-wrap gap-2">
+                    <select name="CategoryFilter" class="form-select form-select-sm" style="width:auto;">
+                        <option value="">All Categories</option>
+                        @foreach (var cat in Model.Categories)
+                        {
+                            <option value="@cat" selected="@(Model.CategoryFilter == cat)">@cat</option>
+                        }
+                    </select>
+                    <select name="GenderFilter" class="form-select form-select-sm" style="width:auto;">
+                        <option value="">All Genders</option>
+                        <option value="M" selected="@(Model.GenderFilter == "M")">Men (M)</option>
+                        <option value="F" selected="@(Model.GenderFilter == "F")">Women (F)</option>
+                    </select>
+                    <input type="text" name="SearchTerm" value="@Model.SearchTerm" class="form-control form-control-sm" style="width:180px;" placeholder="Search item/supplier..." />
+                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                    <a asp-page="/Admin/ManageCatalog" class="btn btn-outline-secondary btn-sm">Reset</a>
+                </form>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>ID</th>
+                            <th>Item Name</th>
+                            <th>Category</th>
+                            <th>Supplier</th>
+                            <th class="text-center">Gender</th>
+                            <th class="text-center">Variants</th>
+                            <th class="text-center">Total Stock</th>
+                            <th>Base Price (EGP)</th>
+                            <th class="text-end">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.Items)
+                        {
+                            <tr>
+                                <td class="fw-semibold">#@item.ItemId</td>
+                                <td class="fw-bold">@item.ItemName</td>
+                                <td><span class="badge bg-light text-dark border">@item.Category</span></td>
+                                <td>@item.Supplier</td>
+                                <td class="text-center"><span class="badge bg-secondary">@item.Gender</span></td>
+                                <td class="text-center">@item.VariantCount</td>
+                                <td class="text-center fw-semibold">@item.TotalStock</td>
+                                <td>
+                                    <form method="post" asp-page-handler="UpdateItemPrice" class="d-flex gap-1 align-items-center">
+                                        <input type="hidden" name="itemId" value="@item.ItemId" />
+                                        <input type="number" name="basePrice" step="0.01" min="0" value="@item.BasePrice.ToString("0.00")" class="form-control form-control-sm" style="width: 105px;" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
+                                    </form>
+                                </td>
+                                <td class="text-end">
+                                    <form method="post" asp-page-handler="DeleteItem" class="d-inline"
+                                          onsubmit="return confirm('Delete item #@item.ItemId (@item.ItemName)?');">
+                                        <input type="hidden" name="itemId" value="@item.ItemId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Branch Stock Management -->
+    <div class="card vg-section-card shadow-sm">
+        <div class="card-header bg-white py-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h5 class="mb-0 fw-bold">Branch Stock &amp; Reorder Levels (@Model.Stocks.Count records)</h5>
+                <form method="get" class="d-flex flex-wrap gap-2 align-items-center">
+                    <select name="BranchFilter" class="form-select form-select-sm" style="width:auto;">
+                        <option value="">All Branches</option>
+                        @foreach (var b in Model.Branches)
+                        {
+                            <option value="@b.BranchId" selected="@(Model.BranchFilter == b.BranchId)">@b.BranchName</option>
+                        }
+                    </select>
+                    <div class="form-check form-check-inline mb-0">
+                        <input class="form-check-input" type="checkbox" name="LowStockOnly" value="true" id="lowStockChk" checked="@Model.LowStockOnly" />
+                        <label class="form-check-label small fw-semibold text-danger" for="lowStockChk">Low Stock Only</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                </form>
+            </div>
+
+            <!-- Assign SKU to Branch Stock -->
+            <form method="post" asp-page-handler="AddStock" class="row g-2 bg-light p-2 rounded">
+                <div class="col-md-3">
+                    <select asp-for="NewStock.BranchId" class="form-select form-select-sm" required>
+                        <option value="">-- Assign to Branch --</option>
+                        @foreach (var b in Model.Branches)
+                        {
+                            <option value="@b.BranchId">@b.BranchName</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select asp-for="NewStock.Sku" class="form-select form-select-sm" required>
+                        <option value="">-- Choose SKU Variant --</option>
+                        @foreach (var v in Model.Variants)
+                        {
+                            <option value="@v.Sku">@v.Sku — @v.ItemName (@v.Color / @v.ItemSize)</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input asp-for="NewStock.QuantityInStock" type="number" min="0" class="form-control form-control-sm" placeholder="Qty" />
+                </div>
+                <div class="col-md-2">
+                    <input asp-for="NewStock.ReorderThreshold" type="number" min="0" class="form-control form-control-sm" placeholder="Threshold" />
+                </div>
+                <div class="col-md-1">
+                    <button type="submit" class="btn btn-success btn-sm w-100">Add</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Branch</th>
+                            <th>SKU</th>
+                            <th>Item &amp; Variant</th>
+                            <th>Status</th>
+                            <th>Update Qty &amp; Threshold</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.Stocks)
+                        {
+                            <tr class="@(s.IsLowStock ? "table-warning" : "")">
+                                <td class="fw-semibold">@s.BranchName</td>
+                                <td><code>@s.Sku</code></td>
+                                <td>@s.ItemName <small class="text-muted">(@s.Color / @s.ItemSize)</small></td>
+                                <td>
+                                    @if (s.IsLowStock)
+                                    {
+                                        <span class="badge bg-danger">Low Stock</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-success">Healthy</span>
+                                    }
+                                </td>
+                                <td>
+                                    <form method="post" asp-page-handler="UpdateStock" class="d-flex gap-2 align-items-center">
+                                        <input type="hidden" name="branchId" value="@s.BranchId" />
+                                        <input type="hidden" name="sku" value="@s.Sku" />
+                                        <label class="small text-muted mb-0">Qty:</label>
+                                        <input type="number" name="quantityInStock" min="0" value="@s.QuantityInStock" class="form-control form-control-sm" style="width:80px;" />
+                                        <label class="small text-muted mb-0">Min:</label>
+                                        <input type="number" name="reorderThreshold" min="0" value="@s.ReorderThreshold" class="form-control form-control-sm" style="width:80px;" />
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
