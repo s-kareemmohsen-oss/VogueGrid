@@ -1,4 +1,249 @@
 ﻿@page
 @model VogueGrid.Pages.Customer.CheckoutModel
 @{
+ViewData["Title"] = "Shopping Cart & Checkout";
 }
+<div class="container-fluid px-2">
+    <!-- Sub-header Tag Pill & Top Page Actions -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <span class="portal-tag-pill">C04 / SHOPPING CART & CHECKOUT</span>
+            <h2 class="fw-bold mb-1 text-white">Shopping Cart & Checkout</h2>
+            <p class="text-muted mb-0">Assigned customer: <strong>Sarah Ahmed (User #5)</strong> — Cairo Flagship</p>
+        </div>
+        <div>
+            <a asp-page="/MyOrders" class="btn-pill-outline me-2">
+                <i class="bi bi-clock-history me-1"></i> Orders & Tracking (C05)
+            </a>
+            <a asp-page="/Checkout" class="btn-pill-white">
+                <i class="bi bi-arrow-clockwise me-1"></i> Reset Cart
+            </a>
+        </div>
+    </div>
+
+    @if (!ModelState.IsValid)
+    {
+        <div class="alert alert-danger bg-danger text-white border-0 rounded-4 shadow mb-4" role="alert">
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    @if (Model.CartItems.Count == 0)
+    {
+        <div class="glass-card text-center py-5">
+            <div class="card-body">
+                <i class="bi bi-cart-x text-secondary display-1 mb-3"></i>
+                <h4 class="text-white fw-bold">Your Shopping Cart is Empty</h4>
+                <p class="text-muted">Explore our retail catalog to add apparel items to your basket.</p>
+                <a href="#" class="btn-pill-white mt-2 d-inline-block">Browse Catalog (C02)</a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <!-- Left Column: Selected Cart Items & Summary -->
+            <div class="col-lg-7">
+                <div class="glass-card mb-4">
+                    <div class="glass-card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0 fw-bold text-white"><i class="bi bi-bag-check me-2"></i>Selected Cart Items</h5>
+                        <span class="sku-pill">Showing @Model.CartItems.Count item(s)</span>
+                    </div>
+                    <div class="p-0">
+                        <div class="table-responsive">
+                            <table class="table glass-table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 38%;">PRODUCT</th>
+                                        <th>VARIANT</th>
+                                        <th>PRICE</th>
+                                        <th style="width: 18%;">QTY</th>
+                                        <th class="text-end">TOTAL</th>
+                                        <th class="text-center">ACTION</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.CartItems)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <div>
+                                                    <div class="fw-bold text-white">@item.ItemName</div>
+                                                    <span class="sku-pill mt-1">@item.SKU</span>
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <span class="badge bg-secondary bg-opacity-25 text-light border border-secondary border-opacity-25 me-1">@item.Size</span>
+                                                <span class="badge bg-info bg-opacity-25 text-info border border-info border-opacity-25">@item.Color</span>
+                                            </td>
+                                            <td class="fw-semibold text-white">$@item.UnitPrice.ToString("F2")</td>
+                                            <td>
+                                                <form asp-page-handler="UpdateQuantity" method="post" class="d-flex align-items-center">
+                                                    <input type="hidden" name="sku" value="@item.SKU" />
+                                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" 
+                                                           class="form-control glass-input form-control-sm text-center me-1" style="width: 55px;" />
+                                                    <button type="submit" class="btn btn-sm btn-pill-outline py-0 px-2" title="Update Qty">
+                                                        <i class="bi bi-check-lg"></i>
+                                                    </button>
+                                                </form>
+                                            </td>
+                                            <td class="text-end fw-bold text-success">$@item.LineTotal.ToString("F2")</td>
+                                            <td class="text-center">
+                                                <form asp-page-handler="RemoveItem" method="post" class="d-inline">
+                                                    <input type="hidden" name="sku" value="@item.SKU" />
+                                                    <button type="submit" class="btn btn-pill-danger py-1 px-3" title="Remove item">
+                                                        Delete
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Summary Card -->
+                <div class="glass-card">
+                    <div class="card-body p-4">
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-receipt me-2"></i>Order Financial Summary</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span class="text-muted">Subtotal (Items)</span>
+                            <span class="fw-semibold text-white">$@Model.Subtotal.ToString("F2")</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-muted">Fulfillment Shipping Fee</span>
+                            <span class="fw-semibold text-info">
+                                @(Model.Input.OrderType == "Delivery" ? $"${Model.DeliveryFee:F2}" : "FREE")
+                            </span>
+                        </div>
+                        <hr class="border-secondary opacity-25" />
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="h5 mb-0 fw-bold text-white">Grand Total</span>
+                            <span class="h3 mb-0 fw-bold text-success">$@Model.TotalAmount.ToString("F2")</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Server-Side Fulfillment Form -->
+            <div class="col-lg-5">
+                <form method="post">
+                    <!-- Preserve Form Inputs across server-side postbacks -->
+                    <input type="hidden" asp-for="Input.OrderType" />
+                    <input type="hidden" asp-for="Input.PaymentMethod" />
+
+                    <!-- Fulfillment Selection Card -->
+                    <div class="glass-card mb-4">
+                        <div class="glass-card-header">
+                            <h5 class="mb-0 fw-bold text-white"><i class="bi bi-truck me-2"></i>Fulfillment Method</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <label class="form-label text-muted small fw-bold uppercase mb-2">Select Order Type:</label>
+                            
+                            <!-- Server-Side Handler Buttons (No JS) -->
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <button type="submit" asp-page-handler="SetOrderType" name="orderType" value="Delivery" 
+                                            class="toggle-btn-glass @(Model.Input.OrderType == "Delivery" ? "active" : "")">
+                                        <i class="bi bi-house-door d-block fs-4 mb-1"></i> Home Delivery
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button type="submit" asp-page-handler="SetOrderType" name="orderType" value="Store pickup" 
+                                            class="toggle-btn-glass @(Model.Input.OrderType == "Store pickup" ? "active" : "")">
+                                        <i class="bi bi-shop d-block fs-4 mb-1"></i> Store Pickup
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Conditional Rendering based on C# Model State -->
+                            @if (Model.Input.OrderType == "Delivery")
+                            {
+                                <div class="p-3 rounded-4 bg-black bg-opacity-25 border border-white border-opacity-10">
+                                    <h6 class="fw-bold text-info mb-3"><i class="bi bi-geo-alt me-1"></i>Delivery Address Details</h6>
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Street Address</label>
+                                        <input asp-for="Input.DeliveryStreet" class="form-control glass-input" placeholder="e.g. 123 Nile Corniche" />
+                                    </div>
+                                    <div class="mb-0">
+                                        <label class="form-label text-muted small">City</label>
+                                        <input asp-for="Input.DeliveryCity" class="form-control glass-input" placeholder="e.g. Cairo" />
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="p-3 rounded-4 bg-black bg-opacity-25 border border-white border-opacity-10">
+                                    <h6 class="fw-bold text-info mb-3"><i class="bi bi-shop me-1"></i>Pickup Location</h6>
+                                    <div class="mb-0">
+                                        <label class="form-label text-muted small">Select Branch</label>
+                                        <select asp-for="Input.BranchId" class="form-select glass-select">
+                                            @foreach (var branch in Model.Branches)
+                                            {
+                                                <option value="@branch.BranchId">@branch.BranchName (@branch.City)</option>
+                                            }
+                                        </select>
+                                        <small class="text-muted d-block mt-2"><i class="bi bi-info-circle me-1"></i>No shipping fee for in-store pickup.</small>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Payment Method Card -->
+                    <div class="glass-card mb-4">
+                        <div class="glass-card-header">
+                            <h5 class="mb-0 fw-bold text-white"><i class="bi bi-credit-card me-2"></i>Payment Details</h5>
+                        </div>
+                        <div class="card-body p-4">
+                            <label class="form-label text-muted small fw-bold uppercase mb-2">Select Payment Method:</label>
+                            
+                            <!-- Server-Side Handler Buttons (No JS) -->
+                            <div class="row g-2 mb-3">
+                                <div class="col-6">
+                                    <button type="submit" asp-page-handler="SetPaymentMethod" name="paymentMethod" value="Card"
+                                            class="toggle-btn-glass @(Model.Input.PaymentMethod == "Card" ? "active" : "")">
+                                        <i class="bi bi-credit-card d-block fs-4 mb-1"></i> Credit / Debit
+                                    </button>
+                                </div>
+                                <div class="col-6">
+                                    <button type="submit" asp-page-handler="SetPaymentMethod" name="paymentMethod" value="Cash"
+                                            class="toggle-btn-glass @(Model.Input.PaymentMethod == "Cash" ? "active" : "")">
+                                        <i class="bi bi-cash-stack d-block fs-4 mb-1"></i> Cash
+                                    </button>
+                                </div>
+                            </div>
+
+                            @if (Model.Input.PaymentMethod == "Card")
+                            {
+                                <div class="p-3 rounded-4 bg-black bg-opacity-25 border border-white border-opacity-10">
+                                    <div class="mb-3">
+                                        <label class="form-label text-muted small">Cardholder Name</label>
+                                        <input asp-for="Input.CardHolder" class="form-control glass-input" />
+                                    </div>
+                                    <div class="mb-0">
+                                        <label class="form-label text-muted small">Card Number</label>
+                                        <input asp-for="Input.CardNumber" class="form-control glass-input" />
+                                    </div>
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="p-3 rounded-4 bg-black bg-opacity-25 border border-white border-opacity-10 text-info">
+                                    <i class="bi bi-info-circle me-1"></i> Payment will be collected in cash upon delivery or branch pickup.
+                                </div>
+                            }
+                        </div>
+                    </div>
+
+                    <!-- Submit Order Button -->
+                    <button type="submit" asp-page-handler="PlaceOrder" class="btn-pill-white w-100 py-3 text-center fs-5 shadow">
+                        <i class="bi bi-lock-fill me-2"></i> Complete Order ($@Model.TotalAmount.ToString("F2"))
+                    </button>
+                </form>
+            </div>
+        </div>
+    }
+</div>
