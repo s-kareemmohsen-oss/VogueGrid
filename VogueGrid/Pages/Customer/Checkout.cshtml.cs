@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace VogueGrid.Pages
 {
-    public class CheckoutModel: PageModel
+    public class CheckoutModel : PageModel
     {
-        // Inline Models (Self-contained: No separate Models/ or Services/ folders)
+        // Inline Models (Self-contained, no external Models/ folder)
         public class CartItem
         {
             public string SKU { get; set; } = string.Empty;
@@ -28,11 +28,11 @@ namespace VogueGrid.Pages
 
         public class CheckoutInputModel
         {
-            public string OrderType { get; set; } = "Delivery"; // "Delivery" or "Store pickup"
+            public string OrderType { get; set; } = "Delivery";
             public string? DeliveryStreet { get; set; } = "123 Nile Street";
             public string? DeliveryCity { get; set; } = "Giza";
             public int? BranchId { get; set; } = 1;
-            public string PaymentMethod { get; set; } = "Card"; // "Card" or "Cash"
+            public string PaymentMethod { get; set; } = "Card";
             public string? CardNumber { get; set; } = "**** **** **** 4242";
             public string? CardHolder { get; set; } = "Sarah Ahmed";
         }
@@ -69,7 +69,6 @@ namespace VogueGrid.Pages
             return Page();
         }
 
-        // Server-Side handler for fulfillment toggle (No JS)
         public IActionResult OnPostSetOrderType(string orderType)
         {
             Input.OrderType = orderType;
@@ -77,7 +76,6 @@ namespace VogueGrid.Pages
             return Page();
         }
 
-        // Server-Side handler for payment method toggle (No JS)
         public IActionResult OnPostSetPaymentMethod(string paymentMethod)
         {
             Input.PaymentMethod = paymentMethod;
@@ -97,7 +95,7 @@ namespace VogueGrid.Pages
             return RedirectToPage("MyOrders", new { orderId = 101 });
         }
 
-        // Self-contained data initialization
+        // Inline Data Source (Self-contained, no external Services/ folder)
         private void LoadData()
         {
             if (CartItems.Count == 0)
