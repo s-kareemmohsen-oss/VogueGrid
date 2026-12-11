@@ -1,7 +1,7 @@
 @page
 @model VogueGrid.Pages.MyOrdersModel
 @{
-    ViewData["Title"] = "My Orders & Tracking";
+    ViewData["Title"] = "Screen C05 - My Orders & Tracking";
 }
 
 <div class="container-fluid py-4">
@@ -60,9 +60,9 @@
             {
                 <div class="col-12">
                     <div class="card shadow-sm border-0">
-                        <div class="card-header bg-light d-flex justify-content-between align-items-center py-3">
+                        <div class="card-header border-bottom bg-transparent d-flex justify-content-between align-items-center py-3">
                             <div>
-                                <span class="h5 mb-0 fw-bold text-dark me-2">Order #VG-@order.OrderId</span>
+                                <span class="h5 mb-0 fw-bold me-2">Order #VG-@order.OrderId</span>
                                 <small class="text-muted">@order.OrderDate.ToString("MMM dd, yyyy - hh:mm tt")</small>
                             </div>
                             <div>
@@ -73,8 +73,8 @@
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table class="table table-sm table-bordered align-middle mb-0">
-                                    <thead class="table-light">
+                                <table class="table table-sm align-middle mb-0" style="background-color: transparent;">
+                                    <thead class="border-bottom">
                                         <tr>
                                             <th>SKU</th>
                                             <th>Item Name</th>
