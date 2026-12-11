@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace VogueGrid.Pages
 {
-    public class MyOrdersModel: PageModel
+    public class MyOrdersModel : PageModel
     {
         // Inline Models (Replacing Models/ folder)
         public class OrderItem
