@@ -5,99 +5,140 @@
 }
 
 <style>
-    /* Complete Dark Theme Overrides - Removes ALL white backgrounds */
+    /* Exact Portal Navy Theme (Matching Screenshot 5829974249974731670.jpg) */
     body {
-        background: radial-gradient(circle at top right, #172128, #0f161b) !important;
-        background-color: #0f161b !important;
+        background: #091a2a !important;
+        background: radial-gradient(circle at top right, #112d48, #071726) !important;
         color: #e2e8f0 !important;
         font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
         min-height: 100vh;
     }
 
-    /* Cards & Glass Containers */
+    /* Top Portal Navbar */
+    .portal-navbar {
+        background-color: #061523 !important;
+        border-bottom: 1px solid #1e4566 !important;
+    }
+
+    /* Cards & Containers */
     .card, .card-header, .card-body, .card-footer {
-        background-color: rgba(255, 255, 255, 0.04) !important;
-        background: rgba(255, 255, 255, 0.04) !important;
-        border-color: rgba(255, 255, 255, 0.12) !important;
+        background-color: rgba(14, 38, 62, 0.75) !important;
+        background: rgba(14, 38, 62, 0.75) !important;
+        border-color: #1e4566 !important;
         color: #e2e8f0 !important;
-        border-radius: 16px;
+        border-radius: 8px;
     }
 
     .card-header {
-        background-color: rgba(0, 0, 0, 0.3) !important;
-        background: rgba(0, 0, 0, 0.3) !important;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+        background-color: rgba(9, 24, 40, 0.85) !important;
+        background: rgba(9, 24, 40, 0.85) !important;
+        border-bottom: 1px solid #1e4566 !important;
     }
 
     /* Tables */
-    .table, .table > :not(caption) > * > * {
+    .table {
+        color: #e2e8f0 !important;
+        border-color: #1e4566 !important;
+    }
+
+    .table > :not(caption) > * > * {
         background-color: transparent !important;
         background: transparent !important;
         color: #e2e8f0 !important;
-        border-color: rgba(255, 255, 255, 0.1) !important;
+        border-color: #1e4566 !important;
     }
 
-    /* Pill Buttons */
-    .btn-pill-white {
-        background-color: #ffffff !important;
-        color: #0f172a !important;
+    .table thead th {
+        background-color: #0a1d30 !important;
+        background: #0a1d30 !important;
+        color: #94a3b8 !important;
         font-weight: 600;
-        border-radius: 50px;
-        border: none;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        letter-spacing: 0.05em;
+        border-bottom: 2px solid #1e4566 !important;
     }
 
-    .btn-pill-white:hover {
-        background-color: #cbd5e1 !important;
-        color: #0f172a !important;
-    }
-
-    .btn-pill-outline {
-        background-color: transparent !important;
+    .table-hover > tbody > tr:hover > * {
+        background-color: rgba(255, 255, 255, 0.04) !important;
         color: #ffffff !important;
-        border: 1px solid rgba(255, 255, 255, 0.25) !important;
-        border-radius: 50px;
     }
 
-    .btn-pill-outline:hover {
+    /* Form Inputs & Selects */
+    .form-control, .form-select {
+        background-color: #081726 !important;
+        background: #081726 !important;
+        color: #ffffff !important;
+        border: 1px solid #1e4566 !important;
+        border-radius: 6px;
+    }
+
+    /* Buttons matching exact portal theme */
+    .btn-navy-primary {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+        font-weight: 600;
+        border: 1px solid #3b82f6 !important;
+        border-radius: 6px;
+    }
+
+    .btn-navy-outline {
+        background-color: rgba(255, 255, 255, 0.04) !important;
+        color: #ffffff !important;
+        border: 1px solid #2b5278 !important;
+        border-radius: 6px;
+    }
+
+    .btn-navy-outline:hover {
         background-color: rgba(255, 255, 255, 0.1) !important;
         color: #ffffff !important;
-    }
-
-    .alert-success {
-        background-color: rgba(16, 185, 129, 0.15) !important;
-        border: 1px solid rgba(16, 185, 129, 0.3) !important;
-        color: #6ee7b7 !important;
+        border-color: #38bdf8 !important;
     }
 </style>
 
-<div class="container-fluid py-4">
+<!-- Top Navigation Bar -->
+<nav class="navbar navbar-expand-lg portal-navbar px-4 py-2 mb-4">
+    <div class="container-fluid p-0">
+        <a class="navbar-brand text-white fw-bold me-4" href="#">VogueGrid</a>
+        <div class="navbar-nav me-auto">
+            <a class="nav-link text-white-50 px-3" asp-page="/Checkout">C04: Checkout</a>
+            <a class="nav-link text-white px-3 active fw-semibold" href="#">C05: My Orders</a>
+        </div>
+        <div class="d-flex align-items-center gap-3">
+            <span class="text-white-50 small">s-kareem.mohsen@zewailcity.edu.eg</span>
+            <span class="badge bg-secondary">Shopper</span>
+            <a asp-page="/Checkout" class="btn btn-sm btn-navy-outline px-3">Logout</a>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-4 pb-4">
+    <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <span class="badge bg-secondary rounded-pill px-3 py-2 mb-2">C05 / ORDER HISTORY & TRACKING</span>
-            <h2 class="fw-bold text-white mb-0">My Orders & Tracking</h2>
-            <p class="text-muted mb-0">Screen C05: View order history, item breakdown, and real-time status.</p>
+            <small class="text-uppercase tracking-wider fw-semibold" style="color: #64748b;">C05 / SHOPPER ORDER DASHBOARD</small>
+            <h2 class="fw-bold text-white mb-0 mt-1">My Orders & Tracking</h2>
         </div>
-        <a asp-page="/Checkout" class="btn btn-pill-outline px-4">
+        <a asp-page="/Checkout" class="btn btn-navy-primary px-4">
             <i class="bi bi-cart3 me-1"></i> Back to Cart (C04)
         </a>
     </div>
 
     @if (!string.IsNullOrEmpty(Model.SuccessMessage))
     {
-        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+        <div class="alert alert-info border border-info rounded-3 mb-4">
             <i class="bi bi-check-circle-fill me-2"></i> @Model.SuccessMessage
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     }
 
     <!-- Status Filters -->
     <div class="card shadow-sm mb-4">
-        <div class="card-body py-3">
+        <div class="card-body py-2">
             <div class="d-flex flex-wrap gap-2">
-                <a class="btn @(Model.StatusFilter == "All" ? "btn-pill-white" : "btn-pill-outline")" asp-page="/MyOrders" asp-route-status="All">All Orders</a>
-                <a class="btn @(Model.StatusFilter == "Pending" ? "btn-pill-white" : "btn-pill-outline")" asp-page="/MyOrders" asp-route-status="Pending">Pending</a>
-                <a class="btn @(Model.StatusFilter == "Shipped" ? "btn-pill-white" : "btn-pill-outline")" asp-page="/MyOrders" asp-route-status="Shipped">Shipped</a>
-                <a class="btn @(Model.StatusFilter == "Delivered" ? "btn-pill-white" : "btn-pill-outline")" asp-page="/MyOrders" asp-route-status="Delivered">Delivered</a>
+                <a class="btn btn-sm @(Model.StatusFilter == "All" ? "btn-navy-primary" : "btn-navy-outline")" asp-page="/MyOrders" asp-route-status="All">All Orders</a>
+                <a class="btn btn-sm @(Model.StatusFilter == "Pending" ? "btn-navy-primary" : "btn-navy-outline")" asp-page="/MyOrders" asp-route-status="Pending">Pending</a>
+                <a class="btn btn-sm @(Model.StatusFilter == "Shipped" ? "btn-navy-primary" : "btn-navy-outline")" asp-page="/MyOrders" asp-route-status="Shipped">Shipped</a>
+                <a class="btn btn-sm @(Model.StatusFilter == "Delivered" ? "btn-navy-primary" : "btn-navy-outline")" asp-page="/MyOrders" asp-route-status="Delivered">Delivered</a>
             </div>
         </div>
     </div>
@@ -109,7 +150,6 @@
             <div class="card-body">
                 <i class="bi bi-box-seam text-muted display-1 mb-3"></i>
                 <h4 class="text-white">No Orders Found</h4>
-                <p class="text-muted mb-0">No order history matches the selected filter.</p>
             </div>
         </div>
     }
@@ -133,7 +173,7 @@
                         </div>
                         <div class="card-body">
                             <div class="table-responsive">
-                                <table class="table table-sm align-middle mb-0">
+                                <table class="table table-hover align-middle mb-0">
                                     <thead>
                                         <tr>
                                             <th>SKU</th>
@@ -151,7 +191,7 @@
                                                 <td><code class="text-info">@item.SKU</code></td>
                                                 <td class="fw-semibold text-white">@item.ItemName</td>
                                                 <td>
-                                                    <span class="badge bg-secondary">@item.Color</span>
+                                                    <span class="badge bg-secondary me-1">@item.Color</span>
                                                     <span class="badge bg-info text-dark">@item.Size</span>
                                                 </td>
                                                 <td class="text-center fw-bold text-white">@item.Quantity</td>
