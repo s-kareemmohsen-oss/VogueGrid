@@ -4,23 +4,128 @@
     ViewData["Title"] = "Shopping Cart & Checkout";
 }
 
+<style>
+    /* Complete Dark Theme Overrides - Removes ALL white backgrounds */
+    body {
+        background: radial-gradient(circle at top right, #172128, #0f161b) !important;
+        background-color: #0f161b !important;
+        color: #e2e8f0 !important;
+        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        min-height: 100vh;
+    }
+
+    /* Cards & Glass Containers */
+    .card, .card-header, .card-body, .card-footer {
+        background-color: rgba(255, 255, 255, 0.04) !important;
+        background: rgba(255, 255, 255, 0.04) !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #e2e8f0 !important;
+        border-radius: 16px;
+    }
+
+    .card-header {
+        background-color: rgba(0, 0, 0, 0.3) !important;
+        background: rgba(0, 0, 0, 0.3) !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+
+    /* Tables */
+    .table, .table > :not(caption) > * > * {
+        background-color: transparent !important;
+        background: transparent !important;
+        color: #e2e8f0 !important;
+        border-color: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .table-hover > tbody > tr:hover > * {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        color: #ffffff !important;
+    }
+
+    /* Form Inputs & Selects */
+    .form-control, .form-select {
+        background-color: rgba(0, 0, 0, 0.4) !important;
+        background: rgba(0, 0, 0, 0.4) !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        border-radius: 8px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        background-color: rgba(0, 0, 0, 0.6) !important;
+        color: #ffffff !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.25) !important;
+    }
+
+    .form-select option {
+        background-color: #0f161b !important;
+        color: #ffffff !important;
+    }
+
+    /* Alerts */
+    .alert-info {
+        background-color: rgba(56, 189, 248, 0.15) !important;
+        border: 1px solid rgba(56, 189, 248, 0.3) !important;
+        color: #7dd3fc !important;
+    }
+
+    .alert-danger {
+        background-color: rgba(239, 68, 68, 0.15) !important;
+        border: 1px solid rgba(239, 68, 68, 0.3) !important;
+        color: #fca5a5 !important;
+    }
+
+    /* Pill Buttons matching portal theme */
+    .btn-pill-white {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        font-weight: 600;
+        border-radius: 50px;
+        border: none;
+    }
+
+    .btn-pill-white:hover {
+        background-color: #cbd5e1 !important;
+        color: #0f172a !important;
+    }
+
+    .btn-pill-outline {
+        background-color: transparent !important;
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.25) !important;
+        border-radius: 50px;
+    }
+
+    .btn-pill-outline:hover {
+        background-color: rgba(255, 255, 255, 0.1) !important;
+        color: #ffffff !important;
+    }
+
+    .thumbnail-box {
+        background-color: rgba(255, 255, 255, 0.05) !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    }
+</style>
+
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="fw-bold mb-1"><i class="bi bi-cart3 me-2"></i>Shopping Cart & Checkout</h2>
-            <p class="text-muted mb-0">Screen C04: Review cart items, choose fulfillment method, and place your order.</p>
+            <span class="badge bg-secondary rounded-pill px-3 py-2 mb-2">C04 / SHOPPING CART & CHECKOUT</span>
+            <h2 class="fw-bold text-white mb-0">Shopping Cart & Checkout</h2>
+            <p class="text-muted mb-0">Review cart items, choose fulfillment method, and place your order (No JS, Dark Theme).</p>
         </div>
-        <a asp-page="/MyOrders" class="btn btn-outline-secondary">
+        <a asp-page="/MyOrders" class="btn btn-pill-outline px-4">
             <i class="bi bi-clock-history me-1"></i> View Order History (C05)
         </a>
     </div>
 
     @if (Model.CartItems.Count == 0)
     {
-        <div class="card shadow-sm text-center py-5 border-0">
+        <div class="card shadow-sm text-center py-5">
             <div class="card-body">
                 <i class="bi bi-cart-x text-muted display-1 mb-3"></i>
-                <h4>Your Shopping Cart is Empty</h4>
+                <h4 class="text-white">Your Shopping Cart is Empty</h4>
                 <p class="text-muted">Explore our catalog to add apparel items to your cart.</p>
             </div>
         </div>
@@ -30,15 +135,15 @@
         <div class="row g-4">
             <!-- Left Column: Cart Line Items -->
             <div class="col-lg-7">
-                <div class="card shadow-sm border-0 mb-4">
-                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
-                        <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-bag-check me-2"></i>Selected Line Items (@Model.CartItems.Count)</h5>
-                        <span class="badge bg-secondary">VogueGrid Retail</span>
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header d-flex justify-content-between align-items-center py-3">
+                        <h5 class="card-title mb-0 fw-semibold text-white"><i class="bi bi-bag-check me-2"></i>Selected Line Items (@Model.CartItems.Count)</h5>
+                        <span class="badge bg-secondary rounded-pill px-3 py-1">VogueGrid Retail</span>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0" style="background-color: transparent;">
-                                <thead class="border-bottom">
+                            <table class="table table-hover align-middle mb-0">
+                                <thead>
                                     <tr>
                                         <th style="width: 40%;">Product</th>
                                         <th>Variant</th>
@@ -54,11 +159,11 @@
                                         <tr>
                                             <td>
                                                 <div class="d-flex align-items-center">
-                                                    <div class="border rounded p-2 me-3 text-center" style="width: 48px; height: 48px; background-color: transparent;">
-                                                        <i class="bi bi-tag-fill text-secondary fs-4"></i>
+                                                    <div class="thumbnail-box rounded p-2 me-3 text-center" style="width: 48px; height: 48px;">
+                                                        <i class="bi bi-tag-fill text-info fs-4"></i>
                                                     </div>
                                                     <div>
-                                                        <h6 class="mb-0 fw-bold">@item.ItemName</h6>
+                                                        <h6 class="mb-0 fw-bold text-white">@item.ItemName</h6>
                                                         <small class="text-muted">SKU: @item.SKU</small>
                                                     </div>
                                                 </div>
@@ -67,13 +172,13 @@
                                                 <span class="badge bg-info text-dark">@item.Size</span>
                                                 <span class="badge bg-secondary">@item.Color</span>
                                             </td>
-                                            <td class="fw-semibold">$@item.UnitPrice.ToString("F2")</td>
+                                            <td class="fw-semibold text-white">$@item.UnitPrice.ToString("F2")</td>
                                             <td>
                                                 <form asp-page-handler="UpdateQuantity" method="post" class="d-flex align-items-center">
                                                     <input type="hidden" name="sku" value="@item.SKU" />
                                                     <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" 
                                                            class="form-control form-control-sm text-center me-1" style="width: 60px;" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-secondary" title="Update Quantity">
+                                                    <button type="submit" class="btn btn-sm btn-pill-outline py-0 px-2" title="Update Quantity">
                                                         <i class="bi bi-check-lg"></i>
                                                     </button>
                                                 </form>
@@ -82,7 +187,7 @@
                                             <td class="text-center">
                                                 <form asp-page-handler="RemoveItem" method="post" class="d-inline">
                                                     <input type="hidden" name="sku" value="@item.SKU" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Remove item">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Remove item">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                 </form>
@@ -96,22 +201,22 @@
                 </div>
 
                 <!-- Order Financial Summary -->
-                <div class="card shadow-sm border-0">
+                <div class="card shadow-sm">
                     <div class="card-body">
-                        <h5 class="fw-bold mb-3"><i class="bi bi-receipt me-2"></i>Order Financial Summary</h5>
+                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-receipt me-2"></i>Order Financial Summary</h5>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Subtotal (Items)</span>
-                            <span class="fw-semibold">$@Model.Subtotal.ToString("F2")</span>
+                            <span class="fw-semibold text-white">$@Model.Subtotal.ToString("F2")</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
                             <span class="text-muted">Delivery Shipping Fee</span>
-                            <span class="fw-semibold text-primary">
+                            <span class="fw-semibold text-info">
                                 @(Model.Input.OrderType == "Delivery" ? $"${Model.DeliveryFee:F2}" : "FREE")
                             </span>
                         </div>
-                        <hr />
+                        <hr style="border-color: rgba(255,255,255,0.15);" />
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="h5 mb-0 fw-bold">Grand Total</span>
+                            <span class="h5 mb-0 text-white fw-bold">Grand Total</span>
                             <span class="h4 mb-0 fw-bold text-success">$@Model.TotalAmount.ToString("F2")</span>
                         </div>
                     </div>
@@ -125,22 +230,22 @@
                     <input type="hidden" asp-for="Input.PaymentMethod" />
 
                     <!-- Fulfillment Selection Card -->
-                    <div class="card shadow-sm border-0 mb-4">
-                        <div class="card-header bg-primary text-white py-3">
-                            <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-truck me-2"></i>Fulfillment & Delivery</h5>
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header py-3">
+                            <h5 class="card-title mb-0 fw-semibold text-white"><i class="bi bi-truck me-2"></i>Fulfillment & Delivery</h5>
                         </div>
                         <div class="card-body">
-                            <label class="form-label fw-bold">Select Fulfillment Method:</label>
+                            <label class="form-label text-muted fw-bold">Select Fulfillment Method:</label>
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
                                     <button type="submit" asp-page-handler="SetOrderType" name="orderType" value="Delivery" 
-                                            class="btn w-100 py-2 @(Model.Input.OrderType == "Delivery" ? "btn-primary" : "btn-outline-primary")">
+                                            class="btn w-100 py-2 @(Model.Input.OrderType == "Delivery" ? "btn-pill-white" : "btn-pill-outline")">
                                         <i class="bi bi-house-door d-block fs-4 mb-1"></i> Home Delivery
                                     </button>
                                 </div>
                                 <div class="col-6">
                                     <button type="submit" asp-page-handler="SetOrderType" name="orderType" value="Store pickup" 
-                                            class="btn w-100 py-2 @(Model.Input.OrderType == "Store pickup" ? "btn-primary" : "btn-outline-primary")">
+                                            class="btn w-100 py-2 @(Model.Input.OrderType == "Store pickup" ? "btn-pill-white" : "btn-pill-outline")">
                                         <i class="bi bi-shop d-block fs-4 mb-1"></i> Store Pickup
                                     </button>
                                 </div>
@@ -148,22 +253,22 @@
 
                             @if (Model.Input.OrderType == "Delivery")
                             {
-                                <div class="p-3 rounded border">
+                                <div class="p-3 rounded border" style="border-color: rgba(255,255,255,0.15) !important;">
                                     <div class="mb-3">
-                                        <label class="form-label">Street Address</label>
+                                        <label class="form-label text-white">Street Address</label>
                                         <input asp-for="Input.DeliveryStreet" class="form-control" placeholder="e.g. 123 Nile Street" />
                                     </div>
                                     <div class="mb-0">
-                                        <label class="form-label">City</label>
+                                        <label class="form-label text-white">City</label>
                                         <input asp-for="Input.DeliveryCity" class="form-control" placeholder="e.g. Cairo" />
                                     </div>
                                 </div>
                             }
                             else
                             {
-                                <div class="p-3 rounded border">
+                                <div class="p-3 rounded border" style="border-color: rgba(255,255,255,0.15) !important;">
                                     <div class="mb-0">
-                                        <label class="form-label">Select Pickup Branch</label>
+                                        <label class="form-label text-white">Select Pickup Branch</label>
                                         <select asp-for="Input.BranchId" class="form-select">
                                             @foreach (var branch in Model.Branches)
                                             {
@@ -177,22 +282,22 @@
                     </div>
 
                     <!-- Payment Method Card -->
-                    <div class="card shadow-sm border-0 mb-4">
-                        <div class="card-header bg-dark text-white py-3">
-                            <h5 class="card-title mb-0 fw-semibold"><i class="bi bi-credit-card me-2"></i>Payment Details</h5>
+                    <div class="card shadow-sm mb-4">
+                        <div class="card-header py-3">
+                            <h5 class="card-title mb-0 fw-semibold text-white"><i class="bi bi-credit-card me-2"></i>Payment Details</h5>
                         </div>
                         <div class="card-body">
-                            <label class="form-label fw-bold">Select Payment Method:</label>
+                            <label class="form-label text-muted fw-bold">Select Payment Method:</label>
                             <div class="row g-2 mb-3">
                                 <div class="col-6">
                                     <button type="submit" asp-page-handler="SetPaymentMethod" name="paymentMethod" value="Card"
-                                            class="btn w-100 py-2 @(Model.Input.PaymentMethod == "Card" ? "btn-dark" : "btn-outline-dark")">
-                                        <i class="bi bi-credit-card d-block fs-4 mb-1"></i> Card
+                                            class="btn w-100 py-2 @(Model.Input.PaymentMethod == "Card" ? "btn-pill-white" : "btn-pill-outline")">
+                                        <i class="bi bi-credit-card d-block fs-4 mb-1"></i> Credit Card
                                     </button>
                                 </div>
                                 <div class="col-6">
                                     <button type="submit" asp-page-handler="SetPaymentMethod" name="paymentMethod" value="Cash"
-                                            class="btn w-100 py-2 @(Model.Input.PaymentMethod == "Cash" ? "btn-dark" : "btn-outline-dark")">
+                                            class="btn w-100 py-2 @(Model.Input.PaymentMethod == "Cash" ? "btn-pill-white" : "btn-pill-outline")">
                                         <i class="bi bi-cash-stack d-block fs-4 mb-1"></i> Cash
                                     </button>
                                 </div>
@@ -200,13 +305,13 @@
 
                             @if (Model.Input.PaymentMethod == "Card")
                             {
-                                <div class="p-3 rounded border">
+                                <div class="p-3 rounded border" style="border-color: rgba(255,255,255,0.15) !important;">
                                     <div class="mb-3">
-                                        <label class="form-label">Cardholder Name</label>
+                                        <label class="form-label text-white">Cardholder Name</label>
                                         <input asp-for="Input.CardHolder" class="form-control" />
                                     </div>
                                     <div class="mb-0">
-                                        <label class="form-label">Card Number</label>
+                                        <label class="form-label text-white">Card Number</label>
                                         <input asp-for="Input.CardNumber" class="form-control" />
                                     </div>
                                 </div>
@@ -220,7 +325,7 @@
                         </div>
                     </div>
 
-                    <button type="submit" asp-page-handler="PlaceOrder" class="btn btn-success btn-lg w-100 py-3 fw-bold shadow-sm">
+                    <button type="submit" asp-page-handler="PlaceOrder" class="btn btn-pill-white btn-lg w-100 py-3 fw-bold shadow-sm">
                         <i class="bi bi-lock-fill me-2"></i> Place Order ($@Model.TotalAmount.ToString("F2"))
                     </button>
                 </form>
