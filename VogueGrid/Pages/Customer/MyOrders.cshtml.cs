@@ -7,7 +7,7 @@ namespace VogueGrid.Pages
 {
     public class MyOrdersModel : PageModel
     {
-        // Inline Models (Self-contained: No separate Models/ or Services/ folders)
+        // Inline Models (Self-contained, no external Models/ folder)
         public class OrderItem
         {
             public string SKU { get; set; } = string.Empty;
@@ -55,7 +55,7 @@ namespace VogueGrid.Pages
             }
         }
 
-        // Self-contained data initialization
+        // Inline Data Source (Self-contained, no external Services/ folder)
         private List<Order> GetMockOrders()
         {
             return new List<Order>
