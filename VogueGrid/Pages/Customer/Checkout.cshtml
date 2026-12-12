@@ -1,286 +1,417 @@
 @page
 @model VogueGrid.Pages.Customer.CheckoutModel
 @{
-    ViewData["Title"] = "Cart&Checkout";
+    ViewData["Title"] = "Cart & Checkout";
 }
 
 <style>
-    : root {
-        --bg-dark: #131c20;
-        --bg-card: rgba(255, 255, 255, 0.04);
-        --bg-card-hover: rgba(255, 255, 255, 0.07);
-        --border-glass: rgba(255, 255, 255, 0.12);
-        --text-main: #f8fafc;
-        --text-muted: #94a3b8;
-        --accent-cyan: #38bdf8;
-        --pill-bg: rgba(255, 255, 255, 0.1);
+    :root {
+        --vg-border: rgba(255, 255, 255, 0.22);
+        --vg-border-strong: rgba(255, 255, 255, 0.34);
+        --vg-panel-bg: rgba(255, 255, 255, 0.035);
+        --vg-input-bg: rgba(24, 34, 38, 0.45);
+        --vg-header-bg: rgba(255, 255, 255, 0.07);
+        --vg-row-selected: rgba(45, 92, 102, 0.38);
+        --vg-row-warn: rgba(154, 92, 68, 0.42);
+        --vg-text-main: #f3f5f6;
+        --vg-text-muted: rgba(235, 240, 242, 0.72);
     }
 
     body {
-        background: linear-gradient(135deg, #11181c 0%, #1a272c 50%, #141f24 100%);
-        color: var(--text-main);
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
         min-height: 100vh;
+        color: var(--vg-text-main);
+        font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        background-color: #162e36;
+        background-image: radial-gradient(ellipse 85% 65% at 12% 35%, rgba(16, 66, 78, 0.92) 0%, transparent 65%), radial-gradient(ellipse 75% 65% at 88% 72%, rgba(138, 98, 72, 0.72) 0%, transparent 65%), radial-gradient(ellipse 65% 55% at 15% 95%, rgba(125, 86, 78, 0.65) 0%, transparent 60%), linear-gradient(135deg, #133640 0%, #3a4648 48%, #5b5247 78%, #2e3438 100%);
+        background-attachment: fixed;
     }
 
-    .vogue-container {
-        max-width: 1200px;
+    .vg-page-wrap {
+        max-width: 1180px;
         margin: 0 auto;
-        padding: 2rem 1.5rem;
+        padding: 2.25rem 1.5rem 3.5rem;
     }
 
-    .portal-badge {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 20px;
-        padding: 0.25rem 0.85rem;
-        font-size: 0.75rem;
+    .vg-micro-label {
+        font-size: 0.68rem;
         font-weight: 600;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--accent-cyan);
-        margin-bottom: 0.75rem;
+        color: rgba(226, 236, 240, 0.65);
+        margin-bottom: 0.35rem;
     }
 
-    .glass-card {
-        background: var(--bg-card);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid var(--border-glass);
-        border-radius: 16px;
-        padding: 1.75rem;
-        margin-bottom: 1.75rem;
-        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-    }
-
-    .card-title {
-        font-size: 1.25rem;
+    .vg-page-title {
+        font-size: 2rem;
         font-weight: 600;
-        color: var(--text-main);
+        letter-spacing: -0.015em;
+        color: #ffffff;
+        margin: 0 0 0.4rem 0;
+    }
+
+    .vg-page-subtitle {
+        font-size: 0.9rem;
+        color: var(--vg-text-muted);
+        margin: 0 0 1.75rem 0;
+    }
+
+    /* Wireframe Panels */
+    .vg-panel {
+        background: var(--vg-panel-bg);
+        border: 1px solid var(--vg-border);
+        border-radius: 3px;
+        padding: 1.25rem 1.35rem;
         margin-bottom: 1.25rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .vg-panel-header {
         display: flex;
-        align-items: center;
+        flex-wrap: wrap;
         justify-content: space-between;
-    }
-
-    /* Flex / Grid Row Cards replacing plain tables */
-    .cart-header-row {
-        display: grid;
-        grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr 1.2fr;
-        padding: 0.5rem 1rem;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--text-muted);
-        margin-bottom: 0.5rem;
-    }
-
-    .cart-item-card {
-        display: grid;
-        grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr 1.2fr;
         align-items: center;
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 12px;
-        padding: 1rem;
-        margin-bottom: 0.75rem;
-        transition: all 0.2s ease;
+        gap: 0.5rem;
+        margin-bottom: 0.9rem;
     }
 
-    .cart-item-card:hover {
-        background: var(--bg-card-hover);
-        border-color: rgba(255, 255, 255, 0.18);
-    }
-
-    .sku-pill {
-        display: inline-block;
-        background: var(--pill-bg);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 14px;
-        padding: 0.2rem 0.6rem;
-        font-size: 0.8rem;
-        color: #cbd5e1;
-    }
-
-    .form-control-vogue, .form-select-vogue {
-        background: rgba(0, 0, 0, 0.35) !important;
-        border: 1px solid rgba(255, 255, 255, 0.18) !important;
-        border-radius: 20px !important;
-        color: var(--text-main) !important;
-        padding: 0.65rem 1.2rem !important;
-        width: 100%;
-        transition: all 0.2s ease;
-    }
-
-    .form-control-vogue:focus, .form-select-vogue:focus {
-        border-color: var(--accent-cyan) !important;
-        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
-        outline: none;
-    }
-
-    .btn-vogue-primary {
-        background: #ffffff;
-        color: #0f172a;
+    .vg-panel-title {
+        font-size: 0.98rem;
         font-weight: 600;
-        border-radius: 24px;
-        padding: 0.65rem 1.75rem;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s ease;
+        color: #ffffff;
+        margin: 0;
     }
 
-    .btn-vogue-primary:hover {
-        background: #e2e8f0;
-        transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
+    .vg-panel-meta {
+        font-size: 0.8rem;
+        color: var(--vg-text-muted);
     }
 
-    .btn-vogue-secondary {
-        background: transparent;
-        color: var(--text-main);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        border-radius: 24px;
-        padding: 0.65rem 1.5rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
+    /* Form Controls */
+    .vg-field-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: rgba(235, 242, 245, 0.82);
+        margin-bottom: 0.35rem;
+    }
+
+    .vg-input,
+    .vg-select {
+        width: 100%;
+        background-color: var(--vg-input-bg);
+        border: 1px solid var(--vg-border-strong);
+        border-radius: 3px;
+        color: #ffffff;
+        font-size: 0.85rem;
+        padding: 0.52rem 0.75rem;
+        outline: none;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .vg-select {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 2rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.7rem center;
+        background-size: 13px;
+    }
+
+        .vg-select option {
+            background-color: #1e2d32;
+            color: #ffffff;
+        }
+
+        .vg-input:focus,
+        .vg-select:focus {
+            border-color: rgba(255, 255, 255, 0.65);
+            background-color: rgba(24, 34, 38, 0.68);
+        }
+
+    .vg-input::placeholder {
+        color: rgba(226, 236, 240, 0.45);
+    }
+
+    /* Buttons */
+    .vg-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--vg-border-strong);
+        border-radius: 3px;
+        color: #f8fafc;
+        font-size: 0.82rem;
+        font-weight: 500;
+        padding: 0.48rem 0.95rem;
         text-decoration: none;
-        display: inline-block;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-    .btn-vogue-secondary:hover {
-        background: rgba(255, 255, 255, 0.1);
+        .vg-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.55);
+            color: #ffffff;
+        }
+
+    .vg-btn-sm {
+        padding: 0.28rem 0.68rem;
+        font-size: 0.78rem;
+    }
+
+    .vg-btn-warn {
+        background: var(--vg-row-warn);
+        border-color: rgba(235, 160, 130, 0.48);
         color: #ffffff;
     }
 
-    .btn-vogue-danger {
-        background: rgba(220, 38, 38, 0.2);
-        color: #fca5a5;
-        border: 1px solid rgba(239, 68, 68, 0.4);
-        border-radius: 16px;
-        padding: 0.3rem 0.85rem;
-        font-size: 0.85rem;
-        cursor: pointer;
+        .vg-btn-warn:hover {
+            background: rgba(175, 102, 74, 0.65);
+            border-color: rgba(235, 160, 130, 0.75);
+        }
+
+    /* Grid Tables */
+    .vg-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--vg-border);
     }
 
-    .summary-row {
-        display: flex;
-        justify-content: space-between;
-        padding: 0.6rem 0;
-        color: var(--text-muted);
+    .vg-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.83rem;
+        text-align: left;
     }
 
-    .summary-row.total {
-        color: var(--text-main);
-        font-size: 1.2rem;
-        font-weight: 700;
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-        padding-top: 1rem;
-        margin-top: 0.5rem;
+        .vg-table thead th {
+            background: var(--vg-header-bg);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.58rem 0.75rem;
+            border-bottom: 1px solid var(--vg-border);
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
+            white-space: nowrap;
+        }
+
+            .vg-table thead th:last-child,
+            .vg-table tbody td:last-child {
+                border-right: none;
+            }
+
+        .vg-table tbody td {
+            padding: 0.58rem 0.75rem;
+            color: rgba(245, 248, 250, 0.92);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            vertical-align: middle;
+        }
+
+        .vg-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .vg-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+    /* Summary Table */
+    .vg-summary-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: 1px solid var(--vg-border);
+        font-size: 0.84rem;
+    }
+
+        .vg-summary-table td {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--vg-text-muted);
+        }
+
+            .vg-summary-table td:last-child {
+                border-right: none;
+                text-align: right;
+                color: #ffffff;
+                font-weight: 500;
+            }
+
+        .vg-summary-table tr.vg-summary-total td {
+            background: var(--vg-row-selected);
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-bottom: none;
+        }
+
+    .vg-footnote {
+        font-size: 0.76rem;
+        color: rgba(226, 236, 240, 0.62);
+        margin-top: 0.75rem;
+        margin-bottom: 0;
+    }
+
+    .vg-notice {
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(45, 92, 102, 0.42);
+        border-radius: 3px;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.84rem;
+        color: #ffffff;
+        margin-bottom: 1.25rem;
+    }
+
+    .vg-notice-error {
+        background: var(--vg-row-warn);
+        border-color: rgba(235, 160, 130, 0.5);
     }
 </style>
 
-<div class="vogue-container">
-    <div class="portal-badge">C04 / CUSTOMER DESKTOP</div>
-    <h1 class="mb-4" style="font-weight: 700;">Cart &amp; Checkout</h1>
+<div class="vg-page-wrap">
+    <div class="vg-micro-label">C04 / CUSTOMER DESKTOP</div>
+    <h1 class="vg-page-title">Cart &amp; checkout</h1>
+    <p class="vg-page-subtitle">Review cart quantities, select delivery or branch pickup fulfillment, and place your order.</p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="vg-notice">
+            @TempData["SuccessMessage"]
+        </div>
+    }
 
     @if (TempData["ErrorMessage"] != null)
     {
-        <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.5); background: rgba(220, 38, 38, 0.15); color: #fca5a5;">
+        <div class="vg-notice vg-notice-error">
             @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="vg-notice vg-notice-error">
+            Please complete all required (*) fulfillment fields before placing your order.
         </div>
     }
 
     @if (!Model.CartItems.Any())
     {
-        <div class="glass-card text-center py-5">
-            <h3 style="color: var(--text-muted);">Your shopping cart is currently empty</h3>
-            <a asp-page="/Customer/Catalog" class="btn-vogue-primary mt-3">Browse Clothing Catalog</a>
+        <div class="vg-panel">
+            <div class="vg-panel-header">
+                <h2 class="vg-panel-title">Shopping cart</h2>
+                <span class="vg-panel-meta">0 items</span>
+            </div>
+            <p class="vg-footnote" style="margin-top: 0; margin-bottom: 1rem;">Your shopping cart is currently empty.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a asp-page="/Customer/Catalog" class="vg-btn">Browse clothing catalog &rarr; C01</a>
+                <form method="post" asp-page-handler="RestoreDemoCart" class="d-inline">
+                    <button type="submit" class="vg-btn">Reload demo cart items</button>
+                </form>
+            </div>
         </div>
     }
     else
     {
-        <!-- Cart Items Section -->
-        <div class="glass-card">
-            <div class="card-title">
-                <span>Shopping Cart Items</span>
-                <span class="badge bg-secondary" style="border-radius: 12px; font-weight: 500;">@Model.CartItems.Sum(i => i.Quantity) Items</span>
+        <!-- 1. Shopping Cart Items -->
+        <div class="vg-panel">
+            <div class="vg-panel-header">
+                <h2 class="vg-panel-title">Shopping cart items</h2>
+                <span class="vg-panel-meta">@Model.CartItems.Sum(i => i.Quantity) item(s) in session cart</span>
             </div>
 
-            <div class="cart-header-row">
-                <div>Item</div>
-                <div>Variant / SKU</div>
-                <div>Quantity</div>
-                <div>Unit Price</div>
-                <div>Line Total</div>
-                <div>Action</div>
+            <div class="vg-table-wrap">
+                <table class="vg-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Item</th>
+                            <th>Color</th>
+                            <th>Size</th>
+                            <th>Quantity</th>
+                            <th>Unit price</th>
+                            <th>Line total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.CartItems)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@item.SKU</td>
+                                <td>@item.ItemName</td>
+                                <td>@item.Color</td>
+                                <td>@item.Size</td>
+                                <td>
+                                    <form method="post" asp-page-handler="UpdateQuantity" class="d-inline-flex align-items-center gap-2">
+                                        <input type="hidden" name="sku" value="@item.SKU" />
+                                        <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="vg-input text-center" style="width: 68px; padding: 0.26rem 0.45rem;" />
+                                        <button type="submit" class="vg-btn vg-btn-sm">Update</button>
+                                    </form>
+                                </td>
+                                <td>$@item.UnitPrice.ToString("F2")</td>
+                                <td class="fw-semibold">$@item.LineTotal.ToString("F2")</td>
+                                <td>
+                                    <form method="post" asp-page-handler="RemoveItem" class="d-inline">
+                                        <input type="hidden" name="sku" value="@item.SKU" />
+                                        <button type="submit" class="vg-btn vg-btn-sm vg-btn-warn">Remove</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
-
-            @foreach (var item in Model.CartItems)
-            {
-                <div class="cart-item-card">
-                    <div style="font-weight: 600;">@item.ItemName</div>
-                    <div>
-                        <span class="sku-pill">@item.Color / @item.Size &bull; @item.SKU</span>
-                    </div>
-                    <div>
-                        <form method="post" asp-page-handler="UpdateQuantity" class="d-flex align-items-center gap-2">
-                            <input type="hidden" name="sku" value="@item.SKU" />
-                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="form-control-vogue" style="width: 70px; text-align: center; padding: 0.3rem 0.5rem !important;" />
-                            <button type="submit" class="btn-vogue-secondary" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;">Update</button>
-                        </form>
-                    </div>
-                    <div>item.UnitPrice.ToString("F2")</div>
-                    <div style="font-weight: 600; color: var(--accent-cyan);">item.LineTotal.ToString("F2")</div>
-                    <div>
-                        <form method="post" asp-page-handler="RemoveItem">
-                            <input type="hidden" name="sku" value="@item.SKU" />
-                            <button type="submit" class="btn-vogue-danger">Remove</button>
-                        </form>
-                    </div>
-                </div>
-            }
+            <p class="vg-footnote">Adjust item quantities inline or remove items before confirming checkout details.</p>
         </div>
 
-        <!-- Checkout & Fulfillment Form -->
+        <!-- 2. Checkout & Fulfillment + Order Summary -->
         <form method="post" asp-page-handler="PlaceOrder">
-            <div class="row">
+            <div class="row g-3">
                 <div class="col-lg-7">
-                    <div class="glass-card">
-                        <div class="card-title">Order Type &amp; Fulfillment</div>
-
-                        <div class="mb-3">
-                            <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">Order Type *</label>
-                            <select asp-for="CheckoutInput.OrderType" id="orderTypeSelect" class="form-select-vogue" onchange="toggleFulfillmentFields()">
-                                <option value="Delivery">Home Delivery</option>
-                                <option value="Store Pickup">Store Pickup</option>
-                            </select>
+                    <div class="vg-panel h-100">
+                        <div class="vg-panel-header">
+                            <h2 class="vg-panel-title">Order type &amp; fulfillment</h2>
+                            <span class="vg-panel-meta">Delivery or branch pickup</span>
                         </div>
 
-                        <!-- Delivery Address Fields -->
-                        <div id="deliveryFields">
-                            <div class="mb-3">
-                                <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">Street Address *</label>
-                                <input asp-for="CheckoutInput.AddressStreet" class="form-control-vogue" placeholder="e.g. 123 Fashion Blvd" />
-                                <span asp-validation-for="CheckoutInput.AddressStreet" class="text-danger"></span>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label asp-for="CheckoutInput.OrderType" class="vg-field-label">Order type *</label>
+                                <select asp-for="CheckoutInput.OrderType" id="orderTypeSelect" class="vg-select" onchange="toggleFulfillmentFields()">
+                                    <option value="Delivery">Home Delivery</option>
+                                    <option value="Store Pickup">Store Pickup</option>
+                                </select>
                             </div>
 
-                            <div class="mb-3">
-                                <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">City *</label>
-                                <input asp-for="CheckoutInput.AddressCity" class="form-control-vogue" placeholder="e.g. Cairo" />
-                                <span asp-validation-for="CheckoutInput.AddressCity" class="text-danger"></span>
+                            <div class="col-md-6">
+                                <label asp-for="CheckoutInput.PaymentMethod" class="vg-field-label">Payment method *</label>
+                                <select asp-for="CheckoutInput.PaymentMethod" class="vg-select">
+                                    <option value="Cash">Cash (Cash on Delivery / In-Store)</option>
+                                    <option value="Credit Card">Credit / Debit Card</option>
+                                </select>
                             </div>
-                        </div>
 
-                        <!-- Store Pickup Fields -->
-                        <div id="storePickupFields" style="display: none;">
-                            <div class="mb-3">
-                                <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">Fulfilling Store Branch *</label>
-                                <select asp-for="CheckoutInput.FulfillingBranchId" class="form-select-vogue">
-                                    <option value="">-- Select Store Branch --</option>
+                            <!-- Delivery Address Fields -->
+                            <div id="deliveryFields" class="col-12">
+                                <div class="row g-3">
+                                    <div class="col-md-7">
+                                        <label asp-for="CheckoutInput.AddressStreet" class="vg-field-label">Street address *</label>
+                                        <input asp-for="CheckoutInput.AddressStreet" class="vg-input" placeholder="e.g. 123 Fashion Blvd" />
+                                    </div>
+                                    <div class="col-md-5">
+                                        <label asp-for="CheckoutInput.AddressCity" class="vg-field-label">City *</label>
+                                        <input asp-for="CheckoutInput.AddressCity" class="vg-input" placeholder="e.g. Cairo" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Store Pickup Fields -->
+                            <div id="storePickupFields" class="col-12" style="display: none;">
+                                <label asp-for="CheckoutInput.FulfillingBranchId" class="vg-field-label">Fulfilling store branch *</label>
+                                <select asp-for="CheckoutInput.FulfillingBranchId" class="vg-select">
+                                    <option value="">Select store branch</option>
                                     @foreach (var branch in Model.AvailableBranches)
                                     {
                                         <option value="@branch.BranchId">@branch.BranchName (@branch.City)</option>
@@ -289,59 +420,74 @@
                             </div>
                         </div>
 
-                        <div class="mb-3 mt-4">
-                            <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">Payment Method *</label>
-                            <select asp-for="CheckoutInput.PaymentMethod" class="form-select-vogue">
-                                <option value="Cash">Cash (Cash on Delivery / In-Store)</option>
-                                <option value="Credit Card">Credit / Debit Card</option>
-                            </select>
-                            <small class="d-block mt-1" style="color: var(--text-muted); font-size: 0.8rem;">Payment selection only. No live payment processing is represented.</small>
-                        </div>
+                        <p class="vg-footnote">Payment selection only. No live payment processing is represented.</p>
                     </div>
                 </div>
 
                 <!-- Order Summary Panel -->
                 <div class="col-lg-5">
-                    <div class="glass-card">
-                        <div class="card-title">Order Summary</div>
+                    <div class="vg-panel h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="vg-panel-header">
+                                <h2 class="vg-panel-title">Order summary</h2>
+                                <span class="vg-panel-meta">USD ($)</span>
+                            </div>
 
-                        <div class="summary-row">
-                            <span>Subtotal</span>
-                            <span>Model.Subtotal.ToString("F2")</span>
-                        </div>
-                        <div class="summary-row">
-                            <span>Estimated Shipping / Fees</span>
-                            <span>Model.ShippingFee.ToString("F2")</span>
-                        </div>
-                        <div class="summary-row total">
-                            <span>Order Total</span>
-                            <span style="color: var(--accent-cyan);">Model.OrderTotal.ToString("F2")</span>
+                            <table class="vg-summary-table">
+                                <tbody>
+                                    <tr>
+                                        <td>Subtotal (@Model.CartItems.Sum(i => i.Quantity) items)</td>
+                                        <td>$@Model.Subtotal.ToString("F2")</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Estimated shipping / fees</td>
+                                        <td id="shippingFeeCell">$@Model.ShippingFee.ToString("F2")</td>
+                                    </tr>
+                                    <tr class="vg-summary-total">
+                                        <td>Order total</td>
+                                        <td id="orderTotalCell">$@Model.OrderTotal.ToString("F2")</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
 
-                        <div class="d-flex gap-3 mt-4">
-                            <button type="submit" class="btn-vogue-primary flex-grow-1">Place Order &rarr;</button>
-                            <a asp-page="/Customer/Catalog" class="btn-vogue-secondary">Back to Catalog</a>
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="vg-btn">Place order &rarr;</button>
+                            <a asp-page="/Customer/Catalog" class="vg-btn">Back to catalog &rarr; C01</a>
                         </div>
                     </div>
                 </div>
             </div>
         </form>
     }
+
+    <p class="vg-footnote">* Required &nbsp;·&nbsp; ▼ Dropdown &nbsp;·&nbsp; Store Pickup waives standard delivery fees</p>
 </div>
 
 @section Scripts {
     <script>
         function toggleFulfillmentFields() {
-            var type = document.getElementById('orderTypeSelect').value;
+            var selectEl = document.getElementById('orderTypeSelect');
+            if (!selectEl) return;
+
+            var type = selectEl.value;
             var deliveryDiv = document.getElementById('deliveryFields');
             var pickupDiv = document.getElementById('storePickupFields');
+            var subtotal = @(Model.Subtotal.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
+
             if (type === 'Store Pickup') {
                 deliveryDiv.style.display = 'none';
                 pickupDiv.style.display = 'block';
+                document.getElementById('shippingFeeCell').textContent = '$0.00';
+                document.getElementById('orderTotalCell').textContent = '$' + subtotal.toFixed(2);
             } else {
                 deliveryDiv.style.display = 'block';
                 pickupDiv.style.display = 'none';
+                document.getElementById('shippingFeeCell').textContent = '$5.00';
+                document.getElementById('orderTotalCell').textContent = '$' + (subtotal + 5.00).toFixed(2);
             }
         }
+
+        document.addEventListener('DOMContentLoaded', toggleFulfillmentFields);
     </script>
 }

@@ -1,389 +1,518 @@
 @page
-@model VogueGrid.Pages.Customer.OrdersModel
+@model VogueGrid.Pages.Customer.MyOrdersModel
 @{
     ViewData["Title"] = "My Orders";
 }
 
 <style>
     :root {
-        --bg-dark: #131c20;
-        --bg-card: rgba(255, 255, 255, 0.04);
-        --bg-card-hover: rgba(255, 255, 255, 0.07);
-        --border-glass: rgba(255, 255, 255, 0.12);
-        --text-main: #f8fafc;
-        --text-muted: #94a3b8;
-        --accent-cyan: #38bdf8;
-        --pill-bg: rgba(255, 255, 255, 0.1);
+        --vg-border: rgba(255, 255, 255, 0.22);
+        --vg-border-strong: rgba(255, 255, 255, 0.34);
+        --vg-panel-bg: rgba(255, 255, 255, 0.035);
+        --vg-input-bg: rgba(24, 34, 38, 0.45);
+        --vg-header-bg: rgba(255, 255, 255, 0.07);
+        --vg-row-selected: rgba(45, 92, 102, 0.38);
+        --vg-row-warn: rgba(154, 92, 68, 0.42);
+        --vg-text-main: #f3f5f6;
+        --vg-text-muted: rgba(235, 240, 242, 0.72);
     }
 
     body {
-        background: linear-gradient(135deg, #11181c 0%, #1a272c 50%, #141f24 100%);
-        color: var(--text-main);
-        font-family: 'Inter', system-ui, -apple-system, sans-serif;
         min-height: 100vh;
+        color: var(--vg-text-main);
+        font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        background-color: #162e36;
+        background-image: radial-gradient(ellipse 85% 65% at 12% 35%, rgba(16, 66, 78, 0.92) 0%, transparent 65%), radial-gradient(ellipse 75% 65% at 88% 72%, rgba(138, 98, 72, 0.72) 0%, transparent 65%), radial-gradient(ellipse 65% 55% at 15% 95%, rgba(125, 86, 78, 0.65) 0%, transparent 60%), linear-gradient(135deg, #133640 0%, #3a4648 48%, #5b5247 78%, #2e3438 100%);
+        background-attachment: fixed;
     }
 
-    .vogue-container {
-        max-width: 1200px;
+    .vg-page-wrap {
+        max-width: 1180px;
         margin: 0 auto;
-        padding: 2rem 1.5rem;
+        padding: 2.25rem 1.5rem 3.5rem;
     }
 
-    .portal-badge {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.08);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 20px;
-        padding: 0.25rem 0.85rem;
-        font-size: 0.75rem;
+    .vg-micro-label {
+        font-size: 0.68rem;
         font-weight: 600;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
-        color: var(--accent-cyan);
-        margin-bottom: 0.75rem;
+        color: rgba(226, 236, 240, 0.65);
+        margin-bottom: 0.35rem;
     }
 
-    .glass-card {
-        background: var(--bg-card);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
-        border: 1px solid var(--border-glass);
-        border-radius: 16px;
-        padding: 1.75rem;
-        margin-bottom: 1.75rem;
-        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-    }
-
-    .card-title {
-        font-size: 1.25rem;
+    .vg-page-title {
+        font-size: 2rem;
         font-weight: 600;
-        color: var(--text-main);
-        margin-bottom: 1.25rem;
-        padding-bottom: 0.75rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-    }
-
-    /* Custom Row Cards replacing plain HTML tables */
-    .orders-header-row {
-        display: grid;
-        grid-template-columns: 1.2fr 1.5fr 1.2fr 1.2fr 1.2fr 1fr;
-        padding: 0.5rem 1rem;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--text-muted);
-        margin-bottom: 0.5rem;
-    }
-
-    .order-row-card {
-        display: grid;
-        grid-template-columns: 1.2fr 1.5fr 1.2fr 1.2fr 1.2fr 1fr;
-        align-items: center;
-        background: rgba(255, 255, 255, 0.02);
-        border: 1px solid rgba(255, 255, 255, 0.08);
-        border-radius: 12px;
-        padding: 1rem;
-        margin-bottom: 0.75rem;
-        transition: all 0.2s ease;
-    }
-
-    .order-row-card:hover {
-        background: var(--bg-card-hover);
-        border-color: rgba(255, 255, 255, 0.18);
-    }
-
-    .order-items-header {
-        display: grid;
-        grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr;
-        padding: 0.4rem 0.8rem;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        color: var(--text-muted);
-    }
-
-    .order-item-card {
-        display: grid;
-        grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr;
-        align-items: center;
-        background: rgba(0, 0, 0, 0.2);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        border-radius: 10px;
-        padding: 0.75rem 0.8rem;
-        margin-bottom: 0.5rem;
-    }
-
-    /* Status Pill Badges */
-    .badge-status {
-        display: inline-block;
-        border-radius: 20px;
-        padding: 0.25rem 0.85rem;
-        font-size: 0.8rem;
-        font-weight: 600;
-        text-align: center;
-    }
-    .status-processing { background: rgba(202, 138, 4, 0.25); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
-    .status-delivered { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
-    .status-underreview { background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
-    .status-rejected { background: rgba(220, 38, 38, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
-
-    .sku-pill {
-        display: inline-block;
-        background: var(--pill-bg);
-        border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 14px;
-        padding: 0.2rem 0.6rem;
-        font-size: 0.8rem;
-        color: #cbd5e1;
-    }
-
-    .form-control-vogue, .form-select-vogue, .form-textarea-vogue {
-        background: rgba(0, 0, 0, 0.35) !important;
-        border: 1px solid rgba(255, 255, 255, 0.18) !important;
-        border-radius: 18px !important;
-        color: var(--text-main) !important;
-        padding: 0.65rem 1.2rem !important;
-        width: 100%;
-        transition: all 0.2s ease;
-    }
-
-    .form-control-vogue:focus, .form-select-vogue:focus, .form-textarea-vogue:focus {
-        border-color: var(--accent-cyan) !important;
-        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
-        outline: none;
-    }
-
-    .btn-vogue-primary {
-        background: #ffffff;
-        color: #0f172a;
-        font-weight: 600;
-        border-radius: 24px;
-        padding: 0.6rem 1.5rem;
-        border: none;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-
-    .btn-vogue-primary:hover {
-        background: #e2e8f0;
-        transform: translateY(-1px);
-    }
-
-    .btn-vogue-secondary {
-        background: transparent;
-        color: var(--text-main);
-        border: 1px solid rgba(255, 255, 255, 0.3);
-        border-radius: 24px;
-        padding: 0.4rem 1.1rem;
-        font-size: 0.85rem;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        text-decoration: none;
-        display: inline-block;
-    }
-
-    .btn-vogue-secondary:hover {
-        background: rgba(255, 255, 255, 0.1);
+        letter-spacing: -0.015em;
         color: #ffffff;
+        margin: 0 0 0.4rem 0;
+    }
+
+    .vg-page-subtitle {
+        font-size: 0.9rem;
+        color: var(--vg-text-muted);
+        margin: 0 0 1.75rem 0;
+    }
+
+    /* Wireframe Panels */
+    .vg-panel {
+        background: var(--vg-panel-bg);
+        border: 1px solid var(--vg-border);
+        border-radius: 3px;
+        padding: 1.25rem 1.35rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .vg-panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .vg-panel-title {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin: 0;
+    }
+
+    .vg-panel-meta {
+        font-size: 0.8rem;
+        color: var(--vg-text-muted);
+    }
+
+    /* Form Controls */
+    .vg-field-label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: rgba(235, 242, 245, 0.82);
+        margin-bottom: 0.35rem;
+    }
+
+    .vg-input,
+    .vg-select,
+    .vg-textarea {
+        width: 100%;
+        background-color: var(--vg-input-bg);
+        border: 1px solid var(--vg-border-strong);
+        border-radius: 3px;
+        color: #ffffff;
+        font-size: 0.85rem;
+        padding: 0.52rem 0.75rem;
+        outline: none;
+        transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .vg-select {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 2rem;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23e2e8f0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.7rem center;
+        background-size: 13px;
+    }
+
+        .vg-select option {
+            background-color: #1e2d32;
+            color: #ffffff;
+        }
+
+        .vg-input:focus,
+        .vg-select:focus,
+        .vg-textarea:focus {
+            border-color: rgba(255, 255, 255, 0.65);
+            background-color: rgba(24, 34, 38, 0.68);
+        }
+
+    .vg-input::placeholder,
+    .vg-textarea::placeholder {
+        color: rgba(226, 236, 240, 0.45);
+    }
+
+    /* Buttons */
+    .vg-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--vg-border-strong);
+        border-radius: 3px;
+        color: #f8fafc;
+        font-size: 0.82rem;
+        font-weight: 500;
+        padding: 0.48rem 0.95rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+        .vg-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.55);
+            color: #ffffff;
+        }
+
+    .vg-btn-sm {
+        padding: 0.28rem 0.68rem;
+        font-size: 0.78rem;
+    }
+
+    .vg-btn-active {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 255, 255, 0.6);
+        color: #ffffff;
+    }
+
+    /* Grid Tables */
+    .vg-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--vg-border);
+    }
+
+    .vg-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.83rem;
+        text-align: left;
+    }
+
+        .vg-table thead th {
+            background: var(--vg-header-bg);
+            color: #ffffff;
+            font-weight: 600;
+            padding: 0.58rem 0.75rem;
+            border-bottom: 1px solid var(--vg-border);
+            border-right: 1px solid rgba(255, 255, 255, 0.14);
+            white-space: nowrap;
+        }
+
+            .vg-table thead th:last-child,
+            .vg-table tbody td:last-child {
+                border-right: none;
+            }
+
+        .vg-table tbody td {
+            padding: 0.58rem 0.75rem;
+            color: rgba(245, 248, 250, 0.92);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+            border-right: 1px solid rgba(255, 255, 255, 0.12);
+            vertical-align: middle;
+        }
+
+        .vg-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .vg-table tbody tr:hover td {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+    .vg-row-selected td {
+        background: var(--vg-row-selected) !important;
+    }
+
+    .vg-row-warn td {
+        background: var(--vg-row-warn) !important;
+    }
+
+    /* Detail Key-Value Strip */
+    .vg-detail-strip {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        border: 1px solid var(--vg-border);
+        margin-bottom: 1rem;
+    }
+
+    .vg-detail-cell {
+        padding: 0.6rem 0.8rem;
+        border-right: 1px solid rgba(255, 255, 255, 0.14);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+        font-size: 0.83rem;
+    }
+
+        .vg-detail-cell span {
+            display: block;
+            font-size: 0.72rem;
+            color: var(--vg-text-muted);
+            margin-bottom: 0.15rem;
+        }
+
+    .vg-footnote {
+        font-size: 0.76rem;
+        color: rgba(226, 236, 240, 0.62);
+        margin-top: 0.75rem;
+        margin-bottom: 0;
+    }
+
+    .vg-notice {
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(45, 92, 102, 0.42);
+        border-radius: 3px;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.84rem;
+        color: #ffffff;
+        margin-bottom: 1.25rem;
+    }
+
+    .vg-notice-error {
+        background: var(--vg-row-warn);
+        border-color: rgba(235, 160, 130, 0.5);
     }
 </style>
 
-<div class="vogue-container">
-    <div class="portal-badge">C05 / CUSTOMER DESKTOP</div>
-    <h1 class="mb-4" style="font-weight: 700;">My Orders &amp; Returns</h1>
+<div class="vg-page-wrap">
+    <div class="vg-micro-label">C05 / CUSTOMER DESKTOP</div>
+    <h1 class="vg-page-title">My orders &amp; returns</h1>
+    <p class="vg-page-subtitle">View past order details, payment settlements, and submit or track return and exchange requests.</p>
 
     @if (TempData["SuccessMessage"] != null)
     {
-        <div class="glass-card" style="border-color: rgba(34, 197, 94, 0.5); background: rgba(22, 163, 74, 0.15); color: #86efac;">
+        <div class="vg-notice">
             @TempData["SuccessMessage"]
         </div>
     }
 
-    <!-- 1. Order History Section -->
-    <div class="glass-card">
-        <div class="card-title">
-            <span>Order History</span>
-            <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 400;">showing @Model.CustomerOrders.Count order(s)</span>
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="vg-notice vg-notice-error">
+            Please fill in all required (*) fields before submitting your return or exchange request.
+        </div>
+    }
+
+    <!-- 1. Order History -->
+    <div class="vg-panel">
+        <div class="vg-panel-header">
+            <h2 class="vg-panel-title">Order history</h2>
+            <span class="vg-panel-meta">Showing @Model.CustomerOrders.Count order(s)</span>
         </div>
 
         @if (!Model.CustomerOrders.Any())
         {
-            <p style="color: var(--text-muted);">No past orders found.</p>
+            <p class="vg-footnote" style="margin-top: 0;">No past orders found for this account.</p>
         }
         else
         {
-            <div class="orders-header-row">
-                <div>Order ID</div>
-                <div>Date</div>
-                <div>Type</div>
-                <div>Status</div>
-                <div>Total</div>
-                <div>Action</div>
-            </div>
+            <div class="vg-table-wrap">
+                <table class="vg-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Order date</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.CustomerOrders)
+                        {
+                            bool isSelected = Model.SelectedOrderId == order.OrderId;
+                            bool isProcessing = !string.Equals(order.OrderStatus, "Delivered", StringComparison.OrdinalIgnoreCase);
 
-            @foreach (var order in Model.CustomerOrders)
-            {
-                <div class="order-row-card" style="@(Model.SelectedOrderId == order.OrderId ? "border-color: var(--accent-cyan); background: rgba(56, 189, 248, 0.06);" : "")">
-                    <div style="font-weight: 600; color: var(--accent-cyan);">#ORD-@order.OrderId</div>
-                    <div>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</div>
-                    <div><span class="sku-pill">@order.OrderType</span></div>
-                    <div>
-                        <span class="badge-status @(order.OrderStatus == "Delivered" ? "status-delivered" : "status-processing")">
-                            @order.OrderStatus
-                        </span>
-                    </div>
-                    <div style="font-weight: 600;">order.TotalAmount.ToString("F2")</div>
-                    <div>
-                        <a asp-page="/Customer/Orders" asp-route-selectedOrderId="@order.OrderId" class="btn-vogue-secondary">View Details</a>
-                    </div>
-                </div>
-            }
+                            <tr class="@(isSelected ? "vg-row-selected" : (isProcessing ? "vg-row-warn" : ""))">
+                                <td class="fw-semibold">#ORD-@order.OrderId</td>
+                                <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@order.OrderType</td>
+                                <td>@(isProcessing ? $"IN PROGRESS · {order.OrderStatus}" : order.OrderStatus)</td>
+                                <td>$@order.TotalAmount.ToString("F2")</td>
+                                <td>
+                                    <a asp-page="/Customer/MyOrders"
+                                       asp-route-selectedOrderId="@order.OrderId"
+                                       class="vg-btn vg-btn-sm @(isSelected ? "vg-btn-active" : "")">
+                                        @(isSelected ? "Viewing" : "View details")
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="vg-footnote">Highlighted amber rows indicate orders still in progress. Select any order to inspect items and request a return.</p>
         }
     </div>
 
     <!-- 2. Selected Order Details -->
     @if (Model.SelectedOrder != null)
     {
-        <div class="glass-card">
-            <div class="card-title">
-                <span>Selected Order Details &mdash; #ORD-@Model.SelectedOrder.OrderId</span>
-                <span class="badge-status status-delivered">@Model.SelectedOrder.OrderStatus</span>
+        <div class="vg-panel">
+            <div class="vg-panel-header">
+                <h2 class="vg-panel-title">Selected order details — #ORD-@Model.SelectedOrder.OrderId</h2>
+                <span class="vg-panel-meta">Status: @Model.SelectedOrder.OrderStatus</span>
             </div>
 
-            <div class="row mb-4" style="color: var(--text-muted); font-size: 0.95rem;">
-                <div class="col-md-3"><strong>Order Date:</strong> @Model.SelectedOrder.OrderDate.ToString("yyyy-MM-dd")</div>
-                <div class="col-md-3"><strong>Order Type:</strong> @Model.SelectedOrder.OrderType</div>
-                <div class="col-md-6">
+            <div class="vg-detail-strip">
+                <div class="vg-detail-cell">
+                    <span>Order date</span>
+                    @Model.SelectedOrder.OrderDate.ToString("yyyy-MM-dd HH:mm")
+                </div>
+                <div class="vg-detail-cell">
+                    <span>Fulfillment type</span>
+                    @Model.SelectedOrder.OrderType
+                </div>
+                <div class="vg-detail-cell">
+                    <span>@(Model.SelectedOrder.OrderType == "Store Pickup" ? "Pickup branch" : "Delivery address")</span>
                     @if (Model.SelectedOrder.OrderType == "Store Pickup")
                     {
-                        <span><strong>Pickup Branch:</strong> Branch #@Model.SelectedOrder.FulfillingBranchId</span>
+                        <text>Branch #@Model.SelectedOrder.FulfillingBranchId</text>
                     }
                     else
                     {
-                        <span><strong>Delivery Address:</strong> @Model.SelectedOrder.AddressStreet, @Model.SelectedOrder.AddressCity</span>
+                        <text>@Model.SelectedOrder.AddressStreet, @Model.SelectedOrder.AddressCity</text>
+                    }
+                </div>
+                <div class="vg-detail-cell">
+                    <span>Payment settlement</span>
+                    @if (Model.SelectedPayment != null)
+                    {
+                        <text>@Model.SelectedPayment.PaymentMethod · @Model.SelectedPayment.PaymentStatus ($@Model.SelectedPayment.AmountPaid.ToString("F2"))</text>
+                    }
+                    else
+                    {
+                        <text>Pending settlement</text>
                     }
                 </div>
             </div>
 
-            <h5 style="font-weight: 600; margin-bottom: 1rem; color: var(--text-main);">Purchased Items</h5>
-            <div class="order-items-header">
-                <div>Item Name</div>
-                <div>Variant / SKU</div>
-                <div>Quantity</div>
-                <div>Unit Price</div>
-                <div>Total</div>
+            <div class="vg-table-wrap">
+                <table class="vg-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Item</th>
+                            <th>Color</th>
+                            <th>Size</th>
+                            <th>Quantity</th>
+                            <th>Unit price</th>
+                            <th>Line total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.SelectedOrderItems)
+                        {
+                            <tr>
+                                <td>@item.SKU</td>
+                                <td>@item.ItemName</td>
+                                <td>@item.Color</td>
+                                <td>@item.Size</td>
+                                <td>@item.Quantity</td>
+                                <td>$@item.UnitPrice.ToString("F2")</td>
+                                <td>$@item.LineTotal.ToString("F2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
-
-            @foreach (var item in Model.SelectedOrderItems)
-            {
-                <div class="order-item-card">
-                    <div style="font-weight: 600;">@item.ItemName</div>
-                    <div><span class="sku-pill">@item.Color / @item.Size &bull; @item.SKU</span></div>
-                    <div>@item.Quantity</div>
-                    <div>item.UnitPrice.ToString("F2")</div>
-                    <div style="font-weight: 600; color: var(--accent-cyan);">item.LineTotal.ToString("F2")</div>
-                </div>
-            }
-
-            @if (Model.SelectedPayment != null)
-            {
-                <div class="mt-4 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
-                    <h6 style="font-weight: 600; color: var(--text-main);">Payment Information</h6>
-                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0;">
-                        Method: <strong>@Model.SelectedPayment.PaymentMethod</strong> | Status: <span class="text-success">@Model.SelectedPayment.PaymentStatus</span> | Settled Amount: <strong>Model.SelectedPayment.AmountPaid.ToString("F2")</strong> (@Model.SelectedPayment.PaymentDate.ToString("yyyy-MM-dd"))
-                    </p>
-                </div>
-            }
         </div>
 
-        <!-- 3. Return & Exchange Request Submission -->
-        <div class="glass-card">
-            <div class="card-title">Submit Return / Exchange Request</div>
+        <!-- 3. Return / Exchange Request Form -->
+        <div class="vg-panel">
+            <div class="vg-panel-header">
+                <h2 class="vg-panel-title">Submit return / exchange request</h2>
+                <span class="vg-panel-meta">Order #ORD-@Model.SelectedOrder.OrderId</span>
+            </div>
 
             <form method="post" asp-page-handler="SubmitReturn">
                 <input type="hidden" name="orderId" value="@Model.SelectedOrder.OrderId" />
 
-                <div class="row">
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label" style="color: var(--text-muted);">Select Order Item *</label>
-                        <select asp-for="ReturnInput.SKU" class="form-select-vogue" required>
-                            <option value="">-- Select Purchased Line Item --</option>
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                        <label asp-for="ReturnInput.SKU" class="vg-field-label">Select order item *</label>
+                        <select asp-for="ReturnInput.SKU" class="vg-select" required>
+                            <option value="">Select purchased item</option>
                             @foreach (var item in Model.SelectedOrderItems)
                             {
-                                <option value="@item.SKU">@item.ItemName (@item.Color / @item.Size - SKU: @item.SKU)</option>
+                                <option value="@item.SKU">@item.SKU — @item.ItemName (@item.Color / @item.Size)</option>
                             }
                         </select>
                     </div>
 
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label" style="color: var(--text-muted);">Request Type *</label>
-                        <select asp-for="ReturnInput.RequestType" class="form-select-vogue" required>
+                    <div class="col-md-3">
+                        <label asp-for="ReturnInput.RequestType" class="vg-field-label">Request type *</label>
+                        <select asp-for="ReturnInput.RequestType" class="vg-select" required>
                             <option value="Return">Return (Refund)</option>
-                            <option value="Exchange">Exchange (Size/Color)</option>
+                            <option value="Exchange">Exchange (Size / Color)</option>
                         </select>
                     </div>
 
-                    <div class="col-md-3 mb-3">
-                        <label class="form-label" style="color: var(--text-muted);">Quantity *</label>
-                        <input asp-for="ReturnInput.Quantity" type="number" min="1" max="10" class="form-control-vogue" value="1" required />
+                    <div class="col-md-2">
+                        <label asp-for="ReturnInput.Quantity" class="vg-field-label">Quantity *</label>
+                        <input asp-for="ReturnInput.Quantity" type="number" min="1" max="10" class="vg-input" value="1" required />
                     </div>
 
-                    <div class="col-12 mb-3">
-                        <label class="form-label" style="color: var(--text-muted);">Reason for Return/Exchange *</label>
-                        <textarea asp-for="ReturnInput.Reason" class="form-textarea-vogue" rows="3" placeholder="e.g. Size M is too tight, need Size L" required></textarea>
+                    <div class="col-md-2">
+                        <label asp-for="ReturnInput.RequestedSKU" class="vg-field-label">Replacement SKU</label>
+                        <input asp-for="ReturnInput.RequestedSKU" class="vg-input" placeholder="e.g. SKU-002" />
                     </div>
 
-                    <div class="col-md-6 mb-3">
-                        <label class="form-label" style="color: var(--text-muted);">Requested Replacement SKU (if Exchange)</label>
-                        <input asp-for="ReturnInput.RequestedSKU" class="form-control-vogue" placeholder="e.g. SKU-002" />
+                    <div class="col-12">
+                        <label asp-for="ReturnInput.Reason" class="vg-field-label">Reason for return or exchange *</label>
+                        <textarea asp-for="ReturnInput.Reason" class="vg-textarea" rows="2" placeholder="e.g. Size M is too tight, requesting Size L" required></textarea>
                     </div>
                 </div>
 
-                <button type="submit" class="btn-vogue-primary mt-2">Submit Request</button>
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="vg-btn">Submit request</button>
+                    <button type="reset" class="vg-btn">Reset form</button>
+                </div>
             </form>
         </div>
     }
 
-    <!-- 4. Return / Exchange Request Tracking -->
-    <div class="glass-card">
-        <div class="card-title">
-            <span>Return &amp; Exchange Requests Tracking</span>
+    <!-- 4. Return & Exchange Request Tracking -->
+    <div class="vg-panel">
+        <div class="vg-panel-header">
+            <h2 class="vg-panel-title">Return &amp; exchange requests tracking</h2>
+            <span class="vg-panel-meta">@Model.ReturnRequests.Count logged request(s)</span>
         </div>
 
         @if (!Model.ReturnRequests.Any())
         {
-            <p style="color: var(--text-muted);">No return or exchange requests logged.</p>
+            <p class="vg-footnote" style="margin-top: 0;">No return or exchange requests logged.</p>
         }
         else
         {
-            <div class="orders-header-row">
-                <div>Request ID</div>
-                <div>Order #</div>
-                <div>SKU</div>
-                <div>Type</div>
-                <div>Status</div>
-                <div>Date</div>
-            </div>
+            <div class="vg-table-wrap">
+                <table class="vg-table">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Order ID</th>
+                            <th>SKU</th>
+                            <th>Type</th>
+                            <th>Request date</th>
+                            <th>Reason</th>
+                            <th>Status notice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var req in Model.ReturnRequests)
+                        {
+                            bool isAttention = !string.Equals(req.RequestStatus, "Approved", StringComparison.OrdinalIgnoreCase);
 
-            @foreach (var req in Model.ReturnRequests)
-            {
-                <div class="order-row-card">
-                    <div style="font-weight: 600; color: var(--accent-cyan);">#REQ-@req.ReturnId</div>
-                    <div>#ORD-@req.OrderId</div>
-                    <div><span class="sku-pill">@req.SKU</span></div>
-                    <div>@req.RequestType</div>
-                    <div>
-                        <span class="badge-status @(req.RequestStatus == "Approved" ? "status-delivered" : req.RequestStatus == "Rejected" ? "status-rejected" : "status-underreview")">
-                            @req.RequestStatus
-                        </span>
-                    </div>
-                    <div>@req.RequestDate.ToString("yyyy-MM-dd")</div>
-                </div>
-            }
+                            <tr class="@(isAttention ? "vg-row-warn" : "")">
+                                <td>#REQ-@req.ReturnId</td>
+                                <td>#ORD-@req.OrderId</td>
+                                <td>@req.SKU</td>
+                                <td>@req.RequestType</td>
+                                <td>@req.RequestDate.ToString("yyyy-MM-dd")</td>
+                                <td>@req.Reason</td>
+                                <td>@(req.RequestStatus == "Under Review" ? "UNDER REVIEW · Awaiting branch approval" : req.RequestStatus)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
         }
     </div>
+
+    <p class="vg-footnote">* Required &nbsp;·&nbsp; ▼ Dropdown &nbsp;·&nbsp; Amber rows indicate active review or fulfillment</p>
 </div>
