@@ -1,211 +1,389 @@
 @page
-@model VogueGrid.Pages.MyOrdersModel
+@model VogueGrid.Pages.Customer.OrdersModel
 @{
-    ViewData["Title"] = "My Orders & Tracking";
+    ViewData["Title"] = "My Orders";
 }
 
 <style>
-    /* Exact Portal Navy Theme (Matching Screenshot 5829974249974731670.jpg) */
+    :root {
+        --bg-dark: #131c20;
+        --bg-card: rgba(255, 255, 255, 0.04);
+        --bg-card-hover: rgba(255, 255, 255, 0.07);
+        --border-glass: rgba(255, 255, 255, 0.12);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent-cyan: #38bdf8;
+        --pill-bg: rgba(255, 255, 255, 0.1);
+    }
+
     body {
-        background: #091a2a !important;
-        background: radial-gradient(circle at top right, #112d48, #071726) !important;
-        color: #e2e8f0 !important;
-        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: linear-gradient(135deg, #11181c 0%, #1a272c 50%, #141f24 100%);
+        color: var(--text-main);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
         min-height: 100vh;
     }
 
-    /* Top Portal Navbar */
-    .portal-navbar {
-        background-color: #061523 !important;
-        border-bottom: 1px solid #1e4566 !important;
+    .vogue-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
     }
 
-    /* Cards & Containers */
-    .card, .card-header, .card-body, .card-footer {
-        background-color: rgba(14, 38, 62, 0.75) !important;
-        background: rgba(14, 38, 62, 0.75) !important;
-        border-color: #1e4566 !important;
-        color: #e2e8f0 !important;
-        border-radius: 8px;
+    .portal-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 0.25rem 0.85rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--accent-cyan);
+        margin-bottom: 0.75rem;
     }
 
-    .card-header {
-        background-color: rgba(9, 24, 40, 0.85) !important;
-        background: rgba(9, 24, 40, 0.85) !important;
-        border-bottom: 1px solid #1e4566 !important;
+    .glass-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border-glass);
+        border-radius: 16px;
+        padding: 1.75rem;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     }
 
-    /* Tables */
-    .table {
-        color: #e2e8f0 !important;
-        border-color: #1e4566 !important;
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
     }
 
-    .table > :not(caption) > * > * {
-        background-color: transparent !important;
-        background: transparent !important;
-        color: #e2e8f0 !important;
-        border-color: #1e4566 !important;
-    }
-
-    .table thead th {
-        background-color: #0a1d30 !important;
-        background: #0a1d30 !important;
-        color: #94a3b8 !important;
+    /* Custom Row Cards replacing plain HTML tables */
+    .orders-header-row {
+        display: grid;
+        grid-template-columns: 1.2fr 1.5fr 1.2fr 1.2fr 1.2fr 1fr;
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
         font-weight: 600;
         text-transform: uppercase;
-        font-size: 0.75rem;
         letter-spacing: 0.05em;
-        border-bottom: 2px solid #1e4566 !important;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
     }
 
-    .table-hover > tbody > tr:hover > * {
-        background-color: rgba(255, 255, 255, 0.04) !important;
-        color: #ffffff !important;
+    .order-row-card {
+        display: grid;
+        grid-template-columns: 1.2fr 1.5fr 1.2fr 1.2fr 1.2fr 1fr;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s ease;
     }
 
-    /* Form Inputs & Selects */
-    .form-control, .form-select {
-        background-color: #081726 !important;
-        background: #081726 !important;
-        color: #ffffff !important;
-        border: 1px solid #1e4566 !important;
-        border-radius: 6px;
+    .order-row-card:hover {
+        background: var(--bg-card-hover);
+        border-color: rgba(255, 255, 255, 0.18);
     }
 
-    /* Buttons matching exact portal theme */
-    .btn-navy-primary {
-        background-color: #2563eb !important;
-        color: #ffffff !important;
+    .order-items-header {
+        display: grid;
+        grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr;
+        padding: 0.4rem 0.8rem;
+        font-size: 0.75rem;
         font-weight: 600;
-        border: 1px solid #3b82f6 !important;
-        border-radius: 6px;
+        text-transform: uppercase;
+        color: var(--text-muted);
     }
 
-    .btn-navy-outline {
-        background-color: rgba(255, 255, 255, 0.04) !important;
-        color: #ffffff !important;
-        border: 1px solid #2b5278 !important;
-        border-radius: 6px;
+    .order-item-card {
+        display: grid;
+        grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.06);
+        border-radius: 10px;
+        padding: 0.75rem 0.8rem;
+        margin-bottom: 0.5rem;
     }
 
-    .btn-navy-outline:hover {
-        background-color: rgba(255, 255, 255, 0.1) !important;
-        color: #ffffff !important;
-        border-color: #38bdf8 !important;
+    /* Status Pill Badges */
+    .badge-status {
+        display: inline-block;
+        border-radius: 20px;
+        padding: 0.25rem 0.85rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-align: center;
+    }
+    .status-processing { background: rgba(202, 138, 4, 0.25); color: #fef08a; border: 1px solid rgba(234, 179, 8, 0.4); }
+    .status-delivered { background: rgba(22, 163, 74, 0.25); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4); }
+    .status-underreview { background: rgba(14, 165, 233, 0.25); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.4); }
+    .status-rejected { background: rgba(220, 38, 38, 0.25); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+
+    .sku-pill {
+        display: inline-block;
+        background: var(--pill-bg);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 14px;
+        padding: 0.2rem 0.6rem;
+        font-size: 0.8rem;
+        color: #cbd5e1;
+    }
+
+    .form-control-vogue, .form-select-vogue, .form-textarea-vogue {
+        background: rgba(0, 0, 0, 0.35) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border-radius: 18px !important;
+        color: var(--text-main) !important;
+        padding: 0.65rem 1.2rem !important;
+        width: 100%;
+        transition: all 0.2s ease;
+    }
+
+    .form-control-vogue:focus, .form-select-vogue:focus, .form-textarea-vogue:focus {
+        border-color: var(--accent-cyan) !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+        outline: none;
+    }
+
+    .btn-vogue-primary {
+        background: #ffffff;
+        color: #0f172a;
+        font-weight: 600;
+        border-radius: 24px;
+        padding: 0.6rem 1.5rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .btn-vogue-primary:hover {
+        background: #e2e8f0;
+        transform: translateY(-1px);
+    }
+
+    .btn-vogue-secondary {
+        background: transparent;
+        color: var(--text-main);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 24px;
+        padding: 0.4rem 1.1rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .btn-vogue-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
     }
 </style>
 
-<!-- Top Navigation Bar -->
-<nav class="navbar navbar-expand-lg portal-navbar px-4 py-2 mb-4">
-    <div class="container-fluid p-0">
-        <a class="navbar-brand text-white fw-bold me-4" href="#">VogueGrid</a>
-        <div class="navbar-nav me-auto">
-            <a class="nav-link text-white-50 px-3" asp-page="/Checkout">C04: Checkout</a>
-            <a class="nav-link text-white px-3 active fw-semibold" href="#">C05: My Orders</a>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <span class="text-white-50 small">s-kareem.mohsen@zewailcity.edu.eg</span>
-            <span class="badge bg-secondary">Shopper</span>
-            <a asp-page="/Checkout" class="btn btn-sm btn-navy-outline px-3">Logout</a>
-        </div>
-    </div>
-</nav>
+<div class="vogue-container">
+    <div class="portal-badge">C05 / CUSTOMER DESKTOP</div>
+    <h1 class="mb-4" style="font-weight: 700;">My Orders &amp; Returns</h1>
 
-<div class="container-fluid px-4 pb-4">
-    <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <small class="text-uppercase tracking-wider fw-semibold" style="color: #64748b;">C05 / SHOPPER ORDER DASHBOARD</small>
-            <h2 class="fw-bold text-white mb-0 mt-1">My Orders & Tracking</h2>
-        </div>
-        <a asp-page="/Checkout" class="btn btn-navy-primary px-4">
-            <i class="bi bi-cart3 me-1"></i> Back to Cart (C04)
-        </a>
-    </div>
-
-    @if (!string.IsNullOrEmpty(Model.SuccessMessage))
+    @if (TempData["SuccessMessage"] != null)
     {
-        <div class="alert alert-info border border-info rounded-3 mb-4">
-            <i class="bi bi-check-circle-fill me-2"></i> @Model.SuccessMessage
+        <div class="glass-card" style="border-color: rgba(34, 197, 94, 0.5); background: rgba(22, 163, 74, 0.15); color: #86efac;">
+            @TempData["SuccessMessage"]
         </div>
     }
 
-    <!-- Status Filters -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-body py-2">
-            <div class="d-flex flex-wrap gap-2">
-                <a class="btn btn-sm @(Model.StatusFilter == "All" ? "btn-navy-primary" : "btn-navy-outline")" asp-page="/MyOrders" asp-route-status="All">All Orders</a>
-                <a class="btn btn-sm @(Model.StatusFilter == "Pending" ? "btn-navy-primary" : "btn-navy-outline")" asp-page="/MyOrders" asp-route-status="Pending">Pending</a>
-                <a class="btn btn-sm @(Model.StatusFilter == "Shipped" ? "btn-navy-primary" : "btn-navy-outline")" asp-page="/MyOrders" asp-route-status="Shipped">Shipped</a>
-                <a class="btn btn-sm @(Model.StatusFilter == "Delivered" ? "btn-navy-primary" : "btn-navy-outline")" asp-page="/MyOrders" asp-route-status="Delivered">Delivered</a>
-            </div>
+    <!-- 1. Order History Section -->
+    <div class="glass-card">
+        <div class="card-title">
+            <span>Order History</span>
+            <span style="font-size: 0.9rem; color: var(--text-muted); font-weight: 400;">showing @Model.CustomerOrders.Count order(s)</span>
         </div>
-    </div>
 
-    <!-- Orders List -->
-    @if (Model.Orders.Count == 0)
-    {
-        <div class="card shadow-sm text-center py-5">
-            <div class="card-body">
-                <i class="bi bi-box-seam text-muted display-1 mb-3"></i>
-                <h4 class="text-white">No Orders Found</h4>
+        @if (!Model.CustomerOrders.Any())
+        {
+            <p style="color: var(--text-muted);">No past orders found.</p>
+        }
+        else
+        {
+            <div class="orders-header-row">
+                <div>Order ID</div>
+                <div>Date</div>
+                <div>Type</div>
+                <div>Status</div>
+                <div>Total</div>
+                <div>Action</div>
             </div>
-        </div>
-    }
-    else
-    {
-        <div class="row g-4">
-            @foreach (var order in Model.Orders)
+
+            @foreach (var order in Model.CustomerOrders)
             {
-                <div class="col-12">
-                    <div class="card shadow-sm">
-                        <div class="card-header d-flex justify-content-between align-items-center py-3">
-                            <div>
-                                <span class="h5 mb-0 fw-bold text-white me-2">Order #VG-@order.OrderId</span>
-                                <small class="text-muted">@order.OrderDate.ToString("MMM dd, yyyy - hh:mm tt")</small>
-                            </div>
-                            <div>
-                                <span class="badge bg-secondary me-2">@order.OrderType</span>
-                                <span class="badge bg-warning text-dark fs-6 px-3 py-1">@order.OrderStatus</span>
-                                <span class="h5 mb-0 fw-bold text-success ms-2">$@order.TotalAmount.ToString("F2")</span>
-                            </div>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0">
-                                    <thead>
-                                        <tr>
-                                            <th>SKU</th>
-                                            <th>Item Name</th>
-                                            <th>Color / Size</th>
-                                            <th class="text-center">Qty</th>
-                                            <th class="text-end">Unit Price</th>
-                                            <th class="text-end">Subtotal</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach (var item in order.Items)
-                                        {
-                                            <tr>
-                                                <td><code class="text-info">@item.SKU</code></td>
-                                                <td class="fw-semibold text-white">@item.ItemName</td>
-                                                <td>
-                                                    <span class="badge bg-secondary me-1">@item.Color</span>
-                                                    <span class="badge bg-info text-dark">@item.Size</span>
-                                                </td>
-                                                <td class="text-center fw-bold text-white">@item.Quantity</td>
-                                                <td class="text-end text-white">$@item.UnitPrice.ToString("F2")</td>
-                                                <td class="text-end fw-bold text-success">$@item.LineTotal.ToString("F2")</td>
-                                            </tr>
-                                        }
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
+                <div class="order-row-card" style="@(Model.SelectedOrderId == order.OrderId ? "border-color: var(--accent-cyan); background: rgba(56, 189, 248, 0.06);" : "")">
+                    <div style="font-weight: 600; color: var(--accent-cyan);">#ORD-@order.OrderId</div>
+                    <div>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</div>
+                    <div><span class="sku-pill">@order.OrderType</span></div>
+                    <div>
+                        <span class="badge-status @(order.OrderStatus == "Delivered" ? "status-delivered" : "status-processing")">
+                            @order.OrderStatus
+                        </span>
+                    </div>
+                    <div style="font-weight: 600;">order.TotalAmount.ToString("F2")</div>
+                    <div>
+                        <a asp-page="/Customer/Orders" asp-route-selectedOrderId="@order.OrderId" class="btn-vogue-secondary">View Details</a>
                     </div>
                 </div>
             }
+        }
+    </div>
+
+    <!-- 2. Selected Order Details -->
+    @if (Model.SelectedOrder != null)
+    {
+        <div class="glass-card">
+            <div class="card-title">
+                <span>Selected Order Details &mdash; #ORD-@Model.SelectedOrder.OrderId</span>
+                <span class="badge-status status-delivered">@Model.SelectedOrder.OrderStatus</span>
+            </div>
+
+            <div class="row mb-4" style="color: var(--text-muted); font-size: 0.95rem;">
+                <div class="col-md-3"><strong>Order Date:</strong> @Model.SelectedOrder.OrderDate.ToString("yyyy-MM-dd")</div>
+                <div class="col-md-3"><strong>Order Type:</strong> @Model.SelectedOrder.OrderType</div>
+                <div class="col-md-6">
+                    @if (Model.SelectedOrder.OrderType == "Store Pickup")
+                    {
+                        <span><strong>Pickup Branch:</strong> Branch #@Model.SelectedOrder.FulfillingBranchId</span>
+                    }
+                    else
+                    {
+                        <span><strong>Delivery Address:</strong> @Model.SelectedOrder.AddressStreet, @Model.SelectedOrder.AddressCity</span>
+                    }
+                </div>
+            </div>
+
+            <h5 style="font-weight: 600; margin-bottom: 1rem; color: var(--text-main);">Purchased Items</h5>
+            <div class="order-items-header">
+                <div>Item Name</div>
+                <div>Variant / SKU</div>
+                <div>Quantity</div>
+                <div>Unit Price</div>
+                <div>Total</div>
+            </div>
+
+            @foreach (var item in Model.SelectedOrderItems)
+            {
+                <div class="order-item-card">
+                    <div style="font-weight: 600;">@item.ItemName</div>
+                    <div><span class="sku-pill">@item.Color / @item.Size &bull; @item.SKU</span></div>
+                    <div>@item.Quantity</div>
+                    <div>item.UnitPrice.ToString("F2")</div>
+                    <div style="font-weight: 600; color: var(--accent-cyan);">item.LineTotal.ToString("F2")</div>
+                </div>
+            }
+
+            @if (Model.SelectedPayment != null)
+            {
+                <div class="mt-4 pt-3" style="border-top: 1px solid rgba(255, 255, 255, 0.08);">
+                    <h6 style="font-weight: 600; color: var(--text-main);">Payment Information</h6>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0;">
+                        Method: <strong>@Model.SelectedPayment.PaymentMethod</strong> | Status: <span class="text-success">@Model.SelectedPayment.PaymentStatus</span> | Settled Amount: <strong>Model.SelectedPayment.AmountPaid.ToString("F2")</strong> (@Model.SelectedPayment.PaymentDate.ToString("yyyy-MM-dd"))
+                    </p>
+                </div>
+            }
+        </div>
+
+        <!-- 3. Return & Exchange Request Submission -->
+        <div class="glass-card">
+            <div class="card-title">Submit Return / Exchange Request</div>
+
+            <form method="post" asp-page-handler="SubmitReturn">
+                <input type="hidden" name="orderId" value="@Model.SelectedOrder.OrderId" />
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" style="color: var(--text-muted);">Select Order Item *</label>
+                        <select asp-for="ReturnInput.SKU" class="form-select-vogue" required>
+                            <option value="">-- Select Purchased Line Item --</option>
+                            @foreach (var item in Model.SelectedOrderItems)
+                            {
+                                <option value="@item.SKU">@item.ItemName (@item.Color / @item.Size - SKU: @item.SKU)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label" style="color: var(--text-muted);">Request Type *</label>
+                        <select asp-for="ReturnInput.RequestType" class="form-select-vogue" required>
+                            <option value="Return">Return (Refund)</option>
+                            <option value="Exchange">Exchange (Size/Color)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3 mb-3">
+                        <label class="form-label" style="color: var(--text-muted);">Quantity *</label>
+                        <input asp-for="ReturnInput.Quantity" type="number" min="1" max="10" class="form-control-vogue" value="1" required />
+                    </div>
+
+                    <div class="col-12 mb-3">
+                        <label class="form-label" style="color: var(--text-muted);">Reason for Return/Exchange *</label>
+                        <textarea asp-for="ReturnInput.Reason" class="form-textarea-vogue" rows="3" placeholder="e.g. Size M is too tight, need Size L" required></textarea>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label" style="color: var(--text-muted);">Requested Replacement SKU (if Exchange)</label>
+                        <input asp-for="ReturnInput.RequestedSKU" class="form-control-vogue" placeholder="e.g. SKU-002" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-vogue-primary mt-2">Submit Request</button>
+            </form>
         </div>
     }
+
+    <!-- 4. Return / Exchange Request Tracking -->
+    <div class="glass-card">
+        <div class="card-title">
+            <span>Return &amp; Exchange Requests Tracking</span>
+        </div>
+
+        @if (!Model.ReturnRequests.Any())
+        {
+            <p style="color: var(--text-muted);">No return or exchange requests logged.</p>
+        }
+        else
+        {
+            <div class="orders-header-row">
+                <div>Request ID</div>
+                <div>Order #</div>
+                <div>SKU</div>
+                <div>Type</div>
+                <div>Status</div>
+                <div>Date</div>
+            </div>
+
+            @foreach (var req in Model.ReturnRequests)
+            {
+                <div class="order-row-card">
+                    <div style="font-weight: 600; color: var(--accent-cyan);">#REQ-@req.ReturnId</div>
+                    <div>#ORD-@req.OrderId</div>
+                    <div><span class="sku-pill">@req.SKU</span></div>
+                    <div>@req.RequestType</div>
+                    <div>
+                        <span class="badge-status @(req.RequestStatus == "Approved" ? "status-delivered" : req.RequestStatus == "Rejected" ? "status-rejected" : "status-underreview")">
+                            @req.RequestStatus
+                        </span>
+                    </div>
+                    <div>@req.RequestDate.ToString("yyyy-MM-dd")</div>
+                </div>
+            }
+        }
+    </div>
 </div>
