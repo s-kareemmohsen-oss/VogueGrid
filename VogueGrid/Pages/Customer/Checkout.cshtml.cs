@@ -1,25 +1,47 @@
+using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.Data;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 
-namespace VogueGrid.Pages
+namespace VogueGrid.Pages.Customer
 {
     public class CheckoutModel : PageModel
     {
-        // Inline Models (Self-contained, no external Models/ folder)
-        public class CartItem
+        private readonly IConfiguration _configuration;
+
+        public CheckoutModel(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        public List<CartItemViewModel> CartItems { get; set; } = new List<CartItemViewModel>();
+        public List<BranchViewModel> AvailableBranches { get; set; } = new List<BranchViewModel>();
+
+        public decimal Subtotal => CartItems.Sum(i => i.LineTotal);
+        public decimal ShippingFee => CheckoutInput.OrderType == "Store Pickup" ? 0.00m : 5.00m;
+        public decimal OrderTotal => Subtotal + ShippingFee;
+
+        [BindProperty]
+        public CheckoutInputModel CheckoutInput { get; set; } = new CheckoutInputModel();
+
+        public class CartItemViewModel
         {
             public string SKU { get; set; } = string.Empty;
             public string ItemName { get; set; } = string.Empty;
             public string Color { get; set; } = string.Empty;
             public string Size { get; set; } = string.Empty;
-            public decimal UnitPrice { get; set; }
             public int Quantity { get; set; }
-            public decimal LineTotal => UnitPrice * Quantity;
+            public decimal UnitPrice { get; set; }
+            public decimal LineTotal => Quantity * UnitPrice;
         }
 
-        public class StoreBranch
+        public class BranchViewModel
         {
             public int BranchId { get; set; }
             public string BranchName { get; set; } = string.Empty;
@@ -28,91 +50,244 @@ namespace VogueGrid.Pages
 
         public class CheckoutInputModel
         {
-            public string OrderType { get; set; } = "Delivery";
-            public string? DeliveryStreet { get; set; } = "123 Nile Street";
-            public string? DeliveryCity { get; set; } = "Giza";
-            public int? BranchId { get; set; } = 1;
-            public string PaymentMethod { get; set; } = "Card";
-            public string? CardNumber { get; set; } = "**** **** **** 4242";
-            public string? CardHolder { get; set; } = "Sarah Ahmed";
+            [Required]
+            public string OrderType { get; set; } = "Delivery"; // Delivery or Store Pickup
+
+            public string? AddressStreet { get; set; }
+            public string? AddressCity { get; set; }
+
+            public int? FulfillingBranchId { get; set; }
+
+            [Required]
+            public string PaymentMethod { get; set; } = "Cash"; // Cash or Card
         }
 
-        public List<CartItem> CartItems { get; set; } = new List<CartItem>();
-        public List<StoreBranch> Branches { get; set; } = new List<StoreBranch>();
-        public decimal Subtotal => CartItems.Sum(x => x.LineTotal);
-        public decimal DeliveryFee { get; set; } = 10.00m;
-        public decimal TotalAmount => Subtotal + (Input.OrderType == "Delivery" ? DeliveryFee : 0m);
-
-        [BindProperty]
-        public CheckoutInputModel Input { get; set; } = new CheckoutInputModel();
-
-        public void OnGet()
+        public async Task<IActionResult> OnGetAsync()
         {
-            LoadData();
+            // Simulate reading active Customer session User_ID (e.g., User_ID = 101)
+            int customerUserId = HttpContext.Session.GetInt32("User_ID") ?? 101;
+
+            await LoadCartItemsAsync(customerUserId);
+            await LoadBranchesAsync();
+
+            return Page();
         }
 
-        public IActionResult OnPostUpdateQuantity(string sku, int quantity)
+        public async Task<IActionResult> OnPostUpdateQuantityAsync(string sku, int quantity)
         {
-            LoadData();
-            var item = CartItems.FirstOrDefault(x => x.SKU == sku);
-            if (item != null)
+            int customerUserId = HttpContext.Session.GetInt32("User_ID") ?? 101;
+
+            if (quantity <= 0)
             {
-                item.Quantity = quantity;
+                await RemoveCartItemAsync(customerUserId, sku);
             }
-            return Page();
-        }
-
-        public IActionResult OnPostRemoveItem(string sku)
-        {
-            LoadData();
-            CartItems.RemoveAll(x => x.SKU == sku);
-            return Page();
-        }
-
-        public IActionResult OnPostSetOrderType(string orderType)
-        {
-            Input.OrderType = orderType;
-            LoadData();
-            return Page();
-        }
-
-        public IActionResult OnPostSetPaymentMethod(string paymentMethod)
-        {
-            Input.PaymentMethod = paymentMethod;
-            LoadData();
-            return Page();
-        }
-
-        public IActionResult OnPostPlaceOrder()
-        {
-            LoadData();
-            if (CartItems.Count == 0)
+            else
             {
-                ModelState.AddModelError("", "Your shopping cart is empty.");
+                await UpdateCartItemQuantityAsync(customerUserId, sku, quantity);
+            }
+
+            return RedirectToPage();
+        }
+
+        public async Task<IActionResult> OnPostRemoveItemAsync(string sku)
+        {
+            int customerUserId = HttpContext.Session.GetInt32("User_ID") ?? 101;
+            await RemoveCartItemAsync(customerUserId, sku);
+            return RedirectToPage();
+        }
+
+        public async Task<IActionResult> OnPostPlaceOrderAsync()
+        {
+            int customerUserId = HttpContext.Session.GetInt32("User_ID") ?? 101;
+            await LoadCartItemsAsync(customerUserId);
+
+            if (!CartItems.Any())
+            {
+                TempData["ErrorMessage"] = "Cannot place order with an empty cart.";
+                return RedirectToPage();
+            }
+
+            if (CheckoutInput.OrderType == "Delivery" && (string.IsNullOrWhiteSpace(CheckoutInput.AddressStreet) || string.IsNullOrWhiteSpace(CheckoutInput.AddressCity)))
+            {
+                ModelState.AddModelError("CheckoutInput.AddressStreet", "Street and City are required for Home Delivery.");
+                await LoadBranchesAsync();
                 return Page();
             }
 
-            return RedirectToPage("MyOrders", new { orderId = 101 });
+            string connStr = _configuration.GetConnectionString("DefaultConnection")!;
+
+            using (var conn = new SqlConnection(connStr))
+            {
+                await conn.OpenAsync();
+                using (var transaction = conn.BeginTransaction())
+                {
+                    try
+                    {
+                        // 1. Insert into CUSTOMER_ORDER
+                        string insertOrderSql = @"
+                            INSERT INTO CUSTOMER_ORDER (Customer_ID, Order_Date, Total_Amount, Order_Type, Order_Status, Fulfilling_Branch_ID, Address_Street, Address_City)
+                            OUTPUT INSERTED.Order_ID
+                            VALUES (@CustomerId, GETDATE(), @TotalAmount, @OrderType, 'Processing', @BranchId, @Street, @City);";
+
+                        int newOrderId;
+                        using (var cmd = new SqlCommand(insertOrderSql, conn, transaction))
+                        {
+                            cmd.Parameters.AddWithValue("@CustomerId", customerUserId);
+                            cmd.Parameters.AddWithValue("@TotalAmount", OrderTotal);
+                            cmd.Parameters.AddWithValue("@OrderType", CheckoutInput.OrderType);
+                            cmd.Parameters.AddWithValue("@BranchId", (object?)CheckoutInput.FulfillingBranchId ?? DBNull.Value);
+                            cmd.Parameters.AddWithValue("@Street", (object?)CheckoutInput.AddressStreet ?? DBNull.Value);
+                            cmd.Parameters.AddWithValue("@City", (object?)CheckoutInput.AddressCity ?? DBNull.Value);
+
+                            newOrderId = (int)(await cmd.ExecuteScalarAsync())!;
+                        }
+
+                        // 2. Insert line items into ORDER_ITEM weak entity
+                        foreach (var item in CartItems)
+                        {
+                            string insertItemSql = @"
+                                INSERT INTO ORDER_ITEM (Order_ID, SKU, Quantity, Unit_Price)
+                                VALUES (@OrderId, @SKU, @Quantity, @UnitPrice);";
+
+                            using (var itemCmd = new SqlCommand(insertItemSql, conn, transaction))
+                            {
+                                itemCmd.Parameters.AddWithValue("@OrderId", newOrderId);
+                                itemCmd.Parameters.AddWithValue("@SKU", item.SKU);
+                                itemCmd.Parameters.AddWithValue("@Quantity", item.Quantity);
+                                itemCmd.Parameters.AddWithValue("@UnitPrice", item.UnitPrice);
+
+                                await itemCmd.ExecuteNonQueryAsync();
+                            }
+                        }
+
+                        // 3. Create PAYMENT record
+                        string insertPaymentSql = @"
+                            INSERT INTO PAYMENT (Order_ID, Payment_Date, Amount_Paid, Payment_Method, Payment_Status)
+                            VALUES (@OrderId, GETDATE(), @Amount, @PaymentMethod, 'Paid');";
+
+                        using (var payCmd = new SqlCommand(insertPaymentSql, conn, transaction))
+                        {
+                            payCmd.Parameters.AddWithValue("@OrderId", newOrderId);
+                            payCmd.Parameters.AddWithValue("@Amount", OrderTotal);
+                            payCmd.Parameters.AddWithValue("@PaymentMethod", CheckoutInput.PaymentMethod);
+
+                            await payCmd.ExecuteNonQueryAsync();
+                        }
+
+                        // 4. Clear Customer Session Cart
+                        string clearCartSql = "DELETE FROM CART_ITEM WHERE Customer_ID = @CustomerId;";
+                        using (var clearCmd = new SqlCommand(clearCartSql, conn, transaction))
+                        {
+                            clearCmd.Parameters.AddWithValue("@CustomerId", customerUserId);
+                            await clearCmd.ExecuteNonQueryAsync();
+                        }
+
+                        transaction.Commit();
+
+                        return RedirectToPage("/Customer/Orders", new { selectedOrderId = newOrderId });
+                    }
+                    catch (Exception)
+                    {
+                        transaction.Rollback();
+                        TempData["ErrorMessage"] = "An error occurred while processing your order. Please try again.";
+                        await LoadBranchesAsync();
+                        return Page();
+                    }
+                }
+            }
         }
 
-        // Inline Data Source (Self-contained, no external Services/ folder)
-        private void LoadData()
+        private async Task LoadCartItemsAsync(int customerUserId)
         {
-            if (CartItems.Count == 0)
+            string connStr = _configuration.GetConnectionString("DefaultConnection")!;
+            using (var conn = new SqlConnection(connStr))
             {
-                CartItems = new List<CartItem>
-                {
-                    new CartItem { SKU = "VG-SH-001", ItemName = "Classic Oxford Cotton Shirt", Color = "Blue", Size = "M", UnitPrice = 45.00m, Quantity = 2 },
-                    new CartItem { SKU = "VG-TR-004", ItemName = "Slim Fit Denim Trousers", Color = "Dark Indigo", Size = "L", UnitPrice = 65.00m, Quantity = 1 }
-                };
-            }
+                await conn.OpenAsync();
+                string sql = @"
+                    SELECT c.SKU, ci.Item_Name, pv.Color, pv.Size, c.Quantity, ci.Base_Price
+                    FROM CART_ITEM c
+                    JOIN PRODUCT_VARIANT pv ON c.SKU = pv.SKU
+                    JOIN CLOTHING_ITEM ci ON pv.Item_ID = ci.Item_ID
+                    WHERE c.Customer_ID = @CustomerId;";
 
-            Branches = new List<StoreBranch>
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@CustomerId", customerUserId);
+                    using (var reader = await cmd.ExecuteReaderAsync())
+                    {
+                        CartItems.Clear();
+                        while (await reader.ReadAsync())
+                        {
+                            CartItems.Add(new CartItemViewModel
+                            {
+                                SKU = reader.GetString(0),
+                                ItemName = reader.GetString(1),
+                                Color = reader.GetString(2),
+                                Size = reader.GetString(3),
+                                Quantity = reader.GetInt32(4),
+                                UnitPrice = reader.GetDecimal(5)
+                            });
+                        }
+                    }
+                }
+            }
+        }
+
+        private async Task LoadBranchesAsync()
+        {
+            string connStr = _configuration.GetConnectionString("DefaultConnection")!;
+            using (var conn = new SqlConnection(connStr))
             {
-                new StoreBranch { BranchId = 1, BranchName = "Downtown Branch", City = "Cairo" },
-                new StoreBranch { BranchId = 2, BranchName = "Mall of Arabia Branch", City = "Giza" },
-                new StoreBranch { BranchId = 3, BranchName = "San Stefano Branch", City = "Alexandria" }
-            };
+                await conn.OpenAsync();
+                string sql = "SELECT Branch_ID, Branch_Name, City FROM STORE_BRANCH;";
+                using (var cmd = new SqlCommand(sql, conn))
+                using (var reader = await cmd.ExecuteReaderAsync())
+                {
+                    AvailableBranches.Clear();
+                    while (await reader.ReadAsync())
+                    {
+                        AvailableBranches.Add(new BranchViewModel
+                        {
+                            BranchId = reader.GetInt32(0),
+                            BranchName = reader.GetString(1),
+                            City = reader.GetString(2)
+                        });
+                    }
+                }
+            }
+        }
+
+        private async Task UpdateCartItemQuantityAsync(int customerUserId, string sku, int quantity)
+        {
+            string connStr = _configuration.GetConnectionString("DefaultConnection")!;
+            using (var conn = new SqlConnection(connStr))
+            {
+                await conn.OpenAsync();
+                string sql = "UPDATE CART_ITEM SET Quantity = @Quantity WHERE Customer_ID = @CustomerId AND SKU = @SKU;";
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Quantity", quantity);
+                    cmd.Parameters.AddWithValue("@CustomerId", customerUserId);
+                    cmd.Parameters.AddWithValue("@SKU", sku);
+                    await cmd.ExecuteNonQueryAsync();
+                }
+            }
+        }
+
+        private async Task RemoveCartItemAsync(int customerUserId, string sku)
+        {
+            string connStr = _configuration.GetConnectionString("DefaultConnection")!;
+            using (var conn = new SqlConnection(connStr))
+            {
+                await conn.OpenAsync();
+                string sql = "DELETE FROM CART_ITEM WHERE Customer_ID = @CustomerId AND SKU = @SKU;";
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@CustomerId", customerUserId);
+                    cmd.Parameters.AddWithValue("@SKU", sku);
+                    await cmd.ExecuteNonQueryAsync();
+                }
+            }
         }
     }
 }
