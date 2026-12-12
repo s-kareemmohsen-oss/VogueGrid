@@ -1,374 +1,347 @@
 @page
-@model VogueGrid.Pages.CheckoutModel
+@model VogueGrid.Pages.Customer.CheckoutModel
 @{
-    ViewData["Title"] = "Shopping Cart & Checkout";
+    ViewData["Title"] = "Cart&Checkout";
 }
 
 <style>
-    /* Exact Portal Navy Theme (Matching Screenshot 5829974249974731670.jpg) */
+    : root {
+        --bg-dark: #131c20;
+        --bg-card: rgba(255, 255, 255, 0.04);
+        --bg-card-hover: rgba(255, 255, 255, 0.07);
+        --border-glass: rgba(255, 255, 255, 0.12);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --accent-cyan: #38bdf8;
+        --pill-bg: rgba(255, 255, 255, 0.1);
+    }
+
     body {
-        background: #091a2a !important;
-        background: radial-gradient(circle at top right, #112d48, #071726) !important;
-        color: #e2e8f0 !important;
-        font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        background: linear-gradient(135deg, #11181c 0%, #1a272c 50%, #141f24 100%);
+        color: var(--text-main);
+        font-family: 'Inter', system-ui, -apple-system, sans-serif;
         min-height: 100vh;
     }
 
-    /* Top Portal Navbar */
-    .portal-navbar {
-        background-color: #061523 !important;
-        border-bottom: 1px solid #1e4566 !important;
+    .vogue-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 2rem 1.5rem;
     }
 
-    /* Cards & Containers */
-    .card, .card-header, .card-body, .card-footer {
-        background-color: rgba(14, 38, 62, 0.75) !important;
-        background: rgba(14, 38, 62, 0.75) !important;
-        border-color: #1e4566 !important;
-        color: #e2e8f0 !important;
-        border-radius: 8px;
+    .portal-badge {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        padding: 0.25rem 0.85rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--accent-cyan);
+        margin-bottom: 0.75rem;
     }
 
-    .card-header {
-        background-color: rgba(9, 24, 40, 0.85) !important;
-        background: rgba(9, 24, 40, 0.85) !important;
-        border-bottom: 1px solid #1e4566 !important;
+    .glass-card {
+        background: var(--bg-card);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--border-glass);
+        border-radius: 16px;
+        padding: 1.75rem;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     }
 
-    /* Tables */
-    .table {
-        color: #e2e8f0 !important;
-        border-color: #1e4566 !important;
+    .card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-main);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
     }
 
-    .table > :not(caption) > * > * {
-        background-color: transparent !important;
-        background: transparent !important;
-        color: #e2e8f0 !important;
-        border-color: #1e4566 !important;
-    }
-
-    .table thead th {
-        background-color: #0a1d30 !important;
-        background: #0a1d30 !important;
-        color: #94a3b8 !important;
+    /* Flex / Grid Row Cards replacing plain tables */
+    .cart-header-row {
+        display: grid;
+        grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr 1.2fr;
+        padding: 0.5rem 1rem;
+        font-size: 0.75rem;
         font-weight: 600;
         text-transform: uppercase;
-        font-size: 0.75rem;
         letter-spacing: 0.05em;
-        border-bottom: 2px solid #1e4566 !important;
+        color: var(--text-muted);
+        margin-bottom: 0.5rem;
     }
 
-    .table-hover > tbody > tr:hover > * {
-        background-color: rgba(255, 255, 255, 0.04) !important;
-        color: #ffffff !important;
+    .cart-item-card {
+        display: grid;
+        grid-template-columns: 2.5fr 1.5fr 1fr 1fr 1fr 1.2fr;
+        align-items: center;
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        transition: all 0.2s ease;
     }
 
-    /* Form Inputs & Selects */
-    .form-control, .form-select {
-        background-color: #081726 !important;
-        background: #081726 !important;
-        color: #ffffff !important;
-        border: 1px solid #1e4566 !important;
-        border-radius: 6px;
+    .cart-item-card:hover {
+        background: var(--bg-card-hover);
+        border-color: rgba(255, 255, 255, 0.18);
     }
 
-    .form-control:focus, .form-select:focus {
-        background-color: #0a1c2e !important;
-        color: #ffffff !important;
-        border-color: #38bdf8 !important;
-        box-shadow: 0 0 0 0.25rem rgba(56, 189, 248, 0.2) !important;
+    .sku-pill {
+        display: inline-block;
+        background: var(--pill-bg);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 14px;
+        padding: 0.2rem 0.6rem;
+        font-size: 0.8rem;
+        color: #cbd5e1;
     }
 
-    .form-select option {
-        background-color: #081726 !important;
-        color: #ffffff !important;
+    .form-control-vogue, .form-select-vogue {
+        background: rgba(0, 0, 0, 0.35) !important;
+        border: 1px solid rgba(255, 255, 255, 0.18) !important;
+        border-radius: 20px !important;
+        color: var(--text-main) !important;
+        padding: 0.65rem 1.2rem !important;
+        width: 100%;
+        transition: all 0.2s ease;
     }
 
-    /* Alerts */
-    .alert-info {
-        background-color: rgba(56, 189, 248, 0.12) !important;
-        border: 1px solid rgba(56, 189, 248, 0.3) !important;
-        color: #7dd3fc !important;
+    .form-control-vogue:focus, .form-select-vogue:focus {
+        border-color: var(--accent-cyan) !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2) !important;
+        outline: none;
     }
 
-    .alert-danger {
-        background-color: rgba(239, 68, 68, 0.12) !important;
-        border: 1px solid rgba(239, 68, 68, 0.3) !important;
-        color: #fca5a5 !important;
-    }
-
-    /* Buttons matching exact portal theme */
-    .btn-navy-primary {
-        background-color: #2563eb !important;
-        color: #ffffff !important;
+    .btn-vogue-primary {
+        background: #ffffff;
+        color: #0f172a;
         font-weight: 600;
-        border: 1px solid #3b82f6 !important;
-        border-radius: 6px;
+        border-radius: 24px;
+        padding: 0.65rem 1.75rem;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
     }
 
-    .btn-navy-primary:hover {
-        background-color: #1d4ed8 !important;
-        color: #ffffff !important;
+    .btn-vogue-primary:hover {
+        background: #e2e8f0;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(255, 255, 255, 0.15);
     }
 
-    .btn-navy-outline {
-        background-color: rgba(255, 255, 255, 0.04) !important;
-        color: #ffffff !important;
-        border: 1px solid #2b5278 !important;
-        border-radius: 6px;
+    .btn-vogue-secondary {
+        background: transparent;
+        color: var(--text-main);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        border-radius: 24px;
+        padding: 0.65rem 1.5rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-block;
     }
 
-    .btn-navy-outline:hover {
-        background-color: rgba(255, 255, 255, 0.1) !important;
-        color: #ffffff !important;
-        border-color: #38bdf8 !important;
+    .btn-vogue-secondary:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
     }
 
-    .thumbnail-box {
-        background-color: #081726 !important;
-        border: 1px solid #1e4566 !important;
+    .btn-vogue-danger {
+        background: rgba(220, 38, 38, 0.2);
+        color: #fca5a5;
+        border: 1px solid rgba(239, 68, 68, 0.4);
+        border-radius: 16px;
+        padding: 0.3rem 0.85rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.6rem 0;
+        color: var(--text-muted);
+    }
+
+    .summary-row.total {
+        color: var(--text-main);
+        font-size: 1.2rem;
+        font-weight: 700;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        padding-top: 1rem;
+        margin-top: 0.5rem;
     }
 </style>
 
-<!-- Top Navigation Bar -->
-<nav class="navbar navbar-expand-lg portal-navbar px-4 py-2 mb-4">
-    <div class="container-fluid p-0">
-        <a class="navbar-brand text-white fw-bold me-4" href="#">VogueGrid</a>
-        <div class="navbar-nav me-auto">
-            <a class="nav-link text-white px-3 active fw-semibold" href="#">C04: Checkout</a>
-            <a class="nav-link text-white-50 px-3" asp-page="/MyOrders">C05: My Orders</a>
-        </div>
-        <div class="d-flex align-items-center gap-3">
-            <span class="text-white-50 small">s-kareem.mohsen@zewailcity.edu.eg</span>
-            <span class="badge bg-secondary">Shopper</span>
-            <a asp-page="/MyOrders" class="btn btn-sm btn-navy-outline px-3">Logout</a>
-        </div>
-    </div>
-</nav>
+<div class="vogue-container">
+    <div class="portal-badge">C04 / CUSTOMER DESKTOP</div>
+    <h1 class="mb-4" style="font-weight: 700;">Cart &amp; Checkout</h1>
 
-<div class="container-fluid px-4 pb-4">
-    <!-- Screen Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <div>
-            <small class="text-uppercase tracking-wider fw-semibold" style="color: #64748b;">C04 / SHOPPER SHOPPING DESKTOP</small>
-            <h2 class="fw-bold text-white mb-0 mt-1">Shopping Cart & Checkout</h2>
-        </div>
-        <a asp-page="/MyOrders" class="btn btn-navy-outline px-4">
-            <i class="bi bi-clock-history me-1"></i> View Order History (C05)
-        </a>
-    </div>
-
-    @if (Model.CartItems.Count == 0)
+    @if (TempData["ErrorMessage"] != null)
     {
-        <div class="card shadow-sm text-center py-5">
-            <div class="card-body">
-                <i class="bi bi-cart-x text-muted display-1 mb-3"></i>
-                <h4 class="text-white">Your Shopping Cart is Empty</h4>
-                <p class="text-muted">Explore our catalog to add apparel items to your cart.</p>
-            </div>
+        <div class="glass-card" style="border-color: rgba(239, 68, 68, 0.5); background: rgba(220, 38, 38, 0.15); color: #fca5a5;">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!Model.CartItems.Any())
+    {
+        <div class="glass-card text-center py-5">
+            <h3 style="color: var(--text-muted);">Your shopping cart is currently empty</h3>
+            <a asp-page="/Customer/Catalog" class="btn-vogue-primary mt-3">Browse Clothing Catalog</a>
         </div>
     }
     else
     {
-        <div class="row g-4">
-            <!-- Left Column: Cart Line Items -->
-            <div class="col-lg-7">
-                <div class="card shadow-sm mb-4">
-                    <div class="card-header d-flex justify-content-between align-items-center py-3">
-                        <h5 class="card-title mb-0 fw-semibold text-white"><i class="bi bi-bag-check me-2"></i>Selected Line Items (@Model.CartItems.Count)</h5>
-                        <span class="badge bg-secondary rounded-pill px-3 py-1">VogueGrid Retail</span>
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 40%;">Product</th>
-                                        <th>Variant</th>
-                                        <th>Price</th>
-                                        <th style="width: 18%;">Quantity</th>
-                                        <th class="text-end">Total</th>
-                                        <th class="text-center">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    @foreach (var item in Model.CartItems)
-                                    {
-                                        <tr>
-                                            <td>
-                                                <div class="d-flex align-items-center">
-                                                    <div class="thumbnail-box rounded p-2 me-3 text-center" style="width: 48px; height: 48px;">
-                                                        <i class="bi bi-tag-fill text-info fs-4"></i>
-                                                    </div>
-                                                    <div>
-                                                        <h6 class="mb-0 fw-bold text-white">@item.ItemName</h6>
-                                                        <small class="text-muted">SKU: @item.SKU</small>
-                                                    </div>
-                                                </div>
-                                            </td>
-                                            <td>
-                                                <span class="badge bg-info text-dark">@item.Size</span>
-                                                <span class="badge bg-secondary">@item.Color</span>
-                                            </td>
-                                            <td class="fw-semibold text-white">$@item.UnitPrice.ToString("F2")</td>
-                                            <td>
-                                                <form asp-page-handler="UpdateQuantity" method="post" class="d-flex align-items-center">
-                                                    <input type="hidden" name="sku" value="@item.SKU" />
-                                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" 
-                                                           class="form-control form-control-sm text-center me-1" style="width: 60px;" />
-                                                    <button type="submit" class="btn btn-sm btn-navy-outline py-0 px-2" title="Update Quantity">
-                                                        <i class="bi bi-check-lg"></i>
-                                                    </button>
-                                                </form>
-                                            </td>
-                                            <td class="text-end fw-bold text-success">$@item.LineTotal.ToString("F2")</td>
-                                            <td class="text-center">
-                                                <form asp-page-handler="RemoveItem" method="post" class="d-inline">
-                                                    <input type="hidden" name="sku" value="@item.SKU" />
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger border-0" title="Remove item">
-                                                        <i class="bi bi-trash"></i>
-                                                    </button>
-                                                </form>
-                                            </td>
-                                        </tr>
-                                    }
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Order Financial Summary -->
-                <div class="card shadow-sm">
-                    <div class="card-body">
-                        <h5 class="fw-bold text-white mb-3"><i class="bi bi-receipt me-2"></i>Order Financial Summary</h5>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Subtotal (Items)</span>
-                            <span class="fw-semibold text-white">$@Model.Subtotal.ToString("F2")</span>
-                        </div>
-                        <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Delivery Shipping Fee</span>
-                            <span class="fw-semibold text-info">
-                                @(Model.Input.OrderType == "Delivery" ? $"${Model.DeliveryFee:F2}" : "FREE")
-                            </span>
-                        </div>
-                        <hr style="border-color: #1e4566;" />
-                        <div class="d-flex justify-content-between align-items-center">
-                            <span class="h5 mb-0 text-white fw-bold">Grand Total</span>
-                            <span class="h4 mb-0 fw-bold text-success">$@Model.TotalAmount.ToString("F2")</span>
-                        </div>
-                    </div>
-                </div>
+        <!-- Cart Items Section -->
+        <div class="glass-card">
+            <div class="card-title">
+                <span>Shopping Cart Items</span>
+                <span class="badge bg-secondary" style="border-radius: 12px; font-weight: 500;">@Model.CartItems.Sum(i => i.Quantity) Items</span>
             </div>
 
-            <!-- Right Column: Checkout Form (Server-Side, No JS) -->
-            <div class="col-lg-5">
-                <form method="post">
-                    <input type="hidden" asp-for="Input.OrderType" />
-                    <input type="hidden" asp-for="Input.PaymentMethod" />
-
-                    <!-- Fulfillment Selection Card -->
-                    <div class="card shadow-sm mb-4">
-                        <div class="card-header py-3">
-                            <h5 class="card-title mb-0 fw-semibold text-white"><i class="bi bi-truck me-2"></i>Fulfillment & Delivery</h5>
-                        </div>
-                        <div class="card-body">
-                            <label class="form-label text-muted fw-bold">Select Fulfillment Method:</label>
-                            <div class="row g-2 mb-3">
-                                <div class="col-6">
-                                    <button type="submit" asp-page-handler="SetOrderType" name="orderType" value="Delivery" 
-                                            class="btn w-100 py-2 @(Model.Input.OrderType == "Delivery" ? "btn-navy-primary" : "btn-navy-outline")">
-                                        <i class="bi bi-house-door d-block fs-4 mb-1"></i> Home Delivery
-                                    </button>
-                                </div>
-                                <div class="col-6">
-                                    <button type="submit" asp-page-handler="SetOrderType" name="orderType" value="Store pickup" 
-                                            class="btn w-100 py-2 @(Model.Input.OrderType == "Store pickup" ? "btn-navy-primary" : "btn-navy-outline")">
-                                        <i class="bi bi-shop d-block fs-4 mb-1"></i> Store Pickup
-                                    </button>
-                                </div>
-                            </div>
-
-                            @if (Model.Input.OrderType == "Delivery")
-                            {
-                                <div class="p-3 rounded border" style="border-color: #1e4566 !important; background-color: #081726;">
-                                    <div class="mb-3">
-                                        <label class="form-label text-white">Street Address</label>
-                                        <input asp-for="Input.DeliveryStreet" class="form-control" placeholder="e.g. 123 Nile Street" />
-                                    </div>
-                                    <div class="mb-0">
-                                        <label class="form-label text-white">City</label>
-                                        <input asp-for="Input.DeliveryCity" class="form-control" placeholder="e.g. Cairo" />
-                                    </div>
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="p-3 rounded border" style="border-color: #1e4566 !important; background-color: #081726;">
-                                    <div class="mb-0">
-                                        <label class="form-label text-white">Select Pickup Branch</label>
-                                        <select asp-for="Input.BranchId" class="form-select">
-                                            @foreach (var branch in Model.Branches)
-                                            {
-                                                <option value="@branch.BranchId">@branch.BranchName (@branch.City)</option>
-                                            }
-                                        </select>
-                                    </div>
-                                </div>
-                            }
-                        </div>
-                    </div>
-
-                    <!-- Payment Method Card -->
-                    <div class="card shadow-sm mb-4">
-                        <div class="card-header py-3">
-                            <h5 class="card-title mb-0 fw-semibold text-white"><i class="bi bi-credit-card me-2"></i>Payment Details</h5>
-                        </div>
-                        <div class="card-body">
-                            <label class="form-label text-muted fw-bold">Select Payment Method:</label>
-                            <div class="row g-2 mb-3">
-                                <div class="col-6">
-                                    <button type="submit" asp-page-handler="SetPaymentMethod" name="paymentMethod" value="Card"
-                                            class="btn w-100 py-2 @(Model.Input.PaymentMethod == "Card" ? "btn-navy-primary" : "btn-navy-outline")">
-                                        <i class="bi bi-credit-card d-block fs-4 mb-1"></i> Credit Card
-                                    </button>
-                                </div>
-                                <div class="col-6">
-                                    <button type="submit" asp-page-handler="SetPaymentMethod" name="paymentMethod" value="Cash"
-                                            class="btn w-100 py-2 @(Model.Input.PaymentMethod == "Cash" ? "btn-navy-primary" : "btn-navy-outline")">
-                                        <i class="bi bi-cash-stack d-block fs-4 mb-1"></i> Cash
-                                    </button>
-                                </div>
-                            </div>
-
-                            @if (Model.Input.PaymentMethod == "Card")
-                            {
-                                <div class="p-3 rounded border" style="border-color: #1e4566 !important; background-color: #081726;">
-                                    <div class="mb-3">
-                                        <label class="form-label text-white">Cardholder Name</label>
-                                        <input asp-for="Input.CardHolder" class="form-control" />
-                                    </div>
-                                    <div class="mb-0">
-                                        <label class="form-label text-white">Card Number</label>
-                                        <input asp-for="Input.CardNumber" class="form-control" />
-                                    </div>
-                                </div>
-                            }
-                            else
-                            {
-                                <div class="alert alert-info mb-0">
-                                    <i class="bi bi-info-circle me-1"></i> Payment will be collected in cash upon delivery or pickup.
-                                </div>
-                            }
-                        </div>
-                    </div>
-
-                    <button type="submit" asp-page-handler="PlaceOrder" class="btn btn-navy-primary btn-lg w-100 py-3 fw-bold shadow-sm">
-                        <i class="bi bi-lock-fill me-2"></i> Place Order ($@Model.TotalAmount.ToString("F2"))
-                    </button>
-                </form>
+            <div class="cart-header-row">
+                <div>Item</div>
+                <div>Variant / SKU</div>
+                <div>Quantity</div>
+                <div>Unit Price</div>
+                <div>Line Total</div>
+                <div>Action</div>
             </div>
+
+            @foreach (var item in Model.CartItems)
+            {
+                <div class="cart-item-card">
+                    <div style="font-weight: 600;">@item.ItemName</div>
+                    <div>
+                        <span class="sku-pill">@item.Color / @item.Size &bull; @item.SKU</span>
+                    </div>
+                    <div>
+                        <form method="post" asp-page-handler="UpdateQuantity" class="d-flex align-items-center gap-2">
+                            <input type="hidden" name="sku" value="@item.SKU" />
+                            <input type="number" name="quantity" value="@item.Quantity" min="1" max="99" class="form-control-vogue" style="width: 70px; text-align: center; padding: 0.3rem 0.5rem !important;" />
+                            <button type="submit" class="btn-vogue-secondary" style="padding: 0.3rem 0.75rem; font-size: 0.8rem;">Update</button>
+                        </form>
+                    </div>
+                    <div>item.UnitPrice.ToString("F2")</div>
+                    <div style="font-weight: 600; color: var(--accent-cyan);">item.LineTotal.ToString("F2")</div>
+                    <div>
+                        <form method="post" asp-page-handler="RemoveItem">
+                            <input type="hidden" name="sku" value="@item.SKU" />
+                            <button type="submit" class="btn-vogue-danger">Remove</button>
+                        </form>
+                    </div>
+                </div>
+            }
         </div>
+
+        <!-- Checkout & Fulfillment Form -->
+        <form method="post" asp-page-handler="PlaceOrder">
+            <div class="row">
+                <div class="col-lg-7">
+                    <div class="glass-card">
+                        <div class="card-title">Order Type &amp; Fulfillment</div>
+
+                        <div class="mb-3">
+                            <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">Order Type *</label>
+                            <select asp-for="CheckoutInput.OrderType" id="orderTypeSelect" class="form-select-vogue" onchange="toggleFulfillmentFields()">
+                                <option value="Delivery">Home Delivery</option>
+                                <option value="Store Pickup">Store Pickup</option>
+                            </select>
+                        </div>
+
+                        <!-- Delivery Address Fields -->
+                        <div id="deliveryFields">
+                            <div class="mb-3">
+                                <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">Street Address *</label>
+                                <input asp-for="CheckoutInput.AddressStreet" class="form-control-vogue" placeholder="e.g. 123 Fashion Blvd" />
+                                <span asp-validation-for="CheckoutInput.AddressStreet" class="text-danger"></span>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">City *</label>
+                                <input asp-for="CheckoutInput.AddressCity" class="form-control-vogue" placeholder="e.g. Cairo" />
+                                <span asp-validation-for="CheckoutInput.AddressCity" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <!-- Store Pickup Fields -->
+                        <div id="storePickupFields" style="display: none;">
+                            <div class="mb-3">
+                                <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">Fulfilling Store Branch *</label>
+                                <select asp-for="CheckoutInput.FulfillingBranchId" class="form-select-vogue">
+                                    <option value="">-- Select Store Branch --</option>
+                                    @foreach (var branch in Model.AvailableBranches)
+                                    {
+                                        <option value="@branch.BranchId">@branch.BranchName (@branch.City)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 mt-4">
+                            <label class="form-label" style="color: var(--text-muted); font-size: 0.9rem;">Payment Method *</label>
+                            <select asp-for="CheckoutInput.PaymentMethod" class="form-select-vogue">
+                                <option value="Cash">Cash (Cash on Delivery / In-Store)</option>
+                                <option value="Credit Card">Credit / Debit Card</option>
+                            </select>
+                            <small class="d-block mt-1" style="color: var(--text-muted); font-size: 0.8rem;">Payment selection only. No live payment processing is represented.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Summary Panel -->
+                <div class="col-lg-5">
+                    <div class="glass-card">
+                        <div class="card-title">Order Summary</div>
+
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>Model.Subtotal.ToString("F2")</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Estimated Shipping / Fees</span>
+                            <span>Model.ShippingFee.ToString("F2")</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Order Total</span>
+                            <span style="color: var(--accent-cyan);">Model.OrderTotal.ToString("F2")</span>
+                        </div>
+
+                        <div class="d-flex gap-3 mt-4">
+                            <button type="submit" class="btn-vogue-primary flex-grow-1">Place Order &rarr;</button>
+                            <a asp-page="/Customer/Catalog" class="btn-vogue-secondary">Back to Catalog</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
     }
 </div>
+
+@section Scripts {
+    <script>
+        function toggleFulfillmentFields() {
+            var type = document.getElementById('orderTypeSelect').value;
+            var deliveryDiv = document.getElementById('deliveryFields');
+            var pickupDiv = document.getElementById('storePickupFields');
+            if (type === 'Store Pickup') {
+                deliveryDiv.style.display = 'none';
+                pickupDiv.style.display = 'block';
+            } else {
+                deliveryDiv.style.display = 'block';
+                pickupDiv.style.display = 'none';
+            }
+        }
+    </script>
+}
