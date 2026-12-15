@@ -5,7 +5,7 @@ namespace VogueGrid.Pages.Customer
 {
     public class ProductDetailsModel : PageModel
     {
-        public void OnGet()
+        public void OnGet(int? id)
         {
         }
     }

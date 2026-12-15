@@ -1,491 +1,327 @@
 ﻿@page
 @{
-    Layout = null; // Remove this line if using a shared _Layout.cshtml
-    ViewData["Title"] = "Catalog - VogueGrid";
+    ViewData["Title"] = "Catalog";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"]</title>
-    <style>
-            * {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-            }
+<style>
+    .vg-page-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 1.25rem 0 2.5rem;
+    }
 
-            body {
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-                color: #f3f6f8;
-                min-height: 100vh;
-                display: flex;
-                flex-direction: column;
-                background-color: #162226;
-                background-image: radial-gradient(circle at 18% 82%, rgba(168, 72, 62, 0.36) 0%, transparent 45%), radial-gradient(circle at 82% 35%, rgba(176, 118, 56, 0.28) 0%, transparent 45%), radial-gradient(circle at 20% 15%, rgba(28, 78, 92, 0.55) 0%, transparent 50%), linear-gradient(135deg, #17272c 0%, #233336 52%, #2c3533 100%);
-                background-attachment: fixed;
-            }
+    .vg-micro-label {
+        font-size: 0.68rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(226, 236, 240, 0.65);
+        margin-bottom: 0.35rem;
+    }
 
-            /* Top Header Bar */
-            .top-header {
-                display: flex;
-                align-items: center;
-                gap: 18px;
-                padding: 13px 24px;
-                background: rgba(20, 30, 34, 0.65);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-            }
+    .vg-page-title {
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+        color: #ffffff;
+        margin: 0 0 1.5rem 0;
+    }
 
-            .brand-name {
-                font-size: 16px;
-                font-weight: 600;
-                color: #ffffff;
-                letter-spacing: 0.2px;
-            }
+    .vg-filter-box,
+    .vg-product-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 16px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
+    }
 
-            .header-meta {
-                font-size: 12px;
-                color: rgba(243, 246, 248, 0.72);
-                margin-left: auto;
-            }
+    .vg-filter-box {
+        padding: 1.4rem;
+        margin-bottom: 1.4rem;
+    }
 
-            /* Main Layout Container */
-            .page-container {
-                display: flex;
-                flex: 1;
-            }
+    .vg-filter-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin: 0 0 1rem 0;
+    }
 
-            /* Left Sidebar */
-            .sidebar {
-                width: 250px;
-                flex-shrink: 0;
-                padding: 22px 16px;
-                background: rgba(18, 28, 32, 0.42);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                border-right: 1px solid rgba(255, 255, 255, 0.14);
-            }
+    .vg-filter-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 1rem;
+        margin-bottom: 1.15rem;
+    }
 
-            .sidebar-title {
-                font-size: 12px;
-                color: rgba(243, 246, 248, 0.68);
-                margin-bottom: 12px;
-                padding-left: 4px;
-            }
+    .vg-filter-group {
+        display: flex;
+        flex-direction: column;
+    }
 
-            .nav-list {
-                list-style: none;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
+        .vg-filter-group label {
+            font-size: 0.78rem;
+            color: rgba(235, 242, 245, 0.82);
+            margin-bottom: 0.35rem;
+        }
 
-            .nav-item {
-                display: block;
-                text-decoration: none;
-                color: rgba(243, 246, 248, 0.9);
-                font-size: 13px;
-                padding: 10px 14px;
-                border-radius: 10px;
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                background: rgba(255, 255, 255, 0.05);
-                transition: background-color 0.18s, border-color 0.18s;
-            }
+    .vg-select-wrap {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
 
-                .nav-item:hover {
-                    background: rgba(255, 255, 255, 0.12);
-                    border-color: rgba(255, 255, 255, 0.3);
-                }
+    .vg-filter-control {
+        width: 100%;
+        height: 38px;
+        padding: 0 28px 0 4px;
+        font-size: 0.84rem;
+        color: #ffffff;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        outline: none;
+        transition: border-color 0.18s ease;
+    }
 
-                .nav-item.active {
-                    background: rgba(255, 255, 255, 0.18);
-                    border-color: rgba(255, 255, 255, 0.45);
-                    color: #ffffff;
-                    font-weight: 600;
-                }
+        .vg-filter-control:focus {
+            border-bottom-color: #ffffff;
+        }
 
-                .nav-item.logout {
-                    width: fit-content;
-                    margin-top: 4px;
-                    padding-right: 18px;
-                }
+    select.vg-filter-control option {
+        background-color: #1e2d32;
+        color: #ffffff;
+    }
 
-            /* Main Content Area */
-            .main-content {
-                flex: 1;
-                padding: 28px 32px;
-                max-width: 1260px;
-            }
+    .vg-select-wrap::after {
+        content: "▼";
+        font-size: 9px;
+        color: rgba(255, 255, 255, 0.8);
+        position: absolute;
+        right: 6px;
+        pointer-events: none;
+    }
 
-            .breadcrumb {
-                font-size: 11px;
-                color: rgba(243, 246, 248, 0.68);
-                text-transform: uppercase;
-                letter-spacing: 0.6px;
-                margin-bottom: 6px;
-            }
+    .vg-filter-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+    }
 
-            .page-title {
-                font-size: 26px;
-                font-weight: 600;
-                color: #ffffff;
-                margin-bottom: 22px;
-            }
+    .vg-btn-primary {
+        background-color: #ffffff;
+        color: #182529;
+        border: 1px solid #ffffff;
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        padding: 0.5rem 1.25rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.18s ease;
+    }
 
-            /* Glassmorphic Card / Filter Box */
-            .filter-box,
-            .product-card {
-                background: rgba(34, 48, 52, 0.62);
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-                border: 1px solid rgba(255, 255, 255, 0.22);
-                border-radius: 16px;
-                box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-            }
+        .vg-btn-primary:hover {
+            background-color: #e6eef0;
+            color: #182529;
+        }
 
-            .filter-box {
-                padding: 22px;
-                margin-bottom: 22px;
-            }
+    .vg-btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        font-size: 0.82rem;
+        font-weight: 500;
+        padding: 0.5rem 1.15rem;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-block;
+        transition: background-color 0.18s ease, border-color 0.18s ease;
+    }
 
-            .filter-box-title {
-                font-size: 16px;
-                font-weight: 600;
-                color: #ffffff;
-                margin-bottom: 16px;
-            }
+        .vg-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.55);
+            color: #ffffff;
+        }
 
-            .filter-grid {
-                display: grid;
-                grid-template-columns: repeat(5, 1fr);
-                gap: 14px;
-                margin-bottom: 16px;
-            }
+    .vg-status-text {
+        font-size: 0.82rem;
+        color: rgba(235, 240, 242, 0.75);
+        margin-bottom: 1.25rem;
+    }
 
-            .filter-group {
-                display: flex;
-                flex-direction: column;
-            }
+    .vg-product-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+    }
 
-                .filter-group label {
-                    font-size: 12px;
-                    color: rgba(243, 246, 248, 0.82);
-                    margin-bottom: 6px;
-                }
+    .vg-product-card {
+        padding: 1.35rem;
+        display: flex;
+        flex-direction: column;
+    }
 
-            .select-wrapper {
-                position: relative;
-                display: flex;
-                align-items: center;
-            }
+    .vg-product-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin: 0 0 1rem 0;
+    }
 
-            .filter-control {
-                width: 100%;
-                height: 38px;
-                padding: 0 28px 0 4px;
-                font-size: 13px;
-                color: #ffffff;
-                background: transparent;
-                border: none;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-                border-radius: 0;
-                appearance: none;
-                -webkit-appearance: none;
-                -moz-appearance: none;
-                outline: none;
-                transition: border-color 0.18s;
-            }
+    .vg-product-meta {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.35rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        font-size: 0.83rem;
+        color: rgba(243, 246, 248, 0.86);
+    }
 
-                .filter-control:focus {
-                    border-bottom-color: #ffffff;
-                }
+    .vg-card-action {
+        margin-top: auto;
+    }
 
-            select.filter-control option {
-                background-color: #1f2e32;
-                color: #ffffff;
-            }
+    @@media (max-width: 992px) {
+        .vg-filter-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
 
-            .select-wrapper::after {
-                content: "▼";
-                font-size: 9px;
-                color: rgba(255, 255, 255, 0.8);
-                position: absolute;
-                right: 6px;
-                pointer-events: none;
-            }
+        .vg-product-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
 
-            .filter-actions {
-                display: flex;
-                gap: 12px;
-                margin-top: 6px;
-            }
+    @@media (max-width: 768px) {
+        .vg-filter-grid,
+        .vg-product-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 
-            .btn-primary-pill {
-                background-color: #ffffff;
-                color: #182529;
-                border: 1px solid #ffffff;
-                border-radius: 999px;
-                font-size: 13px;
-                font-weight: 600;
-                padding: 9px 20px;
-                cursor: pointer;
-                text-decoration: none;
-                display: inline-block;
-                transition: background-color 0.18s;
-            }
+<div class="vg-page-wrap">
+    <div class="vg-micro-label">CUSTOMER DESKTOP</div>
+    <h1 class="vg-page-title">Catalog</h1>
 
-                .btn-primary-pill:hover {
-                    background-color: #e6eef0;
-                }
+    <!-- Product Filters Form -->
+    <section class="vg-filter-box">
+        <h2 class="vg-filter-title">Product filters</h2>
+        <form method="get" asp-page="/Customer/Catalog">
+            <div class="vg-filter-grid">
+                <div class="vg-filter-group">
+                    <label for="category">Category</label>
+                    <div class="vg-select-wrap">
+                        <select id="category" name="category" class="vg-filter-control">
+                            <option value="">All categories</option>
+                            <option value="Tops">Tops</option>
+                            <option value="Trousers">Trousers</option>
+                        </select>
+                    </div>
+                </div>
 
-            .btn-secondary-pill {
-                background: rgba(255, 255, 255, 0.08);
-                color: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.35);
-                border-radius: 999px;
-                font-size: 13px;
-                padding: 9px 18px;
-                cursor: pointer;
-                text-decoration: none;
-                display: inline-block;
-                transition: background-color 0.18s, border-color 0.18s;
-            }
+                <div class="vg-filter-group">
+                    <label for="gender">Gender</label>
+                    <div class="vg-select-wrap">
+                        <select id="gender" name="gender" class="vg-filter-control">
+                            <option value="">All genders</option>
+                            <option value="Unisex">Unisex</option>
+                            <option value="Men">Men</option>
+                            <option value="Women">Women</option>
+                        </select>
+                    </div>
+                </div>
 
-                .btn-secondary-pill:hover {
-                    background: rgba(255, 255, 255, 0.16);
-                    border-color: rgba(255, 255, 255, 0.55);
-                }
+                <div class="vg-filter-group">
+                    <label for="size">Size</label>
+                    <div class="vg-select-wrap">
+                        <select id="size" name="size" class="vg-filter-control">
+                            <option value="">All sizes</option>
+                            <option value="S">S</option>
+                            <option value="M">M</option>
+                            <option value="L">L</option>
+                        </select>
+                    </div>
+                </div>
 
-            /* Status Bar */
-            .status-text {
-                font-size: 13px;
-                color: rgba(243, 246, 248, 0.78);
-                margin-bottom: 20px;
-            }
+                <div class="vg-filter-group">
+                    <label for="color">Color</label>
+                    <div class="vg-select-wrap">
+                        <select id="color" name="color" class="vg-filter-control">
+                            <option value="">All colors</option>
+                            <option value="Black">Black</option>
+                            <option value="White">White</option>
+                        </select>
+                    </div>
+                </div>
 
-            /* Product Cards Grid */
-            .product-grid {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 20px;
-                margin-bottom: 22px;
-            }
+                <div class="vg-filter-group">
+                    <label for="priceRange">Price range ($)</label>
+                    <input type="text" id="priceRange" name="priceRange" class="vg-filter-control" value="0 – 100" />
+                </div>
+            </div>
 
-            .product-card {
-                padding: 22px;
-                display: flex;
-                flex-direction: column;
-            }
+            <div class="vg-filter-actions">
+                <button type="submit" class="vg-btn-primary">Apply filters</button>
+                <a asp-page="/Customer/Catalog" class="vg-btn-secondary">Reset filters</a>
+            </div>
+        </form>
+    </section>
 
-            .product-title {
-                font-size: 17px;
-                font-weight: 600;
-                color: #ffffff;
-                margin-bottom: 16px;
-            }
+    <!-- Results Summary -->
+    <p class="vg-status-text">
+        3 matching items &middot; Product boxes are schematic; no product imagery. Secondary actions remain within these 11 screens.
+    </p>
 
-            .product-meta {
-                list-style: none;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-                font-size: 13px;
-                color: rgba(243, 246, 248, 0.85);
-                margin-bottom: 22px;
-            }
-
-            .card-action {
-                margin-top: auto;
-            }
-
-            /* Responsive adjustments */
-            @@media (max-width: 992px) {
-                .filter-grid {
-                    grid-template-columns: repeat(2, 1fr);
-                }
-
-                .product-grid {
-                    grid-template-columns: repeat(2, 1fr);
-                }
-            }
-
-            @@media (max-width: 768px) {
-                .page-container {
-                    flex-direction: column;
-                }
-
-                .sidebar {
-                    width: 100%;
-                    border-right: none;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-                }
-
-                .product-grid,
-                .filter-grid {
-                    grid-template-columns: 1fr;
-                }
-            }
-    </style>
-</head>
-<body>
-
-    <!-- Top Header -->
-    <header class="top-header">
-        <div class="brand-name">VogueGrid</div>
-        <div class="header-meta">Customer &middot; Desktop &middot; 11 screens</div>
-    </header>
-
-    <div class="page-container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-title">Customer menu</div>
-            <ul class="nav-list">
-                <li>
-                    <a href="/Customer/Catalog" class="nav-item active">Catalog</a>
-                </li>
-                <li>
-                    <a href="/Customer/ProductDetails" class="nav-item">Product details</a>
-                </li>
-                <li>
-                    <a href="/Customer/Checkout" class="nav-item">Cart + Checkout</a>
-                </li>
-                <li>
-                    <a href="/Customer/MyOrders" class="nav-item">My Orders</a>
-                </li>
-                <li>
-                    <a href="/Customer/MyOrders#profile" class="nav-item">Profile</a>
-                </li>
-                <li>
-                    <a href="/Account/Logout" class="nav-item logout">Logout</a>
-                </li>
+    <!-- Product Cards -->
+    <section class="vg-product-grid">
+        <article class="vg-product-card">
+            <h3 class="vg-product-title">Item 01</h3>
+            <ul class="vg-product-meta">
+                <li>Category: Tops</li>
+                <li>Gender: Unisex</li>
+                <li>Base price: $25.00</li>
+                <li>Variants: Size / color available</li>
             </ul>
-        </aside>
+            <div class="vg-card-action">
+                <a asp-page="/Customer/ProductDetails" asp-route-id="1" class="vg-btn-secondary">View details</a>
+            </div>
+        </article>
 
-        <!-- Main Workspace -->
-        <main class="main-content">
-            <div class="breadcrumb">CUSTOMER DESKTOP</div>
-            <h1 class="page-title">Catalog</h1>
+        <article class="vg-product-card">
+            <h3 class="vg-product-title">Item 02</h3>
+            <ul class="vg-product-meta">
+                <li>Category: Trousers</li>
+                <li>Gender: Unisex</li>
+                <li>Base price: $40.00</li>
+                <li>Variants: Size / color available</li>
+            </ul>
+            <div class="vg-card-action">
+                <a asp-page="/Customer/ProductDetails" asp-route-id="2" class="vg-btn-secondary">View details</a>
+            </div>
+        </article>
 
-            <!-- Product Filters Form -->
-            <section class="filter-box">
-                <h2 class="filter-box-title">Product filters</h2>
-                <form method="get" asp-action="Catalog">
-                    <div class="filter-grid">
-                        <div class="filter-group">
-                            <label for="category">Category</label>
-                            <div class="select-wrapper">
-                                <select id="category" name="category" class="filter-control">
-                                    <option value="">All categories</option>
-                                    <option value="Tops">Tops</option>
-                                    <option value="Trousers">Trousers</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="filter-group">
-                            <label for="gender">Gender</label>
-                            <div class="select-wrapper">
-                                <select id="gender" name="gender" class="filter-control">
-                                    <option value="">All genders</option>
-                                    <option value="Unisex">Unisex</option>
-                                    <option value="Men">Men</option>
-                                    <option value="Women">Women</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="filter-group">
-                            <label for="size">Size</label>
-                            <div class="select-wrapper">
-                                <select id="size" name="size" class="filter-control">
-                                    <option value="">All sizes</option>
-                                    <option value="S">S</option>
-                                    <option value="M">M</option>
-                                    <option value="L">L</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="filter-group">
-                            <label for="color">Color</label>
-                            <div class="select-wrapper">
-                                <select id="color" name="color" class="filter-control">
-                                    <option value="">All colors</option>
-                                    <option value="Black">Black</option>
-                                    <option value="White">White</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="filter-group">
-                            <label for="priceRange">Price range ($)</label>
-                            <input type="text" id="priceRange" name="priceRange" class="filter-control" value="0 – 100" />
-                        </div>
-                    </div>
-
-                    <div class="filter-actions">
-                        <button type="submit" class="btn-primary-pill">Apply filters</button>
-                        <a href="/Customer/Catalog" class="btn-secondary-pill">Reset filters</a>
-                    </div>
-                </form>
-            </section>
-
-            <!-- Results Summary -->
-            <p class="status-text">
-                3 matching items &middot; Product boxes are schematic; no product imagery. Secondary actions remain within these 11 screens.
-            </p>
-
-            <!-- Product Cards -->
-            <section class="product-grid">
-                <!-- Item 01 -->
-                <article class="product-card">
-                    <h3 class="product-title">Item 01</h3>
-                    <ul class="product-meta">
-                        <li>Category: Tops</li>
-                        <li>Gender: Unisex</li>
-                        <li>Base price: $25.00</li>
-                        <li>Variants: Size / color available</li>
-                    </ul>
-                    <div class="card-action">
-                        <a href="/Customer/ProductDetails/1" class="btn-secondary-pill">View details</a>
-                    </div>
-                </article>
-
-                <!-- Item 02 -->
-                <article class="product-card">
-                    <h3 class="product-title">Item 02</h3>
-                    <ul class="product-meta">
-                        <li>Category: Trousers</li>
-                        <li>Gender: Unisex</li>
-                        <li>Base price: $40.00</li>
-                        <li>Variants: Size / color available</li>
-                    </ul>
-                    <div class="card-action">
-                        <a href="/Customer/ProductDetails/2" class="btn-secondary-pill">View details</a>
-                    </div>
-                </article>
-
-                <!-- Item 03 -->
-                <article class="product-card">
-                    <h3 class="product-title">Item 03</h3>
-                    <ul class="product-meta">
-                        <li>Category: Tops</li>
-                        <li>Gender: Unisex</li>
-                        <li>Base price: $30.00</li>
-                        <li>Variants: Size / color available</li>
-                    </ul>
-                    <div class="card-action">
-                        <a href="/Customer/ProductDetails/3" class="btn-secondary-pill">View details</a>
-                    </div>
-                </article>
-            </section>
-
-        </main>
-    </div>
-
-</body>
-</html>
+        <article class="vg-product-card">
+            <h3 class="vg-product-title">Item 03</h3>
+            <ul class="vg-product-meta">
+                <li>Category: Tops</li>
+                <li>Gender: Unisex</li>
+                <li>Base price: $30.00</li>
+                <li>Variants: Size / color available</li>
+            </ul>
+            <div class="vg-card-action">
+                <a asp-page="/Customer/ProductDetails" asp-route-id="3" class="vg-btn-secondary">View details</a>
+            </div>
+        </article>
+    </section>
+</div>

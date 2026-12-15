@@ -1,523 +1,361 @@
-﻿@page
+﻿@page "{id:int?}"
+@model VogueGrid.Pages.Customer.ProductDetailsModel
 @{
-    Layout = null; // Remove this line if using a shared _Layout.cshtml
-    ViewData["Title"] = "Product details with reviews - VogueGrid";
+    ViewData["Title"] = "Product Details";
 }
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"]</title>
-    <style>
-            * {
-                box-sizing: border-box;
-                margin: 0;
-                padding: 0;
-            }
+<style>
+    .vg-details-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 1.25rem 0 2.5rem;
+    }
 
-            body {
-                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-                color: #f3f6f8;
-                min-height: 100vh;
-                display: flex;
-                flex-direction: column;
-                background-color: #162226;
-                background-image: radial-gradient(circle at 18% 82%, rgba(168, 72, 62, 0.36) 0%, transparent 45%), radial-gradient(circle at 82% 35%, rgba(176, 118, 56, 0.28) 0%, transparent 45%), radial-gradient(circle at 20% 15%, rgba(28, 78, 92, 0.55) 0%, transparent 50%), linear-gradient(135deg, #17272c 0%, #233336 52%, #2c3533 100%);
-                background-attachment: fixed;
-            }
+    .breadcrumb {
+        font-size: 11px;
+        color: rgba(243, 246, 248, 0.68);
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 6px;
+    }
 
-            /* Top Header Bar */
-            .top-header {
-                display: flex;
-                align-items: center;
-                gap: 18px;
-                padding: 13px 24px;
-                background: rgba(20, 30, 34, 0.65);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-            }
+    .page-title {
+        font-size: 26px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 22px;
+    }
 
-            .brand-name {
-                font-size: 16px;
-                font-weight: 600;
-                color: #ffffff;
-                letter-spacing: 0.2px;
-            }
+    .glass-box {
+        background: rgba(34, 48, 52, 0.62);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 16px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+        padding: 22px;
+        margin-bottom: 20px;
+    }
 
-            .header-meta {
-                font-size: 12px;
-                color: rgba(243, 246, 248, 0.72);
-                margin-left: auto;
-            }
+    .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: #ffffff;
+        margin-bottom: 16px;
+    }
 
-            /* Main Layout Container */
-            .page-container {
-                display: flex;
-                flex: 1;
-            }
+    .item-details-list {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        font-size: 13px;
+        color: rgba(243, 246, 248, 0.86);
+        margin-bottom: 20px;
+        padding-left: 0;
+    }
 
-            /* Left Sidebar */
-            .sidebar {
-                width: 250px;
-                flex-shrink: 0;
-                padding: 22px 16px;
-                background: rgba(18, 28, 32, 0.42);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
-                border-right: 1px solid rgba(255, 255, 255, 0.14);
-            }
+    .form-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 18px;
+    }
 
-            .sidebar-title {
-                font-size: 12px;
-                color: rgba(243, 246, 248, 0.68);
-                margin-bottom: 12px;
-                padding-left: 4px;
-            }
+    .form-grid-2 {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+        margin-bottom: 20px;
+    }
 
-            .nav-list {
-                list-style: none;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-            }
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 16px;
+    }
 
-            .nav-item {
-                display: block;
-                text-decoration: none;
-                color: rgba(243, 246, 248, 0.9);
-                font-size: 13px;
-                padding: 10px 14px;
-                border-radius: 10px;
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                background: rgba(255, 255, 255, 0.05);
-                line-height: 1.35;
-                transition: background-color 0.18s, border-color 0.18s;
-            }
+    .form-grid-3 .form-group,
+    .form-grid-2 .form-group {
+        margin-bottom: 0;
+    }
 
-                .nav-item:hover {
-                    background: rgba(255, 255, 255, 0.12);
-                    border-color: rgba(255, 255, 255, 0.3);
-                }
+    .form-group label {
+        font-size: 12px;
+        color: rgba(243, 246, 248, 0.82);
+        margin-bottom: 6px;
+    }
 
-                .nav-item.active {
-                    background: rgba(255, 255, 255, 0.18);
-                    border-color: rgba(255, 255, 255, 0.45);
-                    color: #ffffff;
-                    font-weight: 600;
-                }
+    .select-wrapper {
+        position: relative;
+        display: flex;
+        align-items: center;
+    }
 
-                .nav-item.logout {
-                    width: fit-content;
-                    margin-top: 4px;
-                    padding-right: 18px;
-                }
+    .vg-control {
+        width: 100%;
+        height: 38px;
+        padding: 0 28px 0 4px;
+        font-size: 13px;
+        color: #ffffff;
+        background: transparent;
+        border: none;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        outline: none;
+        font-family: inherit;
+        transition: border-color 0.18s;
+    }
 
-            /* Main Content Area */
-            .main-content {
-                flex: 1;
-                padding: 28px 32px;
-                max-width: 1260px;
-            }
+        .vg-control:focus {
+            border-bottom-color: #ffffff;
+        }
 
-            .breadcrumb {
-                font-size: 11px;
-                color: rgba(243, 246, 248, 0.68);
-                text-transform: uppercase;
-                letter-spacing: 0.6px;
-                margin-bottom: 6px;
-            }
+        .vg-control::placeholder {
+            color: rgba(243, 246, 248, 0.48);
+        }
 
-            .page-title {
-                font-size: 26px;
-                font-weight: 600;
-                color: #ffffff;
-                margin-bottom: 22px;
-            }
+    select.vg-control option {
+        background-color: #1f2e32;
+        color: #ffffff;
+    }
 
-            /* Glassmorphic Section Box */
-            .glass-box {
-                background: rgba(34, 48, 52, 0.62);
-                backdrop-filter: blur(16px);
-                -webkit-backdrop-filter: blur(16px);
-                border: 1px solid rgba(255, 255, 255, 0.22);
-                border-radius: 16px;
-                box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
-                padding: 22px;
-                margin-bottom: 20px;
-            }
+    .vg-control[readonly] {
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        padding: 0 12px;
+        color: rgba(243, 246, 248, 0.72);
+        cursor: default;
+    }
 
-            .section-title {
-                font-size: 16px;
-                font-weight: 600;
-                color: #ffffff;
-                margin-bottom: 16px;
-            }
+    textarea.vg-control {
+        height: 76px;
+        padding: 10px 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
+        resize: vertical;
+    }
 
-            /* Item Metadata List */
-            .item-details-list {
-                list-style: none;
-                display: flex;
-                flex-direction: column;
-                gap: 10px;
-                font-size: 13px;
-                color: rgba(243, 246, 248, 0.86);
-                margin-bottom: 20px;
-            }
+    .select-wrapper::after {
+        content: "▼";
+        font-size: 9px;
+        color: rgba(255, 255, 255, 0.8);
+        position: absolute;
+        right: 6px;
+        pointer-events: none;
+    }
 
-            /* Form Grids */
-            .form-grid-3 {
-                display: grid;
-                grid-template-columns: repeat(3, 1fr);
-                gap: 16px;
-                margin-bottom: 18px;
-            }
+    .action-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
 
-            .form-grid-2 {
-                display: grid;
-                grid-template-columns: repeat(2, 1fr);
-                gap: 16px;
-                margin-bottom: 20px;
-            }
+    .btn-primary-pill {
+        background-color: #ffffff;
+        color: #182529;
+        border: 1px solid #ffffff;
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 9px 20px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        font-family: inherit;
+        transition: background-color 0.18s;
+    }
 
-            .form-group {
-                display: flex;
-                flex-direction: column;
-                margin-bottom: 16px;
-            }
+        .btn-primary-pill:hover {
+            background-color: #e6eef0;
+            color: #182529;
+        }
 
-            .form-grid-3 .form-group,
-            .form-grid-2 .form-group {
-                margin-bottom: 0;
-            }
+    .btn-secondary-pill {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        font-size: 13px;
+        padding: 9px 18px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        font-family: inherit;
+        transition: background-color 0.18s, border-color 0.18s;
+    }
 
-            .form-group label {
-                font-size: 12px;
-                color: rgba(243, 246, 248, 0.82);
-                margin-bottom: 6px;
-            }
+        .btn-secondary-pill:hover {
+            background: rgba(255, 255, 255, 0.16);
+            border-color: rgba(255, 255, 255, 0.55);
+            color: #ffffff;
+        }
 
-            .select-wrapper {
-                position: relative;
-                display: flex;
-                align-items: center;
-            }
+    .reviews-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+        table-layout: fixed;
+    }
 
-            .form-control {
-                width: 100%;
-                height: 38px;
-                padding: 0 28px 0 4px;
-                font-size: 13px;
-                color: #ffffff;
-                background: transparent;
-                border: none;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-                border-radius: 0;
-                appearance: none;
-                -webkit-appearance: none;
-                -moz-appearance: none;
-                outline: none;
-                font-family: inherit;
-                transition: border-color 0.18s;
-            }
+        .reviews-table th,
+        .reviews-table td {
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            padding: 12px 12px;
+            text-align: left;
+            color: rgba(243, 246, 248, 0.88);
+            word-wrap: break-word;
+        }
 
-                .form-control:focus {
-                    border-bottom-color: #ffffff;
-                }
+        .reviews-table th {
+            background: rgba(255, 255, 255, 0.09);
+            color: #ffffff;
+            font-weight: 600;
+        }
 
-                .form-control::placeholder {
-                    color: rgba(243, 246, 248, 0.48);
-                }
+    .footer-legend {
+        font-size: 11px;
+        color: rgba(243, 246, 248, 0.65);
+        margin-top: 4px;
+    }
 
-            select.form-control option {
-                background-color: #1f2e32;
-                color: #ffffff;
-            }
+    @@media (max-width: 992px) {
+        .form-grid-3 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
 
-            .form-control[readonly] {
-                background: rgba(255, 255, 255, 0.06);
-                border: 1px solid rgba(255, 255, 255, 0.16);
-                border-radius: 8px;
-                padding: 0 12px;
-                color: rgba(243, 246, 248, 0.72);
-                cursor: default;
-            }
+    @@media (max-width: 768px) {
+        .form-grid-3,
+        .form-grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
 
-            textarea.form-control {
-                height: 76px;
-                padding: 10px 12px;
-                background: rgba(255, 255, 255, 0.04);
-                border: 1px solid rgba(255, 255, 255, 0.25);
-                border-radius: 8px;
-                resize: vertical;
-            }
+<div class="vg-details-wrap">
+    <div class="breadcrumb">CUSTOMER DESKTOP</div>
+    <h1 class="page-title">Product details with reviews</h1>
 
-            .select-wrapper::after {
-                content: "▼";
-                font-size: 9px;
-                color: rgba(255, 255, 255, 0.8);
-                position: absolute;
-                right: 6px;
-                pointer-events: none;
-            }
+    <!-- Section 1: Product Information & Add to Cart -->
+    <section class="glass-box">
+        <h2 class="section-title">Item 01 &middot; Clothing information</h2>
 
-            /* Pill Buttons */
-            .action-row {
-                display: flex;
-                gap: 12px;
-            }
+        <ul class="item-details-list">
+            <li>Category: Tops</li>
+            <li>Supplier: Supplier 01</li>
+            <li>Gender: Unisex</li>
+            <li>Base price: $25.00</li>
+            <li>Description: Generic clothing description. Material / fit information placeholder.</li>
+        </ul>
 
-            .btn-primary-pill {
-                background-color: #ffffff;
-                color: #182529;
-                border: 1px solid #ffffff;
-                border-radius: 999px;
-                font-size: 13px;
-                font-weight: 600;
-                padding: 9px 20px;
-                cursor: pointer;
-                text-decoration: none;
-                display: inline-block;
-                font-family: inherit;
-                transition: background-color 0.18s;
-            }
-
-                .btn-primary-pill:hover {
-                    background-color: #e6eef0;
-                }
-
-            .btn-secondary-pill {
-                background: rgba(255, 255, 255, 0.08);
-                color: #ffffff;
-                border: 1px solid rgba(255, 255, 255, 0.35);
-                border-radius: 999px;
-                font-size: 13px;
-                padding: 9px 18px;
-                cursor: pointer;
-                text-decoration: none;
-                display: inline-block;
-                font-family: inherit;
-                transition: background-color 0.18s, border-color 0.18s;
-            }
-
-                .btn-secondary-pill:hover {
-                    background: rgba(255, 255, 255, 0.16);
-                    border-color: rgba(255, 255, 255, 0.55);
-                }
-
-            /* Customer Reviews Table */
-            .reviews-table {
-                width: 100%;
-                border-collapse: collapse;
-                font-size: 13px;
-                table-layout: fixed;
-            }
-
-                .reviews-table th,
-                .reviews-table td {
-                    border: 1px solid rgba(255, 255, 255, 0.18);
-                    padding: 12px 12px;
-                    text-align: left;
-                    color: rgba(243, 246, 248, 0.88);
-                }
-
-                .reviews-table th {
-                    background: rgba(255, 255, 255, 0.09);
-                    color: #ffffff;
-                    font-weight: 600;
-                }
-
-            /* Footer Legend */
-            .footer-legend {
-                font-size: 11px;
-                color: rgba(243, 246, 248, 0.65);
-                margin-top: 4px;
-            }
-
-            /* Responsive adjustments */
-            @@media (max-width: 992px) {
-                .form-grid-3 {
-                    grid-template-columns: repeat(2, 1fr);
-                }
-            }
-
-            @@media (max-width: 768px) {
-                .page-container {
-                    flex-direction: column;
-                }
-
-                .sidebar {
-                    width: 100%;
-                    border-right: none;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-                }
-
-                .form-grid-3,
-                .form-grid-2 {
-                    grid-template-columns: 1fr;
-                }
-            }
-    </style>
-</head>
-<body>
-
-    <!-- Top Header -->
-    <header class="top-header">
-        <div class="brand-name">VogueGrid</div>
-        <div class="header-meta">Customer &middot; Desktop</div>
-    </header>
-
-    <div class="page-container">
-        <!-- Sidebar Navigation -->
-        <aside class="sidebar">
-            <div class="sidebar-title">Customer menu</div>
-            <ul class="nav-list">
-                <li>
-                    <a href="/Customer/Catalog" class="nav-item">Catalog</a>
-                </li>
-                <li>
-                    <a href="/Customer/ProductDetails" class="nav-item active">Product details</a>
-                </li>
-                <li>
-                    <a href="/Customer/Checkout" class="nav-item">Cart + Checkout</a>
-                </li>
-                <li>
-                    <a href="/Customer/MyOrders" class="nav-item">My Orders</a>
-                </li>
-                <li>
-                    <a href="/Customer/MyOrders#profile" class="nav-item">Profile</a>
-                </li>
-                <li>
-                    <a href="/Customer/Logout" class="nav-item logout">Logout</a>
-                </li>
-            </ul>
-        </aside>
-
-        <!-- Main Workspace -->
-        <main class="main-content">
-            <div class="breadcrumb">CUSTOMER DESKTOP</div>
-            <h1 class="page-title">Product details with reviews</h1>
-
-            <!-- Section 1: Product Information & Add to Cart -->
-            <section class="glass-box">
-                <h2 class="section-title">Item 01 &middot; Clothing information</h2>
-
-                <ul class="item-details-list">
-                    <li>Category: Tops</li>
-                    <li>Supplier: Supplier 01</li>
-                    <li>Gender: Unisex</li>
-                    <li>Base price: $25.00</li>
-                    <li>Description: Generic clothing description. Material / fit information placeholder.</li>
-                </ul>
-
-                <form method="post" asp-page-handler="AddToCart">
-                    <div class="form-grid-3">
-                        <div class="form-group">
-                            <label for="size">Size*</label>
-                            <div class="select-wrapper">
-                                <select id="size" name="Size" class="form-control">
-                                    <option value="M" selected>M (S / M / L)</option>
-                                    <option value="S">S</option>
-                                    <option value="L">L</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="color">Color*</label>
-                            <div class="select-wrapper">
-                                <select id="color" name="Color" class="form-control">
-                                    <option value="Gray" selected>Gray (Gray / Black)</option>
-                                    <option value="Black">Black</option>
-                                </select>
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <label for="quantity">Quantity*</label>
-                            <input type="number" id="quantity" name="Quantity" class="form-control" value="2" min="1" />
-                        </div>
+        <form method="post" asp-page-handler="AddToCart">
+            <div class="form-grid-3">
+                <div class="form-group">
+                    <label for="size">Size*</label>
+                    <div class="select-wrapper">
+                        <select id="size" name="Size" class="vg-control">
+                            <option value="M" selected>M (S / M / L)</option>
+                            <option value="S">S</option>
+                            <option value="L">L</option>
+                        </select>
                     </div>
+                </div>
 
-                    <div class="form-grid-2">
-                        <div class="form-group">
-                            <label for="selectedSku">Selected SKU [read-only]</label>
-                            <input type="text" id="selectedSku" name="SelectedSku" class="form-control" value="SKU-001" readonly />
-                        </div>
-
-                        <div class="form-group">
-                            <label for="availability">Availability [read-only]</label>
-                            <input type="text" id="availability" name="Availability" class="form-control" value="4 units · Branch 01" readonly />
-                        </div>
+                <div class="form-group">
+                    <label for="color">Color*</label>
+                    <div class="select-wrapper">
+                        <select id="color" name="Color" class="vg-control">
+                            <option value="Gray" selected>Gray (Gray / Black)</option>
+                            <option value="Black">Black</option>
+                        </select>
                     </div>
+                </div>
 
-                    <div class="action-row">
-                        <button type="submit" class="btn-primary-pill">Add to cart &rarr; C04</button>
-                        <a asp-page="/Catalog" class="btn-secondary-pill">Back to catalog &rarr; C02</a>
-                    </div>
-                </form>
-            </section>
+                <div class="form-group">
+                    <label for="quantity">Quantity*</label>
+                    <input type="number" id="quantity" name="Quantity" class="vg-control" value="2" min="1" />
+                </div>
+            </div>
 
-            <!-- Section 2: Customer Reviews -->
-            <section class="glass-box">
-                <h2 class="section-title">Customer reviews</h2>
+            <div class="form-grid-2">
+                <div class="form-group">
+                    <label for="selectedSku">Selected SKU [read-only]</label>
+                    <input type="text" id="selectedSku" name="SelectedSku" class="vg-control" value="SKU-001" readonly />
+                </div>
 
-                <table class="reviews-table">
-                    <thead>
-                        <tr>
-                            <th>Customer</th>
-                            <th>Rating</th>
-                            <th>Comment</th>
-                            <th>Date</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <td>Customer 01</td>
-                            <td>4/5</td>
-                            <td>Sample review comment.</td>
-                            <td>2026-10-20</td>
-                        </tr>
-                    </tbody>
-                </table>
-            </section>
+                <div class="form-group">
+                    <label for="availability">Availability [read-only]</label>
+                    <input type="text" id="availability" name="Availability" class="vg-control" value="4 units · Branch 01" readonly />
+                </div>
+            </div>
 
-            <!-- Section 3: Write a Review -->
-            <section class="glass-box">
-                <h2 class="section-title">Write a review</h2>
+            <div class="action-row">
+                <button type="submit" class="btn-primary-pill">Add to cart &rarr; C04</button>
+                <a asp-page="/Customer/Catalog" class="btn-secondary-pill">Back to catalog &rarr; C02</a>
+            </div>
+        </form>
+    </section>
 
-                <form method="post" asp-page-handler="SubmitReview">
-                    <div class="form-group">
-                        <label for="rating">Rating*</label>
-                        <div class="select-wrapper">
-                            <select id="rating" name="Rating" class="form-control">
-                                <option value="">Select 1 / 2 / 3 / 4 / 5</option>
-                                <option value="1">1</option>
-                                <option value="2">2</option>
-                                <option value="3">3</option>
-                                <option value="4">4</option>
-                                <option value="5">5</option>
-                            </select>
-                        </div>
-                    </div>
+    <!-- Section 2: Customer Reviews -->
+    <section class="glass-box">
+        <h2 class="section-title">Customer reviews</h2>
 
-                    <div class="form-group">
-                        <label for="comment">Comment*</label>
-                        <textarea id="comment" name="Comment" class="form-control" placeholder="Enter review comment"></textarea>
-                    </div>
+        <table class="reviews-table">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Rating</th>
+                    <th>Comment</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Customer 01</td>
+                    <td>4/5</td>
+                    <td>Sample review comment.</td>
+                    <td>2026-10-20</td>
+                </tr>
+            </tbody>
+        </table>
+    </section>
 
-                    <button type="submit" class="btn-primary-pill">Submit review</button>
-                </form>
-            </section>
+    <!-- Section 3: Write a Review -->
+    <section class="glass-box">
+        <h2 class="section-title">Write a review</h2>
 
-            <!-- Footer Legend -->
-            <footer class="footer-legend">
-                * Required &middot; &#9660; Dropdown &middot; [read-only] Not editable
-            </footer>
-        </main>
-    </div>
+        <form method="post" asp-page-handler="SubmitReview">
+            <div class="form-group">
+                <label for="rating">Rating*</label>
+                <div class="select-wrapper">
+                    <select id="rating" name="Rating" class="vg-control">
+                        <option value="">Select 1 / 2 / 3 / 4 / 5</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="4">4</option>
+                        <option value="5">5</option>
+                    </select>
+                </div>
+            </div>
 
-</body>
-</html>
+            <div class="form-group">
+                <label for="comment">Comment*</label>
+                <textarea id="comment" name="Comment" class="vg-control" placeholder="Enter review comment"></textarea>
+            </div>
+
+            <button type="submit" class="btn-primary-pill">Submit review</button>
+        </form>
+    </section>
+
+    <!-- Footer Legend -->
+    <footer class="footer-legend">
+        * Required &middot; &#9660; Dropdown &middot; [read-only] Not editable
+    </footer>
+</div>

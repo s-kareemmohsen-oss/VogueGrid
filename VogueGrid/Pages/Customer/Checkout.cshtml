@@ -463,31 +463,3 @@
 
     <p class="vg-footnote">* Required &nbsp;·&nbsp; ▼ Dropdown &nbsp;·&nbsp; Store Pickup waives standard delivery fees</p>
 </div>
-
-@section Scripts {
-    <script>
-        function toggleFulfillmentFields() {
-            var selectEl = document.getElementById('orderTypeSelect');
-            if (!selectEl) return;
-
-            var type = selectEl.value;
-            var deliveryDiv = document.getElementById('deliveryFields');
-            var pickupDiv = document.getElementById('storePickupFields');
-            var subtotal = @(Model.Subtotal.ToString("F2", System.Globalization.CultureInfo.InvariantCulture));
-
-            if (type === 'Store Pickup') {
-                deliveryDiv.style.display = 'none';
-                pickupDiv.style.display = 'block';
-                document.getElementById('shippingFeeCell').textContent = '$0.00';
-                document.getElementById('orderTotalCell').textContent = '$' + subtotal.toFixed(2);
-            } else {
-                deliveryDiv.style.display = 'block';
-                pickupDiv.style.display = 'none';
-                document.getElementById('shippingFeeCell').textContent = '$5.00';
-                document.getElementById('orderTotalCell').textContent = '$' + (subtotal + 5.00).toFixed(2);
-            }
-        }
-
-        document.addEventListener('DOMContentLoaded', toggleFulfillmentFields);
-    </script>
-}

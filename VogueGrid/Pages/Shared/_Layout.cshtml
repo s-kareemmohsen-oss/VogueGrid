@@ -2,6 +2,10 @@
 @{
     var role = Context.Session.GetString("UserRole");
     var userName = Context.Session.GetString("UserName");
+    var currentPage = ViewContext.RouteData.Values["Page"]?.ToString() ?? "";
+
+    string ActiveClass(string pagePath) =>
+        string.Equals(currentPage, pagePath, StringComparison.OrdinalIgnoreCase) ? "active" : "";
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -41,9 +45,11 @@
                 transition: background 0.2s ease, color 0.2s ease;
             }
 
-                .glass-navbar .nav-link:hover {
-                    background: rgba(255, 255, 255, 0.16);
+                .glass-navbar .nav-link:hover,
+                .glass-navbar .nav-link.active {
+                    background: rgba(255, 255, 255, 0.18);
                     color: #ffffff !important;
+                    font-weight: 600;
                 }
 
         .glass-panel {
@@ -99,26 +105,25 @@
                         <ul class="navbar-nav me-auto gap-1">
                             @if (role == "Customer")
                             {
-                                <li class="nav-item"><a class="nav-link" asp-page="/Customer/Catalog">C02: Catalog</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-page="/Customer/ProductDetails">C03: Product Details</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-page="/Customer/Checkout">C04: Cart &amp; Checkout</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-page="/Customer/MyOrders">C05: My Orders</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Customer/Catalog")" asp-page="/Customer/Catalog">Catalog</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Customer/Checkout")" asp-page="/Customer/Checkout">Cart &amp; Checkout</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Customer/MyOrders")" asp-page="/Customer/MyOrders">My Orders</a></li>
                             }
                             else if (role == "Associate")
                             {
-                                <li class="nav-item"><a class="nav-link" asp-page="/Associate/OrdersPOS">S01: Orders &amp; POS</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-page="/Associate/BranchStock">S02: Branch Stock</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-page="/Associate/ReturnsQueue">S03: Returns Queue</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Associate/OrdersPOS")" asp-page="/Associate/OrdersPOS">Orders &amp; POS</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Associate/BranchStock")" asp-page="/Associate/BranchStock">Branch Stock</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Associate/ReturnsQueue")" asp-page="/Associate/ReturnsQueue">Returns Queue</a></li>
                             }
                             else if (role == "Admin")
                             {
-                                <li class="nav-item"><a class="nav-link" asp-page="/Admin/Dashboard">A01: Dashboard</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-page="/Admin/ManageUsers">A02: Users &amp; Branches</a></li>
-                                <li class="nav-item"><a class="nav-link" asp-page="/Admin/ManageCatalog">A03: Catalog &amp; Stock</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Admin/Dashboard")" asp-page="/Admin/Dashboard">Dashboard</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Admin/ManageUsers")" asp-page="/Admin/ManageUsers">Users &amp; Branches</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Admin/ManageCatalog")" asp-page="/Admin/ManageCatalog">Catalog &amp; Stock</a></li>
                             }
                             else
                             {
-                                <li class="nav-item"><a class="nav-link" asp-page="/Index">C01: Login / Register</a></li>
+                                <li class="nav-item"><a class="nav-link @ActiveClass("/Index")" asp-page="/Index">Login / Register</a></li>
                             }
                         </ul>
 
