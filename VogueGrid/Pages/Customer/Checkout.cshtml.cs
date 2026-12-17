@@ -1,13 +1,27 @@
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 
 namespace VogueGrid.Pages.Customer
 {
     public class CheckoutModel : PageModel
     {
+        private readonly string _connectionString;
+        private const string CartSessionKey = "VogueGridCart";
+
+        public CheckoutModel(IConfiguration configuration)
+        {
+            _connectionString = configuration.GetConnectionString("VogueGridDB")
+                ?? throw new InvalidOperationException("Connection string 'VogueGridDB' not found.");
+        }
+
         public List<CartItemViewModel> CartItems { get; set; } = new List<CartItemViewModel>();
         public List<BranchViewModel> AvailableBranches { get; set; } = new List<BranchViewModel>();
 
@@ -17,23 +31,6 @@ namespace VogueGrid.Pages.Customer
 
         [BindProperty]
         public CheckoutInputModel CheckoutInput { get; set; } = new CheckoutInputModel();
-
-        // In-memory mock cart & branches so the GUI works standalone without a database
-        private static List<CartItemViewModel> _mockCart = CreateDefaultMockCart();
-
-        private static readonly List<BranchViewModel> _mockBranches = new List<BranchViewModel>
-        {
-            new BranchViewModel { BranchId = 1, BranchName = "Branch 01 — Zamalek Flagship", City = "Cairo" },
-            new BranchViewModel { BranchId = 2, BranchName = "Branch 02 — Mall of Arabia", City = "6th of October" },
-            new BranchViewModel { BranchId = 3, BranchName = "Branch 03 — New Cairo Festival", City = "New Cairo" }
-        };
-
-        private static List<CartItemViewModel> CreateDefaultMockCart() => new List<CartItemViewModel>
-        {
-            new CartItemViewModel { SKU = "SKU-001", ItemName = "Item 01 — Tailored Overshirt", Color = "Gray", Size = "M", Quantity = 1, UnitPrice = 80.00m },
-            new CartItemViewModel { SKU = "SKU-004", ItemName = "Structured Wool Overcoat", Color = "Charcoal", Size = "L", Quantity = 1, UnitPrice = 185.00m },
-            new CartItemViewModel { SKU = "SKU-011", ItemName = "Ribbed Merino Turtleneck", Color = "Sand", Size = "M", Quantity = 2, UnitPrice = 60.00m }
-        };
 
         public class CartItemViewModel
         {
@@ -69,23 +66,22 @@ namespace VogueGrid.Pages.Customer
 
         public IActionResult OnGet()
         {
-            LoadMockData();
+            LoadData();
             return Page();
         }
 
         public IActionResult OnPostUpdateQuantity(string sku, int quantity)
         {
-            var existing = _mockCart.FirstOrDefault(i => i.SKU == sku);
+            var cart = GetCartFromSession();
+            var existing = cart.FirstOrDefault(i => i.SKU == sku);
             if (existing != null)
             {
                 if (quantity <= 0)
-                {
-                    _mockCart.Remove(existing);
-                }
+                    cart.Remove(existing);
                 else
-                {
                     existing.Quantity = quantity;
-                }
+
+                SaveCartToSession(cart);
             }
 
             return RedirectToPage();
@@ -93,19 +89,52 @@ namespace VogueGrid.Pages.Customer
 
         public IActionResult OnPostRemoveItem(string sku)
         {
-            _mockCart.RemoveAll(i => i.SKU == sku);
+            var cart = GetCartFromSession();
+            cart.RemoveAll(i => i.SKU == sku);
+            SaveCartToSession(cart);
             return RedirectToPage();
         }
 
         public IActionResult OnPostRestoreDemoCart()
         {
-            _mockCart = CreateDefaultMockCart();
+            var cart = new List<CartItemViewModel>();
+
+            using (var conn = new SqlConnection(_connectionString))
+            {
+                conn.Open();
+                const string sql = @"
+                    SELECT TOP 3
+                        pv.SKU,
+                        ci.Item_Name,
+                        pv.Color,
+                        pv.Item_Size,
+                        ci.Base_Price
+                    FROM Product_Variant pv
+                    INNER JOIN Clothing_Item ci ON pv.Item_ID = ci.Item_ID;";
+
+                using var cmd = new SqlCommand(sql, conn);
+                using var reader = cmd.ExecuteReader();
+                while (reader.Read())
+                {
+                    cart.Add(new CartItemViewModel
+                    {
+                        SKU = reader.GetString(0),
+                        ItemName = reader.GetString(1),
+                        Color = reader.GetString(2),
+                        Size = reader.GetString(3),
+                        UnitPrice = reader.GetDecimal(4),
+                        Quantity = 1
+                    });
+                }
+            }
+
+            SaveCartToSession(cart);
             return RedirectToPage();
         }
 
         public IActionResult OnPostPlaceOrder()
         {
-            LoadMockData();
+            LoadData();
 
             if (!CartItems.Any())
             {
@@ -126,15 +155,143 @@ namespace VogueGrid.Pages.Customer
                 return Page();
             }
 
-            _mockCart.Clear();
-            TempData["SuccessMessage"] = "Mock order #ORD-1043 placed successfully (no database connected)!";
-            return RedirectToPage("/Customer/MyOrders", new { selectedOrderId = 1042 });
+            // Replace with the logged-in Customer's Account_ID from your Login session
+            int customerId = HttpContext.Session.GetInt32("AccountId") ?? 1;
+
+            int branchId = CheckoutInput.OrderType == "Store Pickup"
+                ? CheckoutInput.FulfillingBranchId!.Value
+                : (AvailableBranches.FirstOrDefault()?.BranchId ?? 1);
+
+            using var conn = new SqlConnection(_connectionString);
+            conn.Open();
+            using var tx = conn.BeginTransaction();
+
+            try
+            {
+                // 1. Insert into Payment
+                const string paymentSql = @"
+                    DECLARE @NewPaymentId INT = ISNULL((SELECT MAX(Payment_ID) FROM Payment), 0) + 1;
+                    INSERT INTO Payment (Payment_ID, Payment_Date, Amount_Paid, Payment_Method)
+                    VALUES (@NewPaymentId, GETDATE(), @AmountPaid, @PaymentMethod);
+                    SELECT @NewPaymentId;";
+
+                int paymentId;
+                using (var cmd = new SqlCommand(paymentSql, conn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@AmountPaid", OrderTotal);
+                    cmd.Parameters.AddWithValue("@PaymentMethod", CheckoutInput.PaymentMethod);
+                    paymentId = (int)cmd.ExecuteScalar();
+                }
+
+                // 2. Insert into Customer_Order
+                const string orderSql = @"
+                    DECLARE @NewOrderId INT = ISNULL((SELECT MAX(Order_ID) FROM Customer_Order), 0) + 1;
+                    INSERT INTO Customer_Order
+                        (Order_ID, Order_Date, Total_Amount, Order_Type, Order_Status, Customer_ID, Branch_ID, Associate_ID, Payment_ID)
+                    VALUES
+                        (@NewOrderId, GETDATE(), @TotalAmount, @OrderType, 'Pending', @CustomerId, @BranchId, NULL, @PaymentId);
+                    SELECT @NewOrderId;";
+
+                int orderId;
+                using (var cmd = new SqlCommand(orderSql, conn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@TotalAmount", OrderTotal);
+                    cmd.Parameters.AddWithValue("@OrderType", CheckoutInput.OrderType);
+                    cmd.Parameters.AddWithValue("@CustomerId", customerId);
+                    cmd.Parameters.AddWithValue("@BranchId", branchId);
+                    cmd.Parameters.AddWithValue("@PaymentId", paymentId);
+                    orderId = (int)cmd.ExecuteScalar();
+                }
+
+                // 3. Insert into Order_Item & decrement Stocks
+                const string itemSql = @"
+                    INSERT INTO Order_Item (Order_ID, SKU, Quantity, Unit_Price)
+                    VALUES (@OrderId, @SKU, @Quantity, @UnitPrice);";
+
+                const string stockSql = @"
+                    UPDATE Stocks
+                    SET Quantity_In_Stock = CASE
+                        WHEN Quantity_In_Stock >= @Quantity THEN Quantity_In_Stock - @Quantity
+                        ELSE Quantity_In_Stock
+                    END
+                    WHERE Branch_ID = @BranchId AND SKU = @SKU;";
+
+                foreach (var item in CartItems)
+                {
+                    using (var cmd = new SqlCommand(itemSql, conn, tx))
+                    {
+                        cmd.Parameters.AddWithValue("@OrderId", orderId);
+                        cmd.Parameters.AddWithValue("@SKU", item.SKU);
+                        cmd.Parameters.AddWithValue("@Quantity", item.Quantity);
+                        cmd.Parameters.AddWithValue("@UnitPrice", item.UnitPrice);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    using (var cmd = new SqlCommand(stockSql, conn, tx))
+                    {
+                        cmd.Parameters.AddWithValue("@BranchId", branchId);
+                        cmd.Parameters.AddWithValue("@SKU", item.SKU);
+                        cmd.Parameters.AddWithValue("@Quantity", item.Quantity);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+
+                tx.Commit();
+                HttpContext.Session.Remove(CartSessionKey);
+
+                TempData["SuccessMessage"] = $"Order #ORD-{orderId} placed successfully!";
+                return RedirectToPage("/Customer/MyOrders", new { selectedOrderId = orderId });
+            }
+            catch (SqlException ex)
+            {
+                tx.Rollback();
+                TempData["ErrorMessage"] = $"Database error while placing order: {ex.Message}";
+                return Page();
+            }
         }
 
-        private void LoadMockData()
+        private void LoadData()
         {
-            CartItems = _mockCart.ToList();
-            AvailableBranches = _mockBranches.ToList();
+            CartItems = GetCartFromSession();
+            AvailableBranches = LoadBranchesFromDb();
+        }
+
+        private List<BranchViewModel> LoadBranchesFromDb()
+        {
+            var branches = new List<BranchViewModel>();
+
+            using var conn = new SqlConnection(_connectionString);
+            conn.Open();
+            const string sql = "SELECT Branch_ID, Branch_Name, City FROM Store_Branch ORDER BY Branch_ID;";
+
+            using var cmd = new SqlCommand(sql, conn);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                branches.Add(new BranchViewModel
+                {
+                    BranchId = reader.GetInt32(0),
+                    BranchName = reader.GetString(1),
+                    City = reader.GetString(2)
+                });
+            }
+
+            return branches;
+        }
+
+        private List<CartItemViewModel> GetCartFromSession()
+        {
+            var json = HttpContext.Session.GetString(CartSessionKey);
+            if (string.IsNullOrEmpty(json))
+                return new List<CartItemViewModel>();
+
+            return JsonSerializer.Deserialize<List<CartItemViewModel>>(json) ?? new List<CartItemViewModel>();
+        }
+
+        private void SaveCartToSession(List<CartItemViewModel> cart)
+        {
+            var json = JsonSerializer.Serialize(cart);
+            HttpContext.Session.SetString(CartSessionKey, json);
         }
     }
 }
