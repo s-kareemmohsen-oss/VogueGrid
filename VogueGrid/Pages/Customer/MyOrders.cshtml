@@ -254,3 +254,272 @@
 
     .vg-notice {
         border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(45, 92, 102, 0.42);
+        border-radius: 3px;
+        padding: 0.65rem 0.9rem;
+        font-size: 0.84rem;
+        color: #ffffff;
+        margin-bottom: 1.25rem;
+    }
+
+    .vg-notice-error {
+        background: var(--vg-row-warn);
+        border-color: rgba(235, 160, 130, 0.5);
+    }
+</style>
+
+<div class="vg-page-wrap">
+    <div class="vg-micro-label">C05 / CUSTOMER DESKTOP</div>
+    <h1 class="vg-page-title">My orders &amp; returns</h1>
+    <p class="vg-page-subtitle">View past order details, payment settlements, and submit or track return and exchange requests.</p>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="vg-notice">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="vg-notice vg-notice-error">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    @if (!ViewData.ModelState.IsValid)
+    {
+        <div class="vg-notice vg-notice-error">
+            Please fill in all required (*) fields before submitting your return or exchange request.
+        </div>
+    }
+
+    <!-- 1. Order History -->
+    <div class="vg-panel">
+        <div class="vg-panel-header">
+            <h2 class="vg-panel-title">Order history</h2>
+            <span class="vg-panel-meta">Showing @Model.CustomerOrders.Count order(s)</span>
+        </div>
+
+        @if (!Model.CustomerOrders.Any())
+        {
+            <p class="vg-footnote" style="margin-top: 0;">No past orders found for this account.</p>
+        }
+        else
+        {
+            <div class="vg-table-wrap">
+                <table class="vg-table">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Order date</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in Model.CustomerOrders)
+                        {
+                            bool isSelected = Model.SelectedOrderId == order.OrderId;
+                            bool isProcessing = !string.Equals(order.OrderStatus, "Delivered", StringComparison.OrdinalIgnoreCase);
+
+                            <tr class="@(isSelected ? "vg-row-selected" : (isProcessing ? "vg-row-warn" : ""))">
+                                <td class="fw-semibold">#ORD-@order.OrderId</td>
+                                <td>@order.OrderDate.ToString("yyyy-MM-dd HH:mm")</td>
+                                <td>@order.OrderType</td>
+                                <td>@(isProcessing ? $"IN PROGRESS · {order.OrderStatus}" : order.OrderStatus)</td>
+                                <td>$@order.TotalAmount.ToString("F2")</td>
+                                <td>
+                                    <a asp-page="/Customer/MyOrders"
+                                       asp-route-selectedOrderId="@order.OrderId"
+                                       class="vg-btn vg-btn-sm @(isSelected ? "vg-btn-active" : "")">
+                                        @(isSelected ? "Viewing" : "View details")
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="vg-footnote">Highlighted amber rows indicate orders still in progress. Select any order to inspect items and request a return.</p>
+        }
+    </div>
+
+    <!-- 2. Selected Order Details -->
+    @if (Model.SelectedOrder != null)
+    {
+        <div class="vg-panel">
+            <div class="vg-panel-header">
+                <h2 class="vg-panel-title">Selected order details — #ORD-@Model.SelectedOrder.OrderId</h2>
+                <span class="vg-panel-meta">Status: @Model.SelectedOrder.OrderStatus</span>
+            </div>
+
+            <div class="vg-detail-strip">
+                <div class="vg-detail-cell">
+                    <span>Order date</span>
+                    @Model.SelectedOrder.OrderDate.ToString("yyyy-MM-dd HH:mm")
+                </div>
+                <div class="vg-detail-cell">
+                    <span>Fulfillment type</span>
+                    @Model.SelectedOrder.OrderType
+                </div>
+                <div class="vg-detail-cell">
+                    <span>@(Model.SelectedOrder.OrderType == "Store Pickup" ? "Pickup branch" : "Delivery address")</span>
+                    @if (Model.SelectedOrder.OrderType == "Store Pickup")
+                    {
+                        <text>@(string.IsNullOrEmpty(Model.SelectedOrder.BranchName) ? $"Branch #{Model.SelectedOrder.FulfillingBranchId}" : Model.SelectedOrder.BranchName)</text>
+                    }
+                    else
+                    {
+                        <text>@Model.SelectedOrder.AddressStreet, @Model.SelectedOrder.AddressCity</text>
+                    }
+                </div>
+                <div class="vg-detail-cell">
+                    <span>Payment settlement</span>
+                    @if (Model.SelectedPayment != null)
+                    {
+                        <text>@Model.SelectedPayment.PaymentMethod · @Model.SelectedPayment.PaymentStatus ($@Model.SelectedPayment.AmountPaid.ToString("F2"))</text>
+                    }
+                    else
+                    {
+                        <text>Pending settlement</text>
+                    }
+                </div>
+            </div>
+
+            <div class="vg-table-wrap">
+                <table class="vg-table">
+                    <thead>
+                        <tr>
+                            <th>SKU</th>
+                            <th>Item</th>
+                            <th>Color</th>
+                            <th>Size</th>
+                            <th>Quantity</th>
+                            <th>Unit price</th>
+                            <th>Line total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model.SelectedOrderItems)
+                        {
+                            <tr>
+                                <td>@item.SKU</td>
+                                <td>@item.ItemName</td>
+                                <td>@item.Color</td>
+                                <td>@item.Size</td>
+                                <td>@item.Quantity</td>
+                                <td>$@item.UnitPrice.ToString("F2")</td>
+                                <td>$@item.LineTotal.ToString("F2")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 3. Return / Exchange Request Form -->
+        <div class="vg-panel">
+            <div class="vg-panel-header">
+                <h2 class="vg-panel-title">Submit return / exchange request</h2>
+                <span class="vg-panel-meta">Order #ORD-@Model.SelectedOrder.OrderId</span>
+            </div>
+
+            <form method="post" asp-page-handler="SubmitReturn">
+                <input type="hidden" name="orderId" value="@Model.SelectedOrder.OrderId" />
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-5">
+                        <label asp-for="ReturnInput.SKU" class="vg-field-label">Select order item *</label>
+                        <select asp-for="ReturnInput.SKU" class="vg-select" required>
+                            <option value="">Select purchased item</option>
+                            @foreach (var item in Model.SelectedOrderItems)
+                            {
+                                <option value="@item.SKU">@item.SKU — @item.ItemName (@item.Color / @item.Size)</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label asp-for="ReturnInput.RequestType" class="vg-field-label">Request type *</label>
+                        <select asp-for="ReturnInput.RequestType" class="vg-select" required>
+                            <option value="Return">Return (Refund)</option>
+                            <option value="Exchange">Exchange (Size / Color)</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="ReturnInput.Quantity" class="vg-field-label">Quantity *</label>
+                        <input asp-for="ReturnInput.Quantity" type="number" min="1" max="10" class="vg-input" value="1" required />
+                    </div>
+
+                    <div class="col-md-2">
+                        <label asp-for="ReturnInput.RequestedSKU" class="vg-field-label">Replacement SKU</label>
+                        <input asp-for="ReturnInput.RequestedSKU" class="vg-input" placeholder="e.g. SKU-002" />
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="ReturnInput.Reason" class="vg-field-label">Reason for return or exchange *</label>
+                        <textarea asp-for="ReturnInput.Reason" class="vg-textarea" rows="2" placeholder="e.g. Size M is too tight, requesting Size L" required></textarea>
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="vg-btn">Submit request</button>
+                    <button type="reset" class="vg-btn">Reset form</button>
+                </div>
+            </form>
+        </div>
+    }
+
+    <!-- 4. Return & Exchange Request Tracking -->
+    <div class="vg-panel">
+        <div class="vg-panel-header">
+            <h2 class="vg-panel-title">Return &amp; exchange requests tracking</h2>
+            <span class="vg-panel-meta">@Model.ReturnRequests.Count logged request(s)</span>
+        </div>
+
+        @if (!Model.ReturnRequests.Any())
+        {
+            <p class="vg-footnote" style="margin-top: 0;">No return or exchange requests logged.</p>
+        }
+        else
+        {
+            <div class="vg-table-wrap">
+                <table class="vg-table">
+                    <thead>
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Order ID</th>
+                            <th>SKU</th>
+                            <th>Type</th>
+                            <th>Request date</th>
+                            <th>Reason</th>
+                            <th>Status notice</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var req in Model.ReturnRequests)
+                        {
+                            bool isAttention = !string.Equals(req.RequestStatus, "Approved", StringComparison.OrdinalIgnoreCase);
+
+                            <tr class="@(isAttention ? "vg-row-warn" : "")">
+                                <td>#REQ-@req.ReturnId</td>
+                                <td>#ORD-@req.OrderId</td>
+                                <td>@req.SKU</td>
+                                <td>@req.RequestType</td>
+                                <td>@req.RequestDate.ToString("yyyy-MM-dd")</td>
+                                <td>@req.Reason</td>
+                                <td>@(req.RequestStatus == "Under Review" ? "UNDER REVIEW · Awaiting branch approval" : req.RequestStatus)</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+
+    <p class="vg-footnote">* Required &nbsp;·&nbsp; ▼ Dropdown &nbsp;·&nbsp; Amber rows indicate active review or fulfillment</p>
+</div>

@@ -116,8 +116,6 @@ namespace VogueGrid.Pages.Customer
                     ? ReturnInput.Reason.Trim()
                     : $"{ReturnInput.Reason.Trim()} (Requested replacement: {ReturnInput.RequestedSKU.Trim()})";
 
-                // Generate next Return_ID and insert into Return_Exchange
-                // Handled_By is left NULL until a Sales Associate reviews it
                 const string sql = @"
                     DECLARE @NewReturnId INT = ISNULL((SELECT MAX(Return_ID) FROM Return_Exchange), 0) + 1;
                     INSERT INTO Return_Exchange
@@ -150,7 +148,6 @@ namespace VogueGrid.Pages.Customer
 
         private void LoadDataFromDb(int? selectedOrderId)
         {
-            // Uses logged-in Customer's Account_ID from session (defaults to 1 for testing)
             int customerId = HttpContext.Session.GetInt32("AccountId") ?? 1;
 
             try
@@ -158,7 +155,6 @@ namespace VogueGrid.Pages.Customer
                 using var conn = new SqlConnection(_connectionString);
                 conn.Open();
 
-                // 1. Load Customer Orders
                 const string ordersSql = @"
                     SELECT
                         o.Order_ID,
@@ -199,14 +195,12 @@ namespace VogueGrid.Pages.Customer
                     }
                 }
 
-                // 2. Determine Selected Order
                 if (CustomerOrders.Any())
                 {
                     SelectedOrderId = selectedOrderId ?? CustomerOrders.First().OrderId;
                     SelectedOrder = CustomerOrders.FirstOrDefault(o => o.OrderId == SelectedOrderId.Value) ?? CustomerOrders.First();
                     SelectedOrderId = SelectedOrder.OrderId;
 
-                    // 3. Load Selected Order Line Items
                     const string itemsSql = @"
                         SELECT
                             oi.SKU,
@@ -238,7 +232,6 @@ namespace VogueGrid.Pages.Customer
                         }
                     }
 
-                    // 4. Load Payment Settlement for Selected Order
                     if (SelectedOrder.PaymentId.HasValue)
                     {
                         const string paymentSql = @"
@@ -263,7 +256,6 @@ namespace VogueGrid.Pages.Customer
                     }
                 }
 
-                // 5. Load Return & Exchange Requests for this Customer
                 const string returnsSql = @"
                     SELECT
                         r.Return_ID,
