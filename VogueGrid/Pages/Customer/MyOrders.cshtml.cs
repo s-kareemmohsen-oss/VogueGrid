@@ -2,13 +2,24 @@ using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Microsoft.Data.SqlClient;
+using Microsoft.Extensions.Configuration;
 
 namespace VogueGrid.Pages.Customer
 {
     public class MyOrdersModel : PageModel
     {
+        private readonly string _connectionString;
+
+        public MyOrdersModel(IConfiguration configuration)
+        {
+            _connectionString = configuration.GetConnectionString("VogueGridDB")
+                ?? throw new InvalidOperationException("Connection string 'VogueGridDB' not found.");
+        }
+
         public List<OrderSummaryViewModel> CustomerOrders { get; set; } = new List<OrderSummaryViewModel>();
         public int? SelectedOrderId { get; set; }
         public OrderSummaryViewModel? SelectedOrder { get; set; }
@@ -19,31 +30,6 @@ namespace VogueGrid.Pages.Customer
         [BindProperty]
         public ReturnInputModel ReturnInput { get; set; } = new ReturnInputModel();
 
-        // In-memory mock store so submitted returns persist during the session without a DB
-        private static readonly List<ReturnRequestViewModel> _mockReturns = new List<ReturnRequestViewModel>
-        {
-            new ReturnRequestViewModel
-            {
-                ReturnId = 504,
-                OrderId = 1038,
-                SKU = "SKU-001",
-                RequestType = "Exchange",
-                RequestStatus = "Under Review",
-                RequestDate = DateTime.Now.AddDays(-1),
-                Reason = "Size M is slightly tight around the shoulders; requesting Size L (SKU-002)."
-            },
-            new ReturnRequestViewModel
-            {
-                ReturnId = 499,
-                OrderId = 1029,
-                SKU = "SKU-007",
-                RequestType = "Return",
-                RequestStatus = "Approved",
-                RequestDate = DateTime.Now.AddDays(-9),
-                Reason = "Color shade differed from studio preview."
-            }
-        };
-
         public class OrderSummaryViewModel
         {
             public int OrderId { get; set; }
@@ -52,6 +38,8 @@ namespace VogueGrid.Pages.Customer
             public string OrderType { get; set; } = string.Empty;
             public string OrderStatus { get; set; } = string.Empty;
             public int? FulfillingBranchId { get; set; }
+            public string? BranchName { get; set; }
+            public int? PaymentId { get; set; }
             public string? AddressStreet { get; set; }
             public string? AddressCity { get; set; }
         }
@@ -107,7 +95,7 @@ namespace VogueGrid.Pages.Customer
 
         public IActionResult OnGet(int? selectedOrderId)
         {
-            LoadMockData(selectedOrderId);
+            LoadDataFromDb(selectedOrderId);
             return Page();
         }
 
@@ -115,113 +103,204 @@ namespace VogueGrid.Pages.Customer
         {
             if (!ModelState.IsValid)
             {
-                LoadMockData(orderId);
+                LoadDataFromDb(orderId);
                 return Page();
             }
 
-            int nextId = _mockReturns.Any() ? _mockReturns.Max(r => r.ReturnId) + 1 : 505;
-            _mockReturns.Insert(0, new ReturnRequestViewModel
+            try
             {
-                ReturnId = nextId,
-                OrderId = orderId,
-                SKU = ReturnInput.SKU,
-                RequestType = ReturnInput.RequestType,
-                RequestStatus = "Under Review",
-                RequestDate = DateTime.Now,
-                Reason = ReturnInput.Reason
-            });
+                using var conn = new SqlConnection(_connectionString);
+                conn.Open();
 
-            TempData["SuccessMessage"] = $"Mock return/exchange request #REQ-{nextId} submitted (no database connected).";
-            return RedirectToPage(new { selectedOrderId = orderId });
+                string finalReason = string.IsNullOrWhiteSpace(ReturnInput.RequestedSKU)
+                    ? ReturnInput.Reason.Trim()
+                    : $"{ReturnInput.Reason.Trim()} (Requested replacement: {ReturnInput.RequestedSKU.Trim()})";
+
+                // Generate next Return_ID and insert into Return_Exchange
+                // Handled_By is left NULL until a Sales Associate reviews it
+                const string sql = @"
+                    DECLARE @NewReturnId INT = ISNULL((SELECT MAX(Return_ID) FROM Return_Exchange), 0) + 1;
+                    INSERT INTO Return_Exchange
+                        (Return_ID, Request_Type, Request_Date, Request_Status, Reason, Quantity, Order_ID, SKU, Handled_By)
+                    VALUES
+                        (@NewReturnId, @RequestType, GETDATE(), 'Under Review', @Reason, @Quantity, @OrderId, @SKU, NULL);
+                    SELECT @NewReturnId;";
+
+                int returnId;
+                using (var cmd = new SqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@RequestType", ReturnInput.RequestType);
+                    cmd.Parameters.AddWithValue("@Reason", finalReason);
+                    cmd.Parameters.AddWithValue("@Quantity", ReturnInput.Quantity);
+                    cmd.Parameters.AddWithValue("@OrderId", orderId);
+                    cmd.Parameters.AddWithValue("@SKU", ReturnInput.SKU);
+                    returnId = (int)cmd.ExecuteScalar();
+                }
+
+                TempData["SuccessMessage"] = $"Return/exchange request #REQ-{returnId} submitted successfully!";
+                return RedirectToPage(new { selectedOrderId = orderId });
+            }
+            catch (SqlException ex)
+            {
+                TempData["ErrorMessage"] = $"Database error while submitting request: {ex.Message}";
+                LoadDataFromDb(orderId);
+                return Page();
+            }
         }
 
-        private void LoadMockData(int? selectedOrderId)
+        private void LoadDataFromDb(int? selectedOrderId)
         {
-            CustomerOrders = new List<OrderSummaryViewModel>
+            // Uses logged-in Customer's Account_ID from session (defaults to 1 for testing)
+            int customerId = HttpContext.Session.GetInt32("AccountId") ?? 1;
+
+            try
             {
-                new OrderSummaryViewModel
+                using var conn = new SqlConnection(_connectionString);
+                conn.Open();
+
+                // 1. Load Customer Orders
+                const string ordersSql = @"
+                    SELECT
+                        o.Order_ID,
+                        o.Order_Date,
+                        o.Total_Amount,
+                        o.Order_Type,
+                        o.Order_Status,
+                        o.Branch_ID,
+                        b.Branch_Name,
+                        o.Payment_ID,
+                        c.Address_Street,
+                        c.Address_City
+                    FROM Customer_Order o
+                    LEFT JOIN Store_Branch b ON o.Branch_ID = b.Branch_ID
+                    LEFT JOIN Customer c ON o.Customer_ID = c.Account_ID
+                    WHERE o.Customer_ID = @CustomerId
+                    ORDER BY o.Order_Date DESC, o.Order_ID DESC;";
+
+                using (var cmd = new SqlCommand(ordersSql, conn))
                 {
-                    OrderId = 1042,
-                    OrderDate = DateTime.Now.AddHours(-5),
-                    TotalAmount = 245.00m,
-                    OrderType = "Home Delivery",
-                    OrderStatus = "Processing",
-                    AddressStreet = "14 Zamalek Nile View St",
-                    AddressCity = "Cairo"
-                },
-                new OrderSummaryViewModel
-                {
-                    OrderId = 1038,
-                    OrderDate = DateTime.Now.AddDays(-4),
-                    TotalAmount = 160.00m,
-                    OrderType = "Store Pickup",
-                    OrderStatus = "Delivered",
-                    FulfillingBranchId = 1
-                },
-                new OrderSummaryViewModel
-                {
-                    OrderId = 1029,
-                    OrderDate = DateTime.Now.AddDays(-14),
-                    TotalAmount = 310.50m,
-                    OrderType = "Home Delivery",
-                    OrderStatus = "Delivered",
-                    AddressStreet = "22 Smart Village Blvd",
-                    AddressCity = "6th of October"
+                    cmd.Parameters.AddWithValue("@CustomerId", customerId);
+                    using var reader = cmd.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        CustomerOrders.Add(new OrderSummaryViewModel
+                        {
+                            OrderId = reader.GetInt32(0),
+                            OrderDate = reader.GetDateTime(1),
+                            TotalAmount = reader.GetDecimal(2),
+                            OrderType = reader.GetString(3),
+                            OrderStatus = reader.GetString(4),
+                            FulfillingBranchId = reader.IsDBNull(5) ? null : reader.GetInt32(5),
+                            BranchName = reader.IsDBNull(6) ? null : reader.GetString(6),
+                            PaymentId = reader.IsDBNull(7) ? null : reader.GetInt32(7),
+                            AddressStreet = reader.IsDBNull(8) ? "N/A" : reader.GetString(8),
+                            AddressCity = reader.IsDBNull(9) ? "N/A" : reader.GetString(9)
+                        });
+                    }
                 }
-            };
 
-            SelectedOrderId = selectedOrderId ?? CustomerOrders.First().OrderId;
-            SelectedOrder = CustomerOrders.FirstOrDefault(o => o.OrderId == SelectedOrderId.Value) ?? CustomerOrders.First();
+                // 2. Determine Selected Order
+                if (CustomerOrders.Any())
+                {
+                    SelectedOrderId = selectedOrderId ?? CustomerOrders.First().OrderId;
+                    SelectedOrder = CustomerOrders.FirstOrDefault(o => o.OrderId == SelectedOrderId.Value) ?? CustomerOrders.First();
+                    SelectedOrderId = SelectedOrder.OrderId;
 
-            if (SelectedOrder.OrderId == 1042)
-            {
-                SelectedOrderItems = new List<OrderItemDetailViewModel>
-                {
-                    new OrderItemDetailViewModel { SKU = "SKU-004", ItemName = "Structured Wool Overcoat", Color = "Charcoal", Size = "L", Quantity = 1, UnitPrice = 185.00m },
-                    new OrderItemDetailViewModel { SKU = "SKU-011", ItemName = "Ribbed Merino Turtleneck", Color = "Sand", Size = "M", Quantity = 1, UnitPrice = 60.00m }
-                };
-                SelectedPayment = new PaymentDetailViewModel
-                {
-                    PaymentId = 881,
-                    PaymentDate = SelectedOrder.OrderDate,
-                    AmountPaid = 245.00m,
-                    PaymentMethod = "Credit Card",
-                    PaymentStatus = "Settled"
-                };
-            }
-            else if (SelectedOrder.OrderId == 1038)
-            {
-                SelectedOrderItems = new List<OrderItemDetailViewModel>
-                {
-                    new OrderItemDetailViewModel { SKU = "SKU-001", ItemName = "Item 01 — Tailored Overshirt", Color = "Gray", Size = "M", Quantity = 2, UnitPrice = 80.00m }
-                };
-                SelectedPayment = new PaymentDetailViewModel
-                {
-                    PaymentId = 874,
-                    PaymentDate = SelectedOrder.OrderDate,
-                    AmountPaid = 160.00m,
-                    PaymentMethod = "Apple Pay",
-                    PaymentStatus = "Settled"
-                };
-            }
-            else
-            {
-                SelectedOrderItems = new List<OrderItemDetailViewModel>
-                {
-                    new OrderItemDetailViewModel { SKU = "SKU-007", ItemName = "Pleated Linen Trousers", Color = "Olive", Size = "32", Quantity = 2, UnitPrice = 110.25m },
-                    new OrderItemDetailViewModel { SKU = "SKU-015", ItemName = "Minimalist Leather Belt", Color = "Espresso", Size = "M", Quantity = 1, UnitPrice = 90.00m }
-                };
-                SelectedPayment = new PaymentDetailViewModel
-                {
-                    PaymentId = 860,
-                    PaymentDate = SelectedOrder.OrderDate,
-                    AmountPaid = 310.50m,
-                    PaymentMethod = "Cash on Delivery",
-                    PaymentStatus = "Settled"
-                };
-            }
+                    // 3. Load Selected Order Line Items
+                    const string itemsSql = @"
+                        SELECT
+                            oi.SKU,
+                            ci.Item_Name,
+                            pv.Color,
+                            pv.Item_Size,
+                            oi.Quantity,
+                            oi.Unit_Price
+                        FROM Order_Item oi
+                        INNER JOIN Product_Variant pv ON oi.SKU = pv.SKU
+                        INNER JOIN Clothing_Item ci ON pv.Item_ID = ci.Item_ID
+                        WHERE oi.Order_ID = @OrderId;";
 
-            ReturnRequests = _mockReturns.ToList();
+                    using (var cmd = new SqlCommand(itemsSql, conn))
+                    {
+                        cmd.Parameters.AddWithValue("@OrderId", SelectedOrder.OrderId);
+                        using var reader = cmd.ExecuteReader();
+                        while (reader.Read())
+                        {
+                            SelectedOrderItems.Add(new OrderItemDetailViewModel
+                            {
+                                SKU = reader.GetString(0),
+                                ItemName = reader.GetString(1),
+                                Color = reader.GetString(2),
+                                Size = reader.GetString(3),
+                                Quantity = reader.GetInt32(4),
+                                UnitPrice = reader.GetDecimal(5)
+                            });
+                        }
+                    }
+
+                    // 4. Load Payment Settlement for Selected Order
+                    if (SelectedOrder.PaymentId.HasValue)
+                    {
+                        const string paymentSql = @"
+                            SELECT Payment_ID, Payment_Date, Amount_Paid, Payment_Method
+                            FROM Payment
+                            WHERE Payment_ID = @PaymentId;";
+
+                        using var cmd = new SqlCommand(paymentSql, conn);
+                        cmd.Parameters.AddWithValue("@PaymentId", SelectedOrder.PaymentId.Value);
+                        using var reader = cmd.ExecuteReader();
+                        if (reader.Read())
+                        {
+                            SelectedPayment = new PaymentDetailViewModel
+                            {
+                                PaymentId = reader.GetInt32(0),
+                                PaymentDate = reader.GetDateTime(1),
+                                AmountPaid = reader.GetDecimal(2),
+                                PaymentMethod = reader.GetString(3),
+                                PaymentStatus = "Settled"
+                            };
+                        }
+                    }
+                }
+
+                // 5. Load Return & Exchange Requests for this Customer
+                const string returnsSql = @"
+                    SELECT
+                        r.Return_ID,
+                        r.Order_ID,
+                        r.SKU,
+                        r.Request_Type,
+                        r.Request_Status,
+                        r.Request_Date,
+                        r.Reason
+                    FROM Return_Exchange r
+                    INNER JOIN Customer_Order o ON r.Order_ID = o.Order_ID
+                    WHERE o.Customer_ID = @CustomerId
+                    ORDER BY r.Request_Date DESC, r.Return_ID DESC;";
+
+                using (var cmd = new SqlCommand(returnsSql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@CustomerId", customerId);
+                    using var reader = cmd.ExecuteReader();
+                    while (reader.Read())
+                    {
+                        ReturnRequests.Add(new ReturnRequestViewModel
+                        {
+                            ReturnId = reader.GetInt32(0),
+                            OrderId = reader.GetInt32(1),
+                            SKU = reader.GetString(2),
+                            RequestType = reader.GetString(3),
+                            RequestStatus = reader.GetString(4),
+                            RequestDate = reader.GetDateTime(5),
+                            Reason = reader.GetString(6)
+                        });
+                    }
+                }
+            }
+            catch (SqlException ex)
+            {
+                TempData["ErrorMessage"] = $"Database error while loading orders: {ex.Message}";
+            }
         }
     }
 }
