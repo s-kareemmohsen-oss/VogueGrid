@@ -306,8 +306,13 @@
                 </div>
 
                 <div class="vg-filter-group">
-                    <label for="priceRange">Price range (E£)</label>
-                    <input type="text" id="priceRange" name="priceRange" class="vg-filter-control" value="@(Model.PriceRange ?? "0 – 100")" />
+                    <label>Price range (E£ )</label>
+                    <div style="display:flex; gap:0.75rem;">
+                        <input type="number" id="minPrice" name="minPrice" min="0" step="0.01"
+                               class="vg-filter-control" placeholder="From" value="@Model.MinPrice" />
+                        <input type="number" id="maxPrice" name="maxPrice" min="0" step="0.01"
+                               class="vg-filter-control" placeholder="To" value="@Model.MaxPrice" />
+                    </div>
                 </div>
             </div>
 

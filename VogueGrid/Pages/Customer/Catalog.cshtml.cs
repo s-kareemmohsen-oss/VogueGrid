@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.SqlClient;
@@ -20,7 +19,8 @@ namespace VogueGrid.Pages.Customer
         [BindProperty(SupportsGet = true)] public string? Gender { get; set; }
         [BindProperty(SupportsGet = true)] public string? Size { get; set; }
         [BindProperty(SupportsGet = true)] public string? Color { get; set; }
-        [BindProperty(SupportsGet = true)] public string? PriceRange { get; set; }
+        [BindProperty(SupportsGet = true)] public decimal? MinPrice { get; set; }
+        [BindProperty(SupportsGet = true)] public decimal? MaxPrice { get; set; }
 
         public List<CatalogItem> Items { get; } = new();
 
@@ -34,15 +34,6 @@ namespace VogueGrid.Pages.Customer
 
         public void OnGet()
         {
-            // Read "0 – 100" and pull out the two numbers
-            decimal? minPrice = null, maxPrice = null;
-            var numbers = Regex.Matches(PriceRange ?? "", @"\d+(\.\d+)?");
-            if (numbers.Count >= 2)
-            {
-                minPrice = decimal.Parse(numbers[0].Value, CultureInfo.InvariantCulture);
-                maxPrice = decimal.Parse(numbers[1].Value, CultureInfo.InvariantCulture);
-            }
-
             string? genderCode = null;
             if (Gender != null && GenderCodes.TryGetValue(Gender, out var code))
                 genderCode = code;
@@ -70,8 +61,8 @@ namespace VogueGrid.Pages.Customer
             cmd.Parameters.AddWithValue("@Gender", ToDb(genderCode));
             cmd.Parameters.AddWithValue("@Size", ToDb(Size));
             cmd.Parameters.AddWithValue("@Color", ToDb(Color));
-            cmd.Parameters.AddWithValue("@MinPrice", (object?)minPrice ?? DBNull.Value);
-            cmd.Parameters.AddWithValue("@MaxPrice", (object?)maxPrice ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@MinPrice", (object?)MinPrice ?? DBNull.Value);
+            cmd.Parameters.AddWithValue("@MaxPrice", (object?)MaxPrice ?? DBNull.Value);
 
             conn.Open();
             using var reader = cmd.ExecuteReader();
@@ -100,7 +91,7 @@ namespace VogueGrid.Pages.Customer
         public decimal BasePrice { get; set; }
         public string Gender { get; set; } = "";
 
-        public string PriceText => "E£" + BasePrice.ToString("F2", CultureInfo.InvariantCulture);
+        public string PriceText => "E£ " + BasePrice.ToString("F2", CultureInfo.InvariantCulture);
 
         public string GenderLabel =>
             CatalogModel.GenderCodes.FirstOrDefault(g => g.Value == Gender).Key ?? Gender;

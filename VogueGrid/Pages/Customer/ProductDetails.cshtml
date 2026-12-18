@@ -86,6 +86,20 @@
         margin-bottom: 6px;
     }
 
+    /* Read-only info shown as plain text (not as an input) */
+    .info-label {
+        font-size: 12px;
+        color: rgba(243, 246, 248, 0.82);
+        margin-bottom: 6px;
+    }
+
+    .info-value {
+        font-size: 13px;
+        color: #ffffff;
+        line-height: 1.5;
+        padding: 8px 0;
+    }
+
     .select-wrapper {
         position: relative;
         display: flex;
@@ -121,15 +135,6 @@
     select.vg-control option {
         background-color: #1f2e32;
         color: #ffffff;
-    }
-
-    .vg-control[readonly] {
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        border-radius: 8px;
-        padding: 0 12px;
-        color: rgba(243, 246, 248, 0.72);
-        cursor: default;
     }
 
     textarea.vg-control {
@@ -244,14 +249,13 @@
 
     <!-- Section 1: Product Information & Add to Cart -->
     <section class="glass-box">
-        <h2 class="section-title">Item 01 &middot; Clothing information</h2>
+        <h2 class="section-title">Item @Model.Item!.Id.ToString("00") &middot; @Model.Item.Name</h2>
 
         <ul class="item-details-list">
-            <li>Category: Tops</li>
-            <li>Supplier: Supplier 01</li>
-            <li>Gender: Unisex</li>
-            <li>Base price: $25.00</li>
-            <li>Description: Generic clothing description. Material / fit information placeholder.</li>
+            <li>Category: @Model.Item.Category</li>
+            <li>Supplier: @Model.Item.Supplier</li>
+            <li>Gender: @Model.Item.GenderLabel</li>
+            <li>Base price: @Model.Item.PriceText</li>
         </ul>
 
         <form method="post" asp-page-handler="AddToCart">
@@ -260,9 +264,10 @@
                     <label for="size">Size*</label>
                     <div class="select-wrapper">
                         <select id="size" name="Size" class="vg-control">
-                            <option value="M" selected>M (S / M / L)</option>
-                            <option value="S">S</option>
-                            <option value="L">L</option>
+                            @foreach (var s in Model.Sizes)
+                            {
+                                <option value="@s">@s</option>
+                            }
                         </select>
                     </div>
                 </div>
@@ -271,8 +276,10 @@
                     <label for="color">Color*</label>
                     <div class="select-wrapper">
                         <select id="color" name="Color" class="vg-control">
-                            <option value="Gray" selected>Gray (Gray / Black)</option>
-                            <option value="Black">Black</option>
+                            @foreach (var c in Model.Colors)
+                            {
+                                <option value="@c">@c</option>
+                            }
                         </select>
                     </div>
                 </div>
@@ -285,19 +292,20 @@
 
             <div class="form-grid-2">
                 <div class="form-group">
-                    <label for="selectedSku">Selected SKU [read-only]</label>
-                    <input type="text" id="selectedSku" name="SelectedSku" class="vg-control" value="SKU-001" readonly />
+                    <span class="info-label">Selected SKU</span>
+                    <span id="selectedSkuText" class="info-value">—</span>
+                    <input type="hidden" id="selectedSku" name="SelectedSku" />
                 </div>
 
                 <div class="form-group">
-                    <label for="availability">Availability [read-only]</label>
-                    <input type="text" id="availability" name="Availability" class="vg-control" value="4 units · Branch 01" readonly />
+                    <span class="info-label">Availability</span>
+                    <span id="availabilityText" class="info-value">—</span>
                 </div>
             </div>
 
             <div class="action-row">
-                <button type="submit" class="btn-primary-pill">Add to cart &rarr; C04</button>
-                <a asp-page="/Customer/Catalog" class="btn-secondary-pill">Back to catalog &rarr; C02</a>
+                <button type="submit" class="btn-primary-pill">Add to cart</button>
+                <a asp-page="/Customer/Catalog" class="btn-secondary-pill">Back to catalog</a>
             </div>
         </form>
     </section>
@@ -316,12 +324,19 @@
                 </tr>
             </thead>
             <tbody>
-                <tr>
-                    <td>Customer 01</td>
-                    <td>4/5</td>
-                    <td>Sample review comment.</td>
-                    <td>2026-10-20</td>
-                </tr>
+                @foreach (var rv in Model.Reviews)
+                {
+                    <tr>
+                        <td>@rv.Customer</td>
+                        <td>@rv.Rating/5</td>
+                        <td>@rv.Comment</td>
+                        <td>@rv.Date.ToString("yyyy-MM-dd")</td>
+                    </tr>
+                }
+                @if (Model.Reviews.Count == 0)
+                {
+                    <tr><td colspan="4">No reviews yet.</td></tr>
+                }
             </tbody>
         </table>
     </section>
@@ -353,9 +368,28 @@
             <button type="submit" class="btn-primary-pill">Submit review</button>
         </form>
     </section>
-
-    <!-- Footer Legend -->
-    <footer class="footer-legend">
-        * Required &middot; &#9660; Dropdown &middot; [read-only] Not editable
-    </footer>
 </div>
+
+@section Scripts {
+    <script>
+        /** @@type {{Sku: string, Size: string, Color: string, Units: number, Availability: string}[]} */
+        const variants = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Variants));
+
+        const sizeEl = /** @@type {HTMLSelectElement} */ (document.getElementById("size"));
+        const colorEl = /** @@type {HTMLSelectElement} */ (document.getElementById("color"));
+        const skuTextEl = document.getElementById("selectedSkuText");
+        const skuHiddenEl = /** @@type {HTMLInputElement} */ (document.getElementById("selectedSku"));
+        const availTextEl = document.getElementById("availabilityText");
+
+        function refresh() {
+            const v = variants.find(x => x.Size === sizeEl.value && x.Color === colorEl.value);
+            skuTextEl.textContent = v ? v.Sku : "Not available";
+            skuHiddenEl.value = v ? v.Sku : "";
+            availTextEl.textContent = v ? v.Availability : "Not available";
+        }
+
+        sizeEl.addEventListener("change", refresh);
+        colorEl.addEventListener("change", refresh);
+        refresh();
+    </script>
+}
