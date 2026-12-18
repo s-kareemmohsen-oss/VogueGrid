@@ -1,4 +1,5 @@
 ﻿@page
+@model VogueGrid.Pages.Customer.CatalogModel
 @{
     ViewData["Title"] = "Catalog";
 }
@@ -224,8 +225,13 @@
                     <div class="vg-select-wrap">
                         <select id="category" name="category" class="vg-filter-control">
                             <option value="">All categories</option>
-                            <option value="Tops">Tops</option>
-                            <option value="Trousers">Trousers</option>
+                            <option value="Activewear" selected="@(Model.Category == "Activewear")">Activewear</option>
+                            <option value="Dresses" selected="@(Model.Category == "Dresses")">Dresses</option>
+                            <option value="Jackets" selected="@(Model.Category == "Jackets")">Jackets</option>
+                            <option value="Knitwear" selected="@(Model.Category == "Knitwear")">Knitwear</option>
+                            <option value="Outerwear" selected="@(Model.Category == "Outerwear")">Outerwear</option>
+                            <option value="Shirts" selected="@(Model.Category == "Shirts")">Shirts</option>
+                            <option value="Trousers" selected="@(Model.Category == "Trousers")">Trousers</option>
                         </select>
                     </div>
                 </div>
@@ -235,9 +241,9 @@
                     <div class="vg-select-wrap">
                         <select id="gender" name="gender" class="vg-filter-control">
                             <option value="">All genders</option>
-                            <option value="Unisex">Unisex</option>
-                            <option value="Men">Men</option>
-                            <option value="Women">Women</option>
+                            <option value="Unisex" selected="@(Model.Gender == "Unisex")">Unisex</option>
+                            <option value="Men" selected="@(Model.Gender == "Men")">Men</option>
+                            <option value="Women" selected="@(Model.Gender == "Women")">Women</option>
                         </select>
                     </div>
                 </div>
@@ -247,9 +253,11 @@
                     <div class="vg-select-wrap">
                         <select id="size" name="size" class="vg-filter-control">
                             <option value="">All sizes</option>
-                            <option value="S">S</option>
-                            <option value="M">M</option>
-                            <option value="L">L</option>
+                            <option value="XS" selected="@(Model.Size == "XS")">XS</option>
+                            <option value="S" selected="@(Model.Size == "S")">S</option>
+                            <option value="M" selected="@(Model.Size == "M")">M</option>
+                            <option value="L" selected="@(Model.Size == "L")">L</option>
+                            <option value="XL" selected="@(Model.Size == "XL")">XL</option>
                         </select>
                     </div>
                 </div>
@@ -259,15 +267,47 @@
                     <div class="vg-select-wrap">
                         <select id="color" name="color" class="vg-filter-control">
                             <option value="">All colors</option>
-                            <option value="Black">Black</option>
-                            <option value="White">White</option>
+                            <option value="Beige" selected="@(Model.Color == "Beige")">Beige</option>
+                            <option value="Black" selected="@(Model.Color == "Black")">Black</option>
+                            <option value="Blue" selected="@(Model.Color == "Blue")">Blue</option>
+                            <option value="Blush" selected="@(Model.Color == "Blush")">Blush</option>
+                            <option value="Burgundy" selected="@(Model.Color == "Burgundy")">Burgundy</option>
+                            <option value="Camel" selected="@(Model.Color == "Camel")">Camel</option>
+                            <option value="Champagne" selected="@(Model.Color == "Champagne")">Champagne</option>
+                            <option value="Charcoal" selected="@(Model.Color == "Charcoal")">Charcoal</option>
+                            <option value="Cobalt" selected="@(Model.Color == "Cobalt")">Cobalt</option>
+                            <option value="Coral" selected="@(Model.Color == "Coral")">Coral</option>
+                            <option value="Cream" selected="@(Model.Color == "Cream")">Cream</option>
+                            <option value="Emerald" selected="@(Model.Color == "Emerald")">Emerald</option>
+                            <option value="Espresso" selected="@(Model.Color == "Espresso")">Espresso</option>
+                            <option value="Forest" selected="@(Model.Color == "Forest")">Forest</option>
+                            <option value="Graphite" selected="@(Model.Color == "Graphite")">Graphite</option>
+                            <option value="Heather" selected="@(Model.Color == "Heather")">Heather</option>
+                            <option value="Indigo" selected="@(Model.Color == "Indigo")">Indigo</option>
+                            <option value="Ivory" selected="@(Model.Color == "Ivory")">Ivory</option>
+                            <option value="Khaki" selected="@(Model.Color == "Khaki")">Khaki</option>
+                            <option value="Mocha" selected="@(Model.Color == "Mocha")">Mocha</option>
+                            <option value="Navy" selected="@(Model.Color == "Navy")">Navy</option>
+                            <option value="Noir" selected="@(Model.Color == "Noir")">Noir</option>
+                            <option value="Oatmeal" selected="@(Model.Color == "Oatmeal")">Oatmeal</option>
+                            <option value="Olive" selected="@(Model.Color == "Olive")">Olive</option>
+                            <option value="Plaid" selected="@(Model.Color == "Plaid")">Plaid</option>
+                            <option value="Plum" selected="@(Model.Color == "Plum")">Plum</option>
+                            <option value="Rust" selected="@(Model.Color == "Rust")">Rust</option>
+                            <option value="Sage" selected="@(Model.Color == "Sage")">Sage</option>
+                            <option value="Sand" selected="@(Model.Color == "Sand")">Sand</option>
+                            <option value="Sky" selected="@(Model.Color == "Sky")">Sky</option>
+                            <option value="Slate" selected="@(Model.Color == "Slate")">Slate</option>
+                            <option value="Stone" selected="@(Model.Color == "Stone")">Stone</option>
+                            <option value="Terracotta" selected="@(Model.Color == "Terracotta")">Terracotta</option>
+                            <option value="White" selected="@(Model.Color == "White")">White</option>
                         </select>
                     </div>
                 </div>
 
                 <div class="vg-filter-group">
-                    <label for="priceRange">Price range ($)</label>
-                    <input type="text" id="priceRange" name="priceRange" class="vg-filter-control" value="0 – 100" />
+                    <label for="priceRange">Price range (E£)</label>
+                    <input type="text" id="priceRange" name="priceRange" class="vg-filter-control" value="@(Model.PriceRange ?? "0 – 100")" />
                 </div>
             </div>
 
@@ -280,48 +320,25 @@
 
     <!-- Results Summary -->
     <p class="vg-status-text">
-        3 matching items &middot; Product boxes are schematic; no product imagery. Secondary actions remain within these 11 screens.
+        @Model.Items.Count matching items
     </p>
 
     <!-- Product Cards -->
     <section class="vg-product-grid">
-        <article class="vg-product-card">
-            <h3 class="vg-product-title">Item 01</h3>
-            <ul class="vg-product-meta">
-                <li>Category: Tops</li>
-                <li>Gender: Unisex</li>
-                <li>Base price: $25.00</li>
-                <li>Variants: Size / color available</li>
-            </ul>
-            <div class="vg-card-action">
-                <a asp-page="/Customer/ProductDetails" asp-route-id="1" class="vg-btn-secondary">View details</a>
-            </div>
-        </article>
-
-        <article class="vg-product-card">
-            <h3 class="vg-product-title">Item 02</h3>
-            <ul class="vg-product-meta">
-                <li>Category: Trousers</li>
-                <li>Gender: Unisex</li>
-                <li>Base price: $40.00</li>
-                <li>Variants: Size / color available</li>
-            </ul>
-            <div class="vg-card-action">
-                <a asp-page="/Customer/ProductDetails" asp-route-id="2" class="vg-btn-secondary">View details</a>
-            </div>
-        </article>
-
-        <article class="vg-product-card">
-            <h3 class="vg-product-title">Item 03</h3>
-            <ul class="vg-product-meta">
-                <li>Category: Tops</li>
-                <li>Gender: Unisex</li>
-                <li>Base price: $30.00</li>
-                <li>Variants: Size / color available</li>
-            </ul>
-            <div class="vg-card-action">
-                <a asp-page="/Customer/ProductDetails" asp-route-id="3" class="vg-btn-secondary">View details</a>
-            </div>
-        </article>
+        @foreach (var item in Model.Items)
+        {
+            <article class="vg-product-card">
+                <h3 class="vg-product-title">@item.Name</h3>
+                <ul class="vg-product-meta">
+                    <li>Category: @item.Category</li>
+                    <li>Gender: @item.GenderLabel</li>
+                    <li>Base price: @item.PriceText</li>
+                    <li>Variants: Size / color available</li>
+                </ul>
+                <div class="vg-card-action">
+                    <a asp-page="/Customer/ProductDetails" asp-route-id="@item.Id" class="vg-btn-secondary">View details</a>
+                </div>
+            </article>
+        }
     </section>
 </div>
