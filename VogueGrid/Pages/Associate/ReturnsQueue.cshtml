@@ -235,10 +235,13 @@
                             {
                                 <form method="post" class="d-inline-flex gap-2 align-items-center">
                                     <input type="hidden" name="returnId" value="@r.Return_ID" />
+                                    <input type="hidden" name="sku" value="@r.SKU" />
+                                    <input type="hidden" name="qty" value="@r.Quantity" />
+                                    <input type="hidden" name="requestType" value="@r.Request_Type" />
 
                                     @if (r.Request_Type == "Exchange")
                                     {
-                                        <input type="text" name="replacementSku" list="branch-skus" required placeholder="Replacement SKU" autocomplete="off"
+                                        <input type="text" name="replacementSku" required placeholder="Replacement SKU" autocomplete="off"
                                                class="glass-underline-input text-center" style="width: 150px;"
                                                title="Replacement SKU (S03-4)" />
                                     }
@@ -259,10 +262,3 @@
         </table>
     </div>
 </div>
-
-<datalist id="branch-skus">
-    @foreach (var sku in Model.BranchSkus)
-    {
-        <option value="@sku"></option>
-    }
-</datalist>

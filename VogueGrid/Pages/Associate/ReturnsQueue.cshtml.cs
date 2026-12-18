@@ -93,7 +93,7 @@ namespace VogueGrid.Pages.Associate
                         SET Quantity_In_Stock = Quantity_In_Stock - @ExchangeQuantity
                         WHERE Branch_ID = @BranchID AND SKU = @ReplacementSKU;";
 
-                    using SqlCommand cmdDeduct = new(deductSql, conn, tx))
+                    using (SqlCommand cmdDeduct = new(deductSql, conn, tx))
                     {
                         cmdDeduct.Parameters.AddWithValue("@ExchangeQuantity", qty);
                         cmdDeduct.Parameters.AddWithValue("@BranchID", branchId);
