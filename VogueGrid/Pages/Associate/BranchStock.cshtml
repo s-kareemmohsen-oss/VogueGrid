@@ -10,7 +10,13 @@
     <main class="assoc-main">
         <div class="assoc-crumb">S02 / SALES ASSOCIATE DESKTOP</div>
         <h1>Branch stock</h1>
-        <p>Assigned branch: @Model.Branch.Name [read-only]. View variant quantities and reorder warnings.</p>
+
+        @if (Model.ErrorMessage != null)
+        {
+            <div class="assoc-alert err">@Model.ErrorMessage</div>
+        }
+
+        <p>Assigned branch: @Model.BranchName [read-only]. View variant quantities and reorder warnings.</p>
 
         <section class="assoc-card">
             <h2>Stock filters</h2>
@@ -63,7 +69,7 @@
         </section>
 
         <section class="assoc-card">
-            <h2>@Model.Branch.Name · Variant stock</h2>
+            <h2>@Model.BranchName · Variant stock</h2>
             <table class="assoc-table">
                 <thead>
                     <tr><th>SKU</th><th>Item</th><th>Color</th><th>Size</th><th>Quantity</th><th>Reorder threshold</th><th>Stock notice</th></tr>
@@ -87,7 +93,7 @@
                     }
                 </tbody>
             </table>
-            <p class="muted small">WARNING means quantity is below the reorder threshold. Stock editing is available to admins.</p>
+            <p class="muted small">WARNING means quantity is at or below the reorder threshold. Stock editing is available to admins.</p>
         </section>
 
         <div class="assoc-actions">

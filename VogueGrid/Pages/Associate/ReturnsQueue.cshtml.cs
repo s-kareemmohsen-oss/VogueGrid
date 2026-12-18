@@ -56,7 +56,7 @@ namespace VogueGrid.Pages.Associate
 
             try
             {
-                // exact s03-2
+                // s03-2
                 string updateStatusSql = @"
                     UPDATE Return_Exchange
                     SET Request_Status = @NewStatus,
@@ -71,7 +71,7 @@ namespace VogueGrid.Pages.Associate
                     cmdStatus.ExecuteNonQuery();
                 }
 
-                // exact s03-3
+                // s03-3
                 string restockSql = @"
                     UPDATE Stocks
                     SET Quantity_In_Stock = Quantity_In_Stock + @ReturnedQuantity
@@ -85,7 +85,7 @@ namespace VogueGrid.Pages.Associate
                     cmdRestock.ExecuteNonQuery();
                 }
 
-                // exact s03-4
+                // s03-4
                 if (requestType == "Exchange" && !string.IsNullOrWhiteSpace(replacementSku))
                 {
                     string deductSql = @"
@@ -93,7 +93,7 @@ namespace VogueGrid.Pages.Associate
                         SET Quantity_In_Stock = Quantity_In_Stock - @ExchangeQuantity
                         WHERE Branch_ID = @BranchID AND SKU = @ReplacementSKU;";
 
-                    using SqlCommand cmdDeduct = new(deductSql, conn, tx);
+                    using SqlCommand cmdDeduct = new(deductSql, conn, tx))
                     {
                         cmdDeduct.Parameters.AddWithValue("@ExchangeQuantity", qty);
                         cmdDeduct.Parameters.AddWithValue("@BranchID", branchId);
@@ -116,7 +116,7 @@ namespace VogueGrid.Pages.Associate
             }
             catch (SqlException ex)
             {
-                // Catches CHECK (Quantity_In_Stock >= 0) if replacement stock is insufficient
+                //  if replacement stock is insufficient
                 tx.Rollback();
                 ActionMessage = $"Cannot approve request #{returnId}: {ex.Message}";
             }
@@ -132,7 +132,7 @@ namespace VogueGrid.Pages.Associate
             using SqlConnection conn = new(connStr);
             conn.Open();
 
-            // exact ws03-2
+            // s03-2
             string sql = @"
                 UPDATE Return_Exchange
                 SET Request_Status = @NewStatus,
@@ -156,7 +156,7 @@ namespace VogueGrid.Pages.Associate
             using SqlConnection conn = new(connStr);
             conn.Open();
 
-            // exact s03-5
+            // s03-5
             string sql = @"
                 DELETE FROM Return_Exchange
                 WHERE Return_ID = @ReturnID AND Request_Status = 'Pending';";
@@ -183,7 +183,7 @@ namespace VogueGrid.Pages.Associate
                 AssignedBranch = cmdBranch.ExecuteScalar()?.ToString() ?? $"Branch #{branchId}";
             }
 
-            // exact s03-1
+            // s03-1
             string sql = @"
                 SELECT 
                     RE.Return_ID,

@@ -124,6 +124,7 @@
         padding: 0.22rem 0.65rem;
         border-radius: 20px;
         font-family: monospace;
+        white-space: nowrap;
         font-size: 0.84rem;
     }
 </style>
@@ -161,6 +162,7 @@
                     <option value="">All Requests</option>
                     <option value="Pending">Pending</option>
                     <option value="Approved">Approved</option>
+                    <option value="Completed">Completed</option>
                     <option value="Rejected">Rejected</option>
                 </select>
             </div>
@@ -219,6 +221,10 @@
                             {
                                 <span class="badge rounded-pill px-3" style="background: rgba(40, 167, 69, 0.32); border: 1px solid #75b798; color: #d1e7dd;">Approved</span>
                             }
+                            else if (r.Request_Status == "Completed")
+                            {
+                                <span class="badge rounded-pill px-3" style="background: rgba(13, 110, 253, 0.28); border: 1px solid #6ea8fe; color: #cfe2ff;">Completed</span>
+                            }
                             else
                             {
                                 <span class="badge rounded-pill px-3" style="background: rgba(220, 53, 69, 0.32); border: 1px solid #ea868f; color: #f8d7da;">Rejected</span>
@@ -229,20 +235,17 @@
                             {
                                 <form method="post" class="d-inline-flex gap-2 align-items-center">
                                     <input type="hidden" name="returnId" value="@r.Return_ID" />
-                                    <input type="hidden" name="sku" value="@r.SKU" />
-                                    <input type="hidden" name="qty" value="@r.Quantity" />
-                                    <input type="hidden" name="requestType" value="@r.Request_Type" />
 
                                     @if (r.Request_Type == "Exchange")
                                     {
-                                        <input type="text" name="replacementSku" value="SKU-002"
-                                               class="glass-underline-input text-center" style="width: 88px;"
+                                        <input type="text" name="replacementSku" list="branch-skus" required placeholder="Replacement SKU" autocomplete="off"
+                                               class="glass-underline-input text-center" style="width: 150px;"
                                                title="Replacement SKU (S03-4)" />
                                     }
 
                                     <button type="submit" asp-page-handler="Approve" class="btn glass-white-pill btn-sm px-3">Approve</button>
-                                    <button type="submit" asp-page-handler="Reject" class="btn glass-danger-pill btn-sm px-3">Reject</button>
-                                    <button type="submit" asp-page-handler="Delete" class="btn glass-ghost-pill btn-sm px-3" title="Delete Pending Request (S03-5)">Delete</button>
+                                    <button type="submit" asp-page-handler="Reject" formnovalidate class="btn glass-danger-pill btn-sm px-3">Reject</button>
+                                    <button type="submit" asp-page-handler="Delete" formnovalidate class="btn glass-ghost-pill btn-sm px-3" title="Delete Pending Request (S03-5)">Delete</button>
                                 </form>
                             }
                             else
@@ -256,3 +259,10 @@
         </table>
     </div>
 </div>
+
+<datalist id="branch-skus">
+    @foreach (var sku in Model.BranchSkus)
+    {
+        <option value="@sku"></option>
+    }
+</datalist>
