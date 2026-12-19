@@ -243,6 +243,13 @@
         background: var(--vg-row-warn);
         border-color: rgba(235, 160, 130, 0.5);
     }
+
+    .vg-field-error {
+        display: block;
+        font-size: 0.74rem;
+        color: #ffc9b3;
+        margin-top: 0.3rem;
+    }
 </style>
 
 <div class="vg-page-wrap">
@@ -262,7 +269,13 @@
     @if (!ViewData.ModelState.IsValid)
     {
         <div class="vg-notice vg-notice-error">
-            Please complete all required (*) fulfillment and payment fields before placing your order.
+            <div>Please fix the following before placing your order:</div>
+            <ul style="margin: 0.4rem 0 0 1.1rem; padding: 0;">
+                @foreach (var err in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                {
+                    <li>@err.ErrorMessage</li>
+                }
+            </ul>
         </div>
     }
 
@@ -370,46 +383,49 @@
                                 </select>
                             </div>
 
-                            <!-- Credit Card Details (shown only when Credit Card is selected) -->
+                            <!-- Credit Card Details -->
                             <div id="creditCardFields" class="col-12" style="display: none;">
                                 <div class="vg-card-box">
                                     <div class="row g-3">
-                                        <div class="col-md-7">
+                                        <div class="col-md-4">
+                                            <label asp-for="CheckoutInput.CardType" class="vg-field-label">Card type *</label>
+                                            <select asp-for="CheckoutInput.CardType" class="vg-select">
+                                                <option value="Visa">Visa</option>
+                                                <option value="Mastercard">Mastercard</option>
+                                                <option value="Meeza">Meeza</option>
+                                            </select>
+                                            <span asp-validation-for="CheckoutInput.CardType" class="vg-field-error"></span>
+                                        </div>
+
+                                        <div class="col-md-8">
                                             <label asp-for="CheckoutInput.CardHolderName" class="vg-field-label">Cardholder name *</label>
-                                            <input asp-for="CheckoutInput.CardHolderName" class="vg-input" placeholder="e.g. Marwan Elshahat" autocomplete="cc-name" />
+                                            <input asp-for="CheckoutInput.CardHolderName" class="vg-input card-req" maxlength="100"
+                                                   placeholder="e.g. Marwan Elshahat" autocomplete="cc-name" />
+                                            <span asp-validation-for="CheckoutInput.CardHolderName" class="vg-field-error"></span>
                                         </div>
 
-                                        <div class="col-md-5">
+                                        <div class="col-md-6">
                                             <label asp-for="CheckoutInput.CardNumber" class="vg-field-label">Card number (16 digits) *</label>
-                                            <input asp-for="CheckoutInput.CardNumber"
-                                                   class="vg-input"
-                                                   inputmode="numeric"
-                                                   maxlength="16"
-                                                   pattern="\d{16}"
-                                                   placeholder="1234567812345678"
-                                                   autocomplete="cc-number" />
+                                            <input asp-for="CheckoutInput.CardNumber" class="vg-input card-req"
+                                                   inputmode="numeric" maxlength="16" pattern="\d{16}" title="Exactly 16 digits"
+                                                   placeholder="1234567812345678" autocomplete="cc-number" />
+                                            <span asp-validation-for="CheckoutInput.CardNumber" class="vg-field-error"></span>
                                         </div>
 
-                                        <div class="col-md-6">
-                                            <label asp-for="CheckoutInput.CardExpiry" class="vg-field-label">Expiry date (MM/YY) *</label>
-                                            <input asp-for="CheckoutInput.CardExpiry"
-                                                   class="vg-input"
-                                                   maxlength="5"
-                                                   pattern="(0[1-9]|1[0-2])\/\d{2}"
-                                                   placeholder="MM/YY"
-                                                   autocomplete="cc-exp" />
+                                        <div class="col-md-3">
+                                            <label asp-for="CheckoutInput.CardExpiry" class="vg-field-label">Expiry (MM/YY) *</label>
+                                            <input asp-for="CheckoutInput.CardExpiry" id="cardExpiryInput" class="vg-input card-req"
+                                                   maxlength="5" pattern="(0[1-9]|1[0-2])\/\d{2}" title="MM/YY"
+                                                   placeholder="MM/YY" autocomplete="cc-exp" />
+                                            <span asp-validation-for="CheckoutInput.CardExpiry" class="vg-field-error"></span>
                                         </div>
 
-                                        <div class="col-md-6">
-                                            <label asp-for="CheckoutInput.CardCvv" class="vg-field-label">CVV (3 or 4 digits) *</label>
-                                            <input asp-for="CheckoutInput.CardCvv"
-                                                   type="password"
-                                                   class="vg-input"
-                                                   inputmode="numeric"
-                                                   maxlength="4"
-                                                   pattern="\d{3,4}"
-                                                   placeholder="123"
-                                                   autocomplete="cc-csc" />
+                                        <div class="col-md-3">
+                                            <label asp-for="CheckoutInput.CardCvv" class="vg-field-label">CVV (3-4 digits) *</label>
+                                            <input asp-for="CheckoutInput.CardCvv" type="password" class="vg-input card-req"
+                                                   inputmode="numeric" maxlength="4" pattern="\d{3,4}" title="3 or 4 digits"
+                                                   placeholder="123" autocomplete="cc-csc" />
+                                            <span asp-validation-for="CheckoutInput.CardCvv" class="vg-field-error"></span>
                                         </div>
                                     </div>
                                 </div>
@@ -420,11 +436,13 @@
                                 <div class="row g-3">
                                     <div class="col-md-7">
                                         <label asp-for="CheckoutInput.AddressStreet" class="vg-field-label">Street address *</label>
-                                        <input asp-for="CheckoutInput.AddressStreet" class="vg-input" placeholder="e.g. 123 Fashion Blvd" />
+                                        <input asp-for="CheckoutInput.AddressStreet" class="vg-input delivery-req" maxlength="200" placeholder="e.g. 123 Fashion Blvd" />
+                                        <span asp-validation-for="CheckoutInput.AddressStreet" class="vg-field-error"></span>
                                     </div>
                                     <div class="col-md-5">
                                         <label asp-for="CheckoutInput.AddressCity" class="vg-field-label">City *</label>
-                                        <input asp-for="CheckoutInput.AddressCity" class="vg-input" placeholder="e.g. Cairo" />
+                                        <input asp-for="CheckoutInput.AddressCity" class="vg-input delivery-req" maxlength="100" placeholder="e.g. Cairo" />
+                                        <span asp-validation-for="CheckoutInput.AddressCity" class="vg-field-error"></span>
                                     </div>
                                 </div>
                             </div>
@@ -432,13 +450,14 @@
                             <!-- Store Pickup Fields -->
                             <div id="storePickupFields" class="col-12" style="display: none;">
                                 <label asp-for="CheckoutInput.FulfillingBranchId" class="vg-field-label">Fulfilling store branch *</label>
-                                <select asp-for="CheckoutInput.FulfillingBranchId" class="vg-select">
+                                <select asp-for="CheckoutInput.FulfillingBranchId" id="branchSelect" class="vg-select">
                                     <option value="">Select store branch</option>
                                     @foreach (var branch in Model.AvailableBranches)
                                     {
                                         <option value="@branch.BranchId">@branch.BranchName (@branch.City)</option>
                                     }
                                 </select>
+                                <span asp-validation-for="CheckoutInput.FulfillingBranchId" class="vg-field-error"></span>
                             </div>
                         </div>
                     </div>
@@ -484,38 +503,51 @@
 
 @section Scripts {
     <script>
+        const SUBTOTAL = @Model.Subtotal.ToString(System.Globalization.CultureInfo.InvariantCulture);
+
         function toggleFulfillmentFields() {
             const select = document.getElementById('orderTypeSelect');
-            const delivery = document.getElementById('deliveryFields');
-            const pickup = document.getElementById('storePickupFields');
-            const shippingCell = document.getElementById('shippingFeeCell');
-            const totalCell = document.getElementById('orderTotalCell');
-
             if (!select) return;
 
             const isPickup = select.value === 'Store Pickup';
-            delivery.style.display = isPickup ? 'none' : 'block';
-            pickup.style.display = isPickup ? 'block' : 'none';
 
-            const subtotal = @Model.Subtotal.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            document.getElementById('deliveryFields').style.display = isPickup ? 'none' : 'block';
+            document.getElementById('storePickupFields').style.display = isPickup ? 'block' : 'none';
+
+            document.querySelectorAll('.delivery-req').forEach(el => el.required = !isPickup);
+            document.getElementById('branchSelect').required = isPickup;
+
             const shipping = isPickup ? 0.00 : 5.00;
-            const total = subtotal + shipping;
-
-            if (shippingCell) shippingCell.textContent = 'E£ ' + shipping.toFixed(2);
-            if (totalCell) totalCell.textContent = 'E£ ' + total.toFixed(2);
+            document.getElementById('shippingFeeCell').textContent = 'E£ ' + shipping.toFixed(2);
+            document.getElementById('orderTotalCell').textContent = 'E£ ' + (SUBTOTAL + shipping).toFixed(2);
         }
 
         function togglePaymentFields() {
             const select = document.getElementById('paymentMethodSelect');
-            const cardPanel = document.getElementById('creditCardFields');
-            if (!select || !cardPanel) return;
+            if (!select) return;
 
-            cardPanel.style.display = select.value === 'Credit Card' ? 'block' : 'none';
+            const isCard = select.value === 'Credit Card';
+            document.getElementById('creditCardFields').style.display = isCard ? 'block' : 'none';
+            document.querySelectorAll('.card-req').forEach(el => el.required = isCard);
         }
 
         document.addEventListener('DOMContentLoaded', () => {
             toggleFulfillmentFields();
             togglePaymentFields();
+
+            // Digits only for card number and CVV
+            document.querySelectorAll('[name="CheckoutInput.CardNumber"], [name="CheckoutInput.CardCvv"]')
+                .forEach(el => el.addEventListener('input', () => el.value = el.value.replace(/\D/g, '')));
+
+            // Auto-insert the slash in MM/YY
+            const exp = document.getElementById('cardExpiryInput');
+            if (exp) {
+                exp.addEventListener('input', () => {
+                    let v = exp.value.replace(/\D/g, '').slice(0, 4);
+                    if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2);
+                    exp.value = v;
+                });
+            }
         });
     </script>
 }
