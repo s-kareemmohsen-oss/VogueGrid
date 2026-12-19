@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Data.SqlClient;
@@ -8,6 +10,7 @@ namespace VogueGrid.Pages.Customer
     public class ProductDetailsModel : PageModel
     {
         private readonly IConfiguration _config;
+        private const string CartSessionKey = "VogueGridCart";
 
         public ProductDetailsModel(IConfiguration config)
         {
@@ -117,6 +120,116 @@ namespace VogueGrid.Pages.Customer
             }
 
             return Page();
+        }
+
+        // ---------------------------------------------------------------
+        // Add to cart: stores the chosen variant in the session cart that
+        // Checkout.cshtml.cs reads (same key + same JSON shape).
+        // ---------------------------------------------------------------
+        public IActionResult OnPostAddToCart(int? id, string? selectedSku, int quantity)
+        {
+            if (HttpContext.Session.GetInt32("AccountID") == null)
+            {
+                TempData["ErrorMessage"] = "Please log in to add items to your cart.";
+                return RedirectToPage("/Index");
+            }
+
+            if (id == null) return RedirectToPage("/Customer/Catalog");
+
+            if (string.IsNullOrWhiteSpace(selectedSku))
+            {
+                TempData["ErrorMessage"] = "That size/color combination isn't available.";
+                return RedirectToPage(new { id });
+            }
+
+            if (quantity < 1)
+            {
+                TempData["ErrorMessage"] = "Quantity must be at least 1.";
+                return RedirectToPage(new { id });
+            }
+
+            CheckoutModel.CartItemViewModel? newItem = null;
+            int totalStock = 0;
+
+            using (var conn = new SqlConnection(_config.GetConnectionString("VogueGridDB")))
+            {
+                conn.Open();
+
+                // Look the variant up in the DB (don't trust price/name from the browser)
+                const string variantSql = @"
+                    SELECT pv.SKU, ci.Item_Name, pv.Color, pv.Item_Size, ci.Base_Price
+                    FROM Product_Variant pv
+                    JOIN Clothing_Item ci ON ci.Item_ID = pv.Item_ID
+                    WHERE pv.SKU = @Sku AND pv.Item_ID = @Id;";
+
+                using (var cmd = new SqlCommand(variantSql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@Sku", selectedSku);
+                    cmd.Parameters.AddWithValue("@Id", id.Value);
+                    using var r = cmd.ExecuteReader();
+                    if (r.Read())
+                    {
+                        newItem = new CheckoutModel.CartItemViewModel
+                        {
+                            SKU = r.GetString(0),
+                            ItemName = r.GetString(1),
+                            Color = r.GetString(2),
+                            Size = r.GetString(3),
+                            UnitPrice = r.GetDecimal(4),
+                            Quantity = 0
+                        };
+                    }
+                }
+
+                if (newItem != null)
+                {
+                    const string stockSql =
+                        "SELECT ISNULL(SUM(Quantity_In_Stock), 0) FROM Stocks WHERE SKU = @Sku;";
+                    using var cmd = new SqlCommand(stockSql, conn);
+                    cmd.Parameters.AddWithValue("@Sku", selectedSku);
+                    totalStock = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+            }
+
+            if (newItem == null)
+            {
+                TempData["ErrorMessage"] = "That product variant was not found.";
+                return RedirectToPage(new { id });
+            }
+
+            // Load the existing cart from the session
+            var json = HttpContext.Session.GetString(CartSessionKey);
+            var cart = string.IsNullOrEmpty(json)
+                ? new List<CheckoutModel.CartItemViewModel>()
+                : JsonSerializer.Deserialize<List<CheckoutModel.CartItemViewModel>>(json)
+                  ?? new List<CheckoutModel.CartItemViewModel>();
+
+            var existing = cart.FirstOrDefault(i => i.SKU == newItem.SKU);
+            int alreadyInCart = existing?.Quantity ?? 0;
+
+            if (alreadyInCart + quantity > totalStock)
+            {
+                TempData["ErrorMessage"] = totalStock == 0
+                    ? "Sorry, this variant is out of stock."
+                    : $"Only {totalStock} unit(s) in stock ({alreadyInCart} already in your cart).";
+                return RedirectToPage(new { id });
+            }
+
+            if (existing != null)
+            {
+                existing.Quantity += quantity;
+            }
+            else
+            {
+                newItem.Quantity = quantity;
+                cart.Add(newItem);
+            }
+
+            HttpContext.Session.SetString(CartSessionKey, JsonSerializer.Serialize(cart));
+
+            TempData["SuccessMessage"] =
+                $"{newItem.ItemName} ({newItem.Size}, {newItem.Color}) × {quantity} added to your cart.";
+            return RedirectToPage("/Customer/Checkout");
         }
     }
 

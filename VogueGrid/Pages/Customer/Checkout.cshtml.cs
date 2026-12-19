@@ -66,6 +66,12 @@ namespace VogueGrid.Pages.Customer
 
         public IActionResult OnGet()
         {
+            if (HttpContext.Session.GetInt32("AccountID") == null)
+            {
+                TempData["ErrorMessage"] = "Please log in to view your cart.";
+                return RedirectToPage("../Index");
+            }
+
             LoadData();
             return Page();
         }
@@ -155,8 +161,13 @@ namespace VogueGrid.Pages.Customer
                 return Page();
             }
 
-            // Replace with the logged-in Customer's Account_ID from your Login session
-            int customerId = HttpContext.Session.GetInt32("AccountId") ?? 1;
+            int? sessionCustomerId = HttpContext.Session.GetInt32("AccountID");
+            if (sessionCustomerId == null)
+            {
+                TempData["ErrorMessage"] = "Please log in to place an order.";
+                return RedirectToPage("/Index");
+            }
+            int customerId = sessionCustomerId.Value;
 
             int branchId = CheckoutInput.OrderType == "Store Pickup"
                 ? CheckoutInput.FulfillingBranchId!.Value
@@ -185,18 +196,21 @@ namespace VogueGrid.Pages.Customer
 
                 // 2. Insert into Customer_Order
                 const string orderSql = @"
-                    DECLARE @NewOrderId INT = ISNULL((SELECT MAX(Order_ID) FROM Customer_Order), 0) + 1;
-                    INSERT INTO Customer_Order
-                        (Order_ID, Order_Date, Total_Amount, Order_Type, Order_Status, Customer_ID, Branch_ID, Associate_ID, Payment_ID)
-                    VALUES
-                        (@NewOrderId, GETDATE(), @TotalAmount, @OrderType, 'Pending', @CustomerId, @BranchId, NULL, @PaymentId);
-                    SELECT @NewOrderId;";
+    DECLARE @NewOrderId INT = ISNULL((SELECT MAX(Order_ID) FROM Customer_Order), 0) + 1;
+    INSERT INTO Customer_Order
+        (Order_ID, Order_Date, Total_Amount, Order_Type, Order_Status, Customer_ID, Branch_ID, Sales_Associate_ID, Payment_ID)
+    VALUES
+        (@NewOrderId, GETDATE(), @TotalAmount, @OrderType, 'Pending', @CustomerId, @BranchId, NULL, @PaymentId);
+    SELECT @NewOrderId;";
+
+                // The table only allows 'Online' or 'In-Store'
+                string dbOrderType = CheckoutInput.OrderType == "Store Pickup" ? "In-Store" : "Online";
 
                 int orderId;
                 using (var cmd = new SqlCommand(orderSql, conn, tx))
                 {
                     cmd.Parameters.AddWithValue("@TotalAmount", OrderTotal);
-                    cmd.Parameters.AddWithValue("@OrderType", CheckoutInput.OrderType);
+                    cmd.Parameters.AddWithValue("@OrderType", dbOrderType);
                     cmd.Parameters.AddWithValue("@CustomerId", customerId);
                     cmd.Parameters.AddWithValue("@BranchId", branchId);
                     cmd.Parameters.AddWithValue("@PaymentId", paymentId);

@@ -271,7 +271,6 @@
 </style>
 
 <div class="vg-page-wrap">
-    <div class="vg-micro-label">C04 / CUSTOMER DESKTOP</div>
     <h1 class="vg-page-title">Cart &amp; checkout</h1>
     <p class="vg-page-subtitle">Review cart quantities, select delivery or branch pickup fulfillment, and place your order.</p>
 
@@ -305,7 +304,7 @@
             </div>
             <p class="vg-footnote" style="margin-top: 0; margin-bottom: 1rem;">Your shopping cart is currently empty.</p>
             <div class="d-flex flex-wrap gap-2">
-                <a asp-page="/Customer/Catalog" class="vg-btn">Browse clothing catalog &rarr; C01</a>
+                <a asp-page="/Customer/Catalog" class="vg-btn">Browse clothing catalog</a>
                 <form method="post" asp-page-handler="RestoreDemoCart" class="d-inline">
                     <button type="submit" class="vg-btn">Reload demo cart items</button>
                 </form>
@@ -358,8 +357,8 @@
                                         <button type="submit" class="vg-btn vg-btn-sm">Update</button>
                                     </form>
                                 </td>
-                                <td>$@item.UnitPrice.ToString("F2")</td>
-                                <td class="fw-semibold">$@item.LineTotal.ToString("F2")</td>
+                                <td>E£ @item.UnitPrice.ToString("F2")</td>
+                                <td class="fw-semibold">E£ @item.LineTotal.ToString("F2")</td>
                                 <td>
                                     <form method="post" asp-page-handler="RemoveItem" class="d-inline">
                                         <input type="hidden" name="sku" value="@item.SKU" />
@@ -438,38 +437,36 @@
                         <div>
                             <div class="vg-panel-header">
                                 <h2 class="vg-panel-title">Order summary</h2>
-                                <span class="vg-panel-meta">USD ($)</span>
+                                <span class="vg-panel-meta">EGP (E£)</span>
                             </div>
 
                             <table class="vg-summary-table">
                                 <tbody>
                                     <tr>
                                         <td>Subtotal (@Model.CartItems.Sum(i => i.Quantity) items)</td>
-                                        <td>$@Model.Subtotal.ToString("F2")</td>
+                                        <td>E£ @Model.Subtotal.ToString("F2")</td>
                                     </tr>
                                     <tr>
                                         <td>Estimated shipping / fees</td>
-                                        <td id="shippingFeeCell">$@Model.ShippingFee.ToString("F2")</td>
+                                        <td id="shippingFeeCell">E£ @Model.ShippingFee.ToString("F2")</td>
                                     </tr>
                                     <tr class="vg-summary-total">
                                         <td>Order total</td>
-                                        <td id="orderTotalCell">$@Model.OrderTotal.ToString("F2")</td>
+                                        <td id="orderTotalCell">E£ @Model.OrderTotal.ToString("F2")</td>
                                     </tr>
                                 </tbody>
                             </table>
                         </div>
 
                         <div class="d-flex flex-wrap gap-2 mt-4">
-                            <button type="submit" class="vg-btn">Place order &rarr;</button>
-                            <a asp-page="/Customer/Catalog" class="vg-btn">Back to catalog &rarr; C01</a>
+                            <button type="submit" class="vg-btn">Place order</button>
+                            <a asp-page="/Customer/Catalog" class="vg-btn">Back to catalog</a>
                         </div>
                     </div>
                 </div>
             </div>
         </form>
     }
-
-    <p class="vg-footnote">* Required &nbsp;·&nbsp; ▼ Dropdown &nbsp;·&nbsp; Store Pickup waives standard delivery fees</p>
 </div>
 
 @section Scripts {
@@ -491,8 +488,8 @@
             const shipping = isPickup ? 0.00 : 5.00;
             const total = subtotal + shipping;
 
-            if (shippingCell) shippingCell.textContent = '$' + shipping.toFixed(2);
-            if (totalCell) totalCell.textContent = '$' + total.toFixed(2);
+            if (shippingCell) shippingCell.textContent = 'E£ ' + shipping.toFixed(2);
+            if (totalCell) totalCell.textContent = 'E£ ' + total.toFixed(2);
         }
 
         document.addEventListener('DOMContentLoaded', toggleFulfillmentFields);

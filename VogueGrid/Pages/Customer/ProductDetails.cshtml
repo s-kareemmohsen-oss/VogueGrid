@@ -260,8 +260,13 @@
 </style>
 
 <div class="vg-details-wrap">
-    <div class="breadcrumb">CUSTOMER DESKTOP</div>
     <h1 class="page-title">Product details with reviews</h1>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="glass-box" style="border-color: rgba(235,160,130,0.5); padding: 12px 18px;">
+            @TempData["ErrorMessage"]
+        </div>
+    }
 
     <!-- Section 1: Product Information & Add to Cart -->
     <section class="glass-box">
