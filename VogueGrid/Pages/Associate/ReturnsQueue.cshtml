@@ -1,264 +1,383 @@
 ﻿@page
 @model VogueGrid.Pages.Associate.ReturnsQueueModel
 @{
+    ViewData["Title"] = "Returns & Exchanges Queue";
 }
+
 <style>
-    .returns-glass-card {
-        background: rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border: 1.5px solid rgba(255, 255, 255, 0.65);
-        border-radius: 22px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-        color: #ffffff;
+    :root {
+        --vg-border: rgba(255, 255, 255, 0.22);
+        --vg-border-strong: rgba(255, 255, 255, 0.34);
+        --vg-panel-bg: rgba(255, 255, 255, 0.035);
+        --vg-input-bg: rgba(24, 34, 38, 0.45);
+        --vg-header-bg: rgba(255, 255, 255, 0.07);
+        --vg-row-selected: rgba(45, 92, 102, 0.38);
+        --vg-row-warn: rgba(154, 92, 68, 0.42);
+        --vg-text-main: #f3f5f6;
+        --vg-text-muted: rgba(235, 240, 242, 0.72);
     }
 
-    .glass-underline-field {
-        position: relative;
-        margin-bottom: 0;
+    body {
+        min-height: 100vh;
+        color: var(--vg-text-main);
+        font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+        background-color: #162e36;
+        background-image: radial-gradient(ellipse 85% 65% at 12% 35%, rgba(16, 66, 78, 0.92) 0%, transparent 65%), radial-gradient(ellipse 75% 65% at 88% 72%, rgba(138, 98, 72, 0.72) 0%, transparent 65%), radial-gradient(ellipse 65% 55% at 15% 95%, rgba(125, 86, 78, 0.65) 0%, transparent 60%), linear-gradient(135deg, #133640 0%, #3a4648 48%, #5b5247 78%, #2e3438 100%);
+        background-attachment: fixed;
     }
 
-        .glass-underline-field select,
-        .glass-underline-input {
-            width: 100%;
-            background: transparent !important;
-            border: none;
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.85);
-            border-radius: 0;
-            padding: 0.45rem 0.2rem;
-            color: #ffffff !important;
-            font-size: 0.95rem;
-            outline: none;
-            box-shadow: none !important;
-        }
+    .vg-page-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 2.25rem 1.5rem 3.5rem;
+    }
 
-            .glass-underline-field select option {
-                background-color: #163840;
-                color: #ffffff;
-            }
-
-        .glass-underline-field label {
-            display: block;
-            font-size: 0.78rem;
-            color: rgba(255, 255, 255, 0.82);
-            margin-bottom: 0.15rem;
-        }
-
-    .glass-white-pill {
-        background: #ffffff;
-        color: #111111;
-        border: none;
-        border-radius: 30px;
+    .vg-micro-label {
+        font-size: 0.68rem;
         font-weight: 600;
-        transition: transform 0.15s ease, background-color 0.15s ease;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(226, 236, 240, 0.65);
+        margin-bottom: 0.35rem;
     }
 
-        .glass-white-pill:hover {
-            background: #f1f1f1;
-            color: #111111;
-            transform: translateY(-1px);
-        }
-
-    .glass-ghost-pill {
-        background: transparent;
+    .vg-page-title {
+        font-size: 2rem;
+        font-weight: 600;
+        letter-spacing: -0.015em;
         color: #ffffff;
-        border: 1.5px solid rgba(255, 255, 255, 0.75);
-        border-radius: 30px;
+        margin: 0 0 0.4rem 0;
+    }
+
+    .vg-page-subtitle {
+        font-size: 0.9rem;
+        color: var(--vg-text-muted);
+        margin: 0 0 1.75rem 0;
+    }
+
+    .vg-panel {
+        background: var(--vg-panel-bg);
+        border: 1px solid var(--vg-border);
+        border-radius: 3px;
+        padding: 1.25rem 1.35rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .vg-panel-header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.9rem;
+    }
+
+    .vg-panel-title {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin: 0;
+    }
+
+    .vg-panel-meta {
+        font-size: 0.8rem;
+        color: var(--vg-text-muted);
+    }
+
+    .vg-input,
+    .vg-select {
+        background-color: var(--vg-input-bg);
+        border: 1px solid var(--vg-border-strong);
+        border-radius: 3px;
+        color: #ffffff;
+        font-size: 0.82rem;
+        padding: 0.38rem 0.65rem;
+        outline: none;
+    }
+
+    .vg-input:focus,
+    .vg-select:focus {
+        border-color: rgba(255, 255, 255, 0.65);
+        background-color: rgba(24, 34, 38, 0.68);
+    }
+
+    .vg-input::placeholder {
+        color: rgba(226, 236, 240, 0.45);
+    }
+
+    .vg-select option {
+        background-color: #1e2d32;
+        color: #ffffff;
+    }
+
+    .vg-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.35rem;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--vg-border-strong);
+        border-radius: 3px;
+        color: #f8fafc;
+        font-size: 0.8rem;
         font-weight: 500;
-        transition: background 0.15s ease;
+        padding: 0.38rem 0.82rem;
+        text-decoration: none;
+        cursor: pointer;
+        transition: background-color 0.15s ease, border-color 0.15s ease;
     }
 
-        .glass-ghost-pill:hover {
-            background: rgba(255, 255, 255, 0.16);
-            color: #ffffff;
-        }
-
-    .glass-danger-pill {
-        background: rgba(220, 53, 69, 0.22);
-        color: #ffb3ba;
-        border: 1.5px solid rgba(255, 130, 140, 0.75);
-        border-radius: 30px;
-        font-weight: 600;
-    }
-
-        .glass-danger-pill:hover {
-            background: rgba(220, 53, 69, 0.45);
-            color: #ffffff;
-        }
-
-    .glass-queue-table {
-        color: #ffffff !important;
-        margin-bottom: 0;
-    }
-
-        .glass-queue-table thead th {
-            background: rgba(255, 255, 255, 0.12);
-            color: rgba(255, 255, 255, 0.95);
-            border-bottom: 1.5px solid rgba(255, 255, 255, 0.45);
-            font-weight: 600;
-            font-size: 0.8rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            padding: 0.95rem 0.85rem;
-        }
-
-        .glass-queue-table tbody td {
-            background: transparent !important;
-            color: rgba(255, 255, 255, 0.92);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-            padding: 0.9rem 0.85rem;
-        }
-
-        .glass-queue-table tbody tr:last-child td {
-            border-bottom: none;
-        }
-
-        .glass-queue-table tbody tr:hover td {
-            background: rgba(255, 255, 255, 0.08) !important;
-        }
-
-    .sku-tag {
+    .vg-btn:hover {
         background: rgba(255, 255, 255, 0.14);
-        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-color: rgba(255, 255, 255, 0.55);
         color: #ffffff;
-        padding: 0.22rem 0.65rem;
-        border-radius: 20px;
-        font-family: monospace;
+    }
+
+    .vg-btn-sm {
+        padding: 0.25rem 0.6rem;
+        font-size: 0.76rem;
+    }
+
+    .vg-btn-active {
+        background: rgba(45, 92, 102, 0.55);
+        border-color: rgba(255, 255, 255, 0.6);
+        color: #ffffff;
+    }
+
+    .vg-btn-approve {
+        background: rgba(34, 112, 82, 0.45);
+        border-color: rgba(110, 231, 183, 0.45);
+    }
+
+    .vg-btn-approve:hover {
+        background: rgba(34, 112, 82, 0.72);
+    }
+
+    .vg-btn-reject {
+        background: rgba(154, 92, 68, 0.45);
+        border-color: rgba(251, 191, 140, 0.45);
+    }
+
+    .vg-btn-reject:hover {
+        background: rgba(154, 92, 68, 0.72);
+    }
+
+    .vg-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        border: 1px solid var(--vg-border);
+    }
+
+    .vg-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+        text-align: left;
+    }
+
+    .vg-table thead th {
+        background: var(--vg-header-bg);
+        color: #ffffff;
+        font-weight: 600;
+        padding: 0.58rem 0.7rem;
+        border-bottom: 1px solid var(--vg-border);
+        border-right: 1px solid rgba(255, 255, 255, 0.14);
         white-space: nowrap;
+    }
+
+    .vg-table thead th:last-child,
+    .vg-table tbody td:last-child {
+        border-right: none;
+    }
+
+    .vg-table tbody td {
+        padding: 0.58rem 0.7rem;
+        color: rgba(245, 248, 250, 0.92);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+        border-right: 1px solid rgba(255, 255, 255, 0.12);
+        vertical-align: middle;
+    }
+
+    .vg-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .vg-table tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.05);
+    }
+
+    .vg-row-warn td {
+        background: var(--vg-row-warn) !important;
+    }
+
+    .vg-notice {
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        background: rgba(45, 92, 102, 0.42);
+        border-radius: 3px;
+        padding: 0.65rem 0.9rem;
         font-size: 0.84rem;
+        color: #ffffff;
+        margin-bottom: 1.25rem;
+    }
+
+    .vg-badge {
+        display: inline-block;
+        padding: 0.18rem 0.5rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        border-radius: 2px;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        background: rgba(255, 255, 255, 0.08);
+    }
+
+    .vg-badge-pending {
+        background: rgba(180, 120, 50, 0.42);
+        border-color: rgba(253, 224, 145, 0.45);
+    }
+
+    .vg-badge-approved {
+        background: rgba(34, 112, 82, 0.45);
+        border-color: rgba(110, 231, 183, 0.45);
+    }
+
+    .vg-badge-rejected {
+        background: rgba(154, 68, 68, 0.45);
+        border-color: rgba(252, 165, 165, 0.45);
+    }
+
+    .vg-footnote {
+        font-size: 0.76rem;
+        color: rgba(226, 236, 240, 0.62);
+        margin-top: 0.75rem;
+        margin-bottom: 0;
     }
 </style>
 
-<div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
-    <div>
-        <span class="badge rounded-pill px-3 py-2 mb-2" style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.5);">
-            S03 / SALES ASSOCIATE PORTAL
-        </span>
-        <h2 class="fw-bold mb-0">Returns &amp; Exchanges Queue</h2>
-        <small style="color: rgba(255,255,255,0.82);">
-            Assigned branch: <strong>@Model.AssignedBranch</strong>
-        </small>
-    </div>
-    <div class="d-flex gap-2">
-        <a asp-page="/Associate/OrdersPOS" class="btn glass-ghost-pill btn-sm px-3">Orders &amp; POS (S01)</a>
-        <a asp-page="/Associate/BranchStock" class="btn glass-ghost-pill btn-sm px-3">Branch Stock (S02)</a>
-    </div>
-</div>
+<div class="vg-page-wrap">
+    <div class="vg-micro-label">Sales Associate Portal · S03</div>
+    <h1 class="vg-page-title">Returns &amp; Exchanges Queue</h1>
+    <p class="vg-page-subtitle">
+        Assigned Branch: <strong>@Model.AssignedBranch</strong> — Review pending customer returns and exchanges, update request statuses, and adjust branch inventory.
+    </p>
 
-@if (!string.IsNullOrEmpty(Model.ActionMessage))
-{
-    <div class="alert alert-light alert-dismissible fade show py-2 px-4 mb-4 rounded-pill shadow-sm" role="alert">
-        @Model.ActionMessage
-        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
-    </div>
-}
+    @if (!string.IsNullOrEmpty(Model.ActionMessage))
+    {
+        <div class="vg-notice">@Model.ActionMessage</div>
+    }
 
-<div class="returns-glass-card p-4 mb-4">
-    <form method="get" class="row g-3 align-items-end">
-        <div class="col-md-4">
-            <div class="glass-underline-field">
-                <label>Filter by Request Status</label>
-                <select asp-for="StatusFilter">
-                    <option value="">All Requests</option>
-                    <option value="Pending">Pending</option>
-                    <option value="Approved">Approved</option>
-                    <option value="Completed">Completed</option>
-                    <option value="Rejected">Rejected</option>
-                </select>
+    <!-- Filter Panel -->
+    <div class="vg-panel">
+        <div class="vg-panel-header" style="margin-bottom: 0;">
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <span class="vg-panel-meta me-1">Filter by status:</span>
+                <a asp-page="/Associate/ReturnsQueue"
+                   class="vg-btn vg-btn-sm @(string.IsNullOrEmpty(Model.StatusFilter) ? "vg-btn-active" : "")">All</a>
+                <a asp-page="/Associate/ReturnsQueue" asp-route-StatusFilter="Pending"
+                   class="vg-btn vg-btn-sm @(Model.StatusFilter == "Pending" ? "vg-btn-active" : "")">Pending</a>
+                <a asp-page="/Associate/ReturnsQueue" asp-route-StatusFilter="Approved"
+                   class="vg-btn vg-btn-sm @(Model.StatusFilter == "Approved" ? "vg-btn-active" : "")">Approved</a>
+                <a asp-page="/Associate/ReturnsQueue" asp-route-StatusFilter="Rejected"
+                   class="vg-btn vg-btn-sm @(Model.StatusFilter == "Rejected" ? "vg-btn-active" : "")">Rejected</a>
             </div>
+            <span class="vg-panel-meta">Showing @Model.Requests.Count request(s)</span>
         </div>
-        <div class="col-md-5 d-flex gap-2">
-            <button type="submit" class="btn glass-white-pill px-4 py-2">Apply Filter</button>
-            <a asp-page="/Associate/ReturnsQueue" class="btn glass-ghost-pill px-4 py-2">Reset</a>
-        </div>
-    </form>
-</div>
-
-<div class="returns-glass-card overflow-hidden">
-    <div class="px-4 py-3 d-flex justify-content-between align-items-center" style="border-bottom: 1.5px solid rgba(255,255,255,0.35);">
-        <h5 class="mb-0 fw-semibold">Branch Return / Exchange Requests</h5>
-        <span class="small" style="color: rgba(255,255,255,0.82);">Showing @Model.Requests.Count request(s)</span>
     </div>
 
-    <div class="table-responsive">
-        <table class="table glass-queue-table align-middle">
-            <thead>
-                <tr>
-                    <th>Return ID</th>
-                    <th>Order ID</th>
-                    <th>Customer</th>
-                    <th>Returned SKU</th>
-                    <th>Type</th>
-                    <th>Qty</th>
-                    <th>Reason</th>
-                    <th>Request Date</th>
-                    <th>Status</th>
-                    <th class="text-end">Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach (var r in Model.Requests)
-                {
-                    <tr>
-                        <td class="fw-semibold">#@r.Return_ID</td>
-                        <td>#@r.Order_ID</td>
-                        <td>@r.CustomerName</td>
-                        <td><span class="sku-tag">@r.SKU</span></td>
-                        <td>
-                            <span class="badge rounded-pill px-3" style="background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.5);">
-                                @r.Request_Type
-                            </span>
-                        </td>
-                        <td>@r.Quantity</td>
-                        <td class="small" style="color: rgba(255,255,255,0.85);">@r.Reason</td>
-                        <td class="small">@r.Request_Date.ToString("yyyy-MM-dd HH:mm")</td>
-                        <td>
-                            @if (r.Request_Status == "Pending")
-                            {
-                                <span class="badge rounded-pill px-3" style="background: rgba(255, 193, 7, 0.28); border: 1px solid #ffd54f; color: #fff3cd;">Pending</span>
-                            }
-                            else if (r.Request_Status == "Approved")
-                            {
-                                <span class="badge rounded-pill px-3" style="background: rgba(40, 167, 69, 0.32); border: 1px solid #75b798; color: #d1e7dd;">Approved</span>
-                            }
-                            else if (r.Request_Status == "Completed")
-                            {
-                                <span class="badge rounded-pill px-3" style="background: rgba(13, 110, 253, 0.28); border: 1px solid #6ea8fe; color: #cfe2ff;">Completed</span>
-                            }
-                            else
-                            {
-                                <span class="badge rounded-pill px-3" style="background: rgba(220, 53, 69, 0.32); border: 1px solid #ea868f; color: #f8d7da;">Rejected</span>
-                            }
-                        </td>
-                        <td class="text-end">
-                            @if (r.Request_Status == "Pending")
-                            {
-                                <form method="post" class="d-inline-flex gap-2 align-items-center">
-                                    <input type="hidden" name="returnId" value="@r.Return_ID" />
-                                    <input type="hidden" name="sku" value="@r.SKU" />
-                                    <input type="hidden" name="qty" value="@r.Quantity" />
-                                    <input type="hidden" name="requestType" value="@r.Request_Type" />
+    <!-- Queue Table -->
+    <div class="vg-panel">
+        <div class="vg-panel-header">
+            <h2 class="vg-panel-title">Branch Return &amp; Exchange Requests</h2>
+        </div>
 
-                                    @if (r.Request_Type == "Exchange")
+        @if (!Model.Requests.Any())
+        {
+            <p class="vg-footnote" style="margin-top: 0;">No return or exchange requests found for this branch and filter.</p>
+        }
+        else
+        {
+            <div class="vg-table-wrap">
+                <table class="vg-table">
+                    <thead>
+                        <tr>
+                            <th>Return ID</th>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>SKU</th>
+                            <th>Type</th>
+                            <th>Qty</th>
+                            <th>Reason</th>
+                            <th>Request Date</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var req in Model.Requests)
+                        {
+                            bool isPending = string.Equals(req.Request_Status, "Pending", StringComparison.OrdinalIgnoreCase);
+                            string badgeClass = req.Request_Status switch
+                            {
+                                "Approved" => "vg-badge vg-badge-approved",
+                                "Rejected" => "vg-badge vg-badge-rejected",
+                                _ => "vg-badge vg-badge-pending"
+                            };
+
+                            <tr class="@(isPending ? "vg-row-warn" : "")">
+                                <td class="fw-semibold">#RET-@req.Return_ID</td>
+                                <td>#ORD-@req.Order_ID</td>
+                                <td>@req.CustomerName</td>
+                                <td>@req.SKU</td>
+                                <td>@req.Request_Type</td>
+                                <td>@req.Quantity</td>
+                                <td>@req.Reason</td>
+                                <td>@req.Request_Date.ToString("yyyy-MM-dd")</td>
+                                <td><span class="@badgeClass">@req.Request_Status</span></td>
+                                <td>
+                                    @if (isPending)
                                     {
-                                        <input type="text" name="replacementSku" required placeholder="Replacement SKU" autocomplete="off"
-                                               class="glass-underline-input text-center" style="width: 150px;"
-                                               title="Replacement SKU (S03-4)" />
-                                    }
+                                        <div class="d-flex flex-wrap align-items-center gap-1">
+                                            <!-- Approve Form -->
+                                            <form method="post" asp-page-handler="Approve" class="d-flex align-items-center gap-1">
+                                                <input type="hidden" name="returnId" value="@req.Return_ID" />
+                                                <input type="hidden" name="sku" value="@req.SKU" />
+                                                <input type="hidden" name="qty" value="@req.Quantity" />
+                                                <input type="hidden" name="requestType" value="@req.Request_Type" />
+                                                @if (req.Request_Type == "Exchange")
+                                                {
+                                                    <input type="text" name="replacementSku" class="vg-input"
+                                                           style="width: 115px; padding: 0.24rem 0.45rem; font-size: 0.74rem;"
+                                                           placeholder="New SKU" required />
+                                                }
+                                                <button type="submit" class="vg-btn vg-btn-sm vg-btn-approve">Approve</button>
+                                            </form>
 
-                                    <button type="submit" asp-page-handler="Approve" class="btn glass-white-pill btn-sm px-3">Approve</button>
-                                    <button type="submit" asp-page-handler="Reject" formnovalidate class="btn glass-danger-pill btn-sm px-3">Reject</button>
-                                    <button type="submit" asp-page-handler="Delete" formnovalidate class="btn glass-ghost-pill btn-sm px-3" title="Delete Pending Request (S03-5)">Delete</button>
-                                </form>
-                            }
-                            else
-                            {
-                                <span class="small" style="color: rgba(255,255,255,0.6);">Processed</span>
-                            }
-                        </td>
-                    </tr>
-                }
-            </tbody>
-        </table>
+                                            <!-- Reject Form -->
+                                            <form method="post" asp-page-handler="Reject">
+                                                <input type="hidden" name="returnId" value="@req.Return_ID" />
+                                                <button type="submit" class="vg-btn vg-btn-sm vg-btn-reject">Reject</button>
+                                            </form>
+
+                                            <!-- Delete Form -->
+                                            <form method="post" asp-page-handler="Delete"
+                                                  onsubmit="return confirm('Delete pending request #@req.Return_ID?');">
+                                                <input type="hidden" name="returnId" value="@req.Return_ID" />
+                                                <button type="submit" class="vg-btn vg-btn-sm">Delete</button>
+                                            </form>
+                                        </div>
+                                    }
+                                    else
+                                    {
+                                        <span class="vg-panel-meta">Processed</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <p class="vg-footnote">
+                Approving a <strong>Return</strong> restocks the returned SKU at this branch. Approving an <strong>Exchange</strong> restocks the returned SKU and deducts the replacement SKU.
+            </p>
+        }
     </div>
 </div>
