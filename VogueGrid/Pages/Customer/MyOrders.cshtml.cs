@@ -16,8 +16,8 @@ namespace VogueGrid.Pages.Customer
 
         public MyOrdersModel(IConfiguration configuration)
         {
-            _connectionString = configuration.GetConnectionString("VogueGridDB")
-                ?? throw new InvalidOperationException("Connection string 'VogueGridDB' not found.");
+            _connectionString = configuration.GetConnectionString("DefaultConnection")
+                ?? throw new InvalidOperationException("Connection string 'DefaultConnection' not found.");
         }
 
         public List<OrderSummaryViewModel> CustomerOrders { get; set; } = new List<OrderSummaryViewModel>();
@@ -117,12 +117,13 @@ namespace VogueGrid.Pages.Customer
                     : $"{ReturnInput.Reason.Trim()} (Requested replacement: {ReturnInput.RequestedSKU.Trim()})";
 
                 const string sql = @"
-                    DECLARE @NewReturnId INT = ISNULL((SELECT MAX(Return_ID) FROM Return_Exchange), 0) + 1;
-                    INSERT INTO Return_Exchange
-                        (Return_ID, Request_Type, Request_Date, Request_Status, Reason, Quantity, Order_ID, SKU, Handled_By)
-                    VALUES
-                        (@NewReturnId, @RequestType, GETDATE(), 'Under Review', @Reason, @Quantity, @OrderId, @SKU, NULL);
-                    SELECT @NewReturnId;";
+    DECLARE @NewReturnId INT = ISNULL((SELECT MAX(Return_ID) FROM Return_Exchange), 0) + 1;
+    DECLARE @AssociateId INT = (SELECT Sales_Associate_ID FROM Customer_Order WHERE Order_ID = @OrderId);
+    INSERT INTO Return_Exchange
+        (Return_ID, Request_Type, Request_Date, Request_Status, Reason, Quantity, Order_ID, SKU, Handled_By)
+    VALUES
+        (@NewReturnId, @RequestType, GETDATE(), 'Pending', @Reason, @Quantity, @OrderId, @SKU, @AssociateId);
+    SELECT @NewReturnId;";
 
                 int returnId;
                 using (var cmd = new SqlCommand(sql, conn))
@@ -148,7 +149,7 @@ namespace VogueGrid.Pages.Customer
 
         private void LoadDataFromDb(int? selectedOrderId)
         {
-            int customerId = HttpContext.Session.GetInt32("AccountId") ?? 1;
+            int customerId = HttpContext.Session.GetInt32("AccountID") ?? 1;
 
             try
             {
