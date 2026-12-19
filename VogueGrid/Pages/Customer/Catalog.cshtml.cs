@@ -14,7 +14,6 @@ namespace VogueGrid.Pages.Customer
             _config = config;
         }
 
-        // Filled automatically from the filter form (?category=Tops&gender=Men ...)
         [BindProperty(SupportsGet = true)] public string? Category { get; set; }
         [BindProperty(SupportsGet = true)] public string? Gender { get; set; }
         [BindProperty(SupportsGet = true)] public string? Size { get; set; }
