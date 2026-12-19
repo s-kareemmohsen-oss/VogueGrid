@@ -44,6 +44,22 @@
         margin-bottom: 16px;
     }
 
+    .vg-item-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+
+    .vg-detail-img {
+        width: 240px;
+        height: 280px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
     .item-details-list {
         list-style: none;
         display: flex;
@@ -51,7 +67,7 @@
         gap: 10px;
         font-size: 13px;
         color: rgba(243, 246, 248, 0.86);
-        margin-bottom: 20px;
+        margin-bottom: 0;
         padding-left: 0;
     }
 
@@ -251,12 +267,19 @@
     <section class="glass-box">
         <h2 class="section-title">Item @Model.Item!.Id.ToString("00") &middot; @Model.Item.Name</h2>
 
-        <ul class="item-details-list">
-            <li>Category: @Model.Item.Category</li>
-            <li>Supplier: @Model.Item.Supplier</li>
-            <li>Gender: @Model.Item.GenderLabel</li>
-            <li>Base price: @Model.Item.PriceText</li>
-        </ul>
+        <div class="vg-item-top">
+            <img src="@($"/pics/{Uri.EscapeDataString(Model.Item.Name)}.jpg")"
+                 onerror="if(!this.dataset.tried){this.dataset.tried=1; this.src='@($"/pics/{Uri.EscapeDataString(Model.Item.Name)}.jpeg")';} else {this.style.display='none';}"
+                 alt="@Model.Item.Name"
+                 class="vg-detail-img" />
+
+            <ul class="item-details-list">
+                <li>Category: @Model.Item.Category</li>
+                <li>Supplier: @Model.Item.Supplier</li>
+                <li>Gender: @Model.Item.GenderLabel</li>
+                <li>Base price: @Model.Item.PriceText</li>
+            </ul>
+        </div>
 
         <form method="post" asp-page-handler="AddToCart">
             <div class="form-grid-3">

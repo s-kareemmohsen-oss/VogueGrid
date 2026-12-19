@@ -171,6 +171,14 @@
         flex-direction: column;
     }
 
+    .vg-product-img {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+
     .vg-product-title {
         font-size: 1.05rem;
         font-weight: 600;
@@ -333,6 +341,11 @@
         @foreach (var item in Model.Items)
         {
             <article class="vg-product-card">
+                <img src="@($"/pics/{Uri.EscapeDataString(item.Name)}.jpg")"
+                     onerror="if(!this.dataset.tried){this.dataset.tried=1; this.src='@($"/pics/{Uri.EscapeDataString(item.Name)}.jpeg")';} else {this.style.display='none';}"
+                     alt="@item.Name"
+                     class="vg-product-img"
+                     loading="lazy" />
                 <h3 class="vg-product-title">@item.Name</h3>
                 <ul class="vg-product-meta">
                     <li>Category: @item.Category</li>

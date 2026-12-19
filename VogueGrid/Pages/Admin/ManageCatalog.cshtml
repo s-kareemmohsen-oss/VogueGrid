@@ -10,6 +10,7 @@
         background: linear-gradient(135deg, #163840 0%, #1f4e5b 100%);
         border-radius: 14px;
     }
+
     .vg-section-card {
         border: none;
         border-radius: 14px;
@@ -174,7 +175,15 @@
                         {
                             <tr>
                                 <td class="fw-semibold">#@item.ItemId</td>
-                                <td class="fw-bold">@item.ItemName</td>
+                                <td class="fw-bold">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img src="@($"/pics/{Uri.EscapeDataString(item.ItemName)}.jpg")"
+                                             onerror="if(!this.dataset.tried){this.dataset.tried=1; this.src='@($"/pics/{Uri.EscapeDataString(item.ItemName)}.jpeg")';} else {this.style.display='none';}"
+                                             alt="@item.ItemName"
+                                             style="width: 38px; height: 38px; object-fit: cover; border-radius: 6px;" />
+                                        <span>@item.ItemName</span>
+                                    </div>
+                                </td>
                                 <td><span class="badge bg-light text-dark border">@item.Category</span></td>
                                 <td>@item.Supplier</td>
                                 <td class="text-center"><span class="badge bg-secondary">@item.Gender</span></td>
