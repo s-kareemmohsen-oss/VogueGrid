@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
@@ -62,6 +63,12 @@ namespace VogueGrid.Pages.Customer
 
             [Required]
             public string PaymentMethod { get; set; } = "Cash";
+
+            // Credit Card fields (validated when PaymentMethod == "Credit Card")
+            public string? CardHolderName { get; set; }
+            public string? CardNumber { get; set; }
+            public string? CardExpiry { get; set; }
+            public string? CardCvv { get; set; }
         }
 
         public IActionResult OnGet()
@@ -161,6 +168,29 @@ namespace VogueGrid.Pages.Customer
                 return Page();
             }
 
+            string normalizedCardNumber = Regex.Replace(CheckoutInput.CardNumber ?? string.Empty, @"\s+", "");
+            string normalizedCvv = (CheckoutInput.CardCvv ?? string.Empty).Trim();
+            string normalizedExpiry = (CheckoutInput.CardExpiry ?? string.Empty).Trim();
+            string normalizedHolder = (CheckoutInput.CardHolderName ?? string.Empty).Trim();
+
+            if (CheckoutInput.PaymentMethod == "Credit Card")
+            {
+                if (string.IsNullOrWhiteSpace(normalizedHolder))
+                    ModelState.AddModelError("CheckoutInput.CardHolderName", "Cardholder name is required.");
+
+                if (!Regex.IsMatch(normalizedCardNumber, @"^\d{16}$"))
+                    ModelState.AddModelError("CheckoutInput.CardNumber", "Card number must be exactly 16 digits.");
+
+                if (!Regex.IsMatch(normalizedExpiry, @"^(0[1-9]|1[0-2])\/\d{2}$"))
+                    ModelState.AddModelError("CheckoutInput.CardExpiry", "Expiry date must be in MM/YY format.");
+
+                if (!Regex.IsMatch(normalizedCvv, @"^\d{3,4}$"))
+                    ModelState.AddModelError("CheckoutInput.CardCvv", "CVV must be 3 or 4 digits.");
+
+                if (!ModelState.IsValid)
+                    return Page();
+            }
+
             int? sessionCustomerId = HttpContext.Session.GetInt32("AccountID");
             if (sessionCustomerId == null)
             {
@@ -179,31 +209,39 @@ namespace VogueGrid.Pages.Customer
 
             try
             {
-                // 1. Insert into Payment
+                // 1. Insert into Payment (with card info when Credit Card is selected)
                 const string paymentSql = @"
                     DECLARE @NewPaymentId INT = ISNULL((SELECT MAX(Payment_ID) FROM Payment), 0) + 1;
-                    INSERT INTO Payment (Payment_ID, Payment_Date, Amount_Paid, Payment_Method)
-                    VALUES (@NewPaymentId, GETDATE(), @AmountPaid, @PaymentMethod);
+                    INSERT INTO Payment
+                        (Payment_ID, Payment_Date, Amount_Paid, Payment_Method, Card_Holder_Name, Card_Number_Last4, Card_Expiry, Card_CVV_Hash)
+                    VALUES
+                        (@NewPaymentId, GETDATE(), @AmountPaid, @PaymentMethod, @CardHolderName, @CardLast4, @CardExpiry, @CardCvv);
                     SELECT @NewPaymentId;";
+
+                bool isCard = CheckoutInput.PaymentMethod == "Credit Card";
+                string? cardLast4 = isCard ? normalizedCardNumber[^4..] : null;
 
                 int paymentId;
                 using (var cmd = new SqlCommand(paymentSql, conn, tx))
                 {
                     cmd.Parameters.AddWithValue("@AmountPaid", OrderTotal);
                     cmd.Parameters.AddWithValue("@PaymentMethod", CheckoutInput.PaymentMethod);
+                    cmd.Parameters.AddWithValue("@CardHolderName", isCard ? normalizedHolder : (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@CardLast4", isCard ? cardLast4! : (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@CardExpiry", isCard ? normalizedExpiry : (object)DBNull.Value);
+                    cmd.Parameters.AddWithValue("@CardCvv", isCard ? normalizedCvv : (object)DBNull.Value);
                     paymentId = (int)cmd.ExecuteScalar();
                 }
 
                 // 2. Insert into Customer_Order
                 const string orderSql = @"
-    DECLARE @NewOrderId INT = ISNULL((SELECT MAX(Order_ID) FROM Customer_Order), 0) + 1;
-    INSERT INTO Customer_Order
-        (Order_ID, Order_Date, Total_Amount, Order_Type, Order_Status, Customer_ID, Branch_ID, Sales_Associate_ID, Payment_ID)
-    VALUES
-        (@NewOrderId, GETDATE(), @TotalAmount, @OrderType, 'Pending', @CustomerId, @BranchId, NULL, @PaymentId);
-    SELECT @NewOrderId;";
+                    DECLARE @NewOrderId INT = ISNULL((SELECT MAX(Order_ID) FROM Customer_Order), 0) + 1;
+                    INSERT INTO Customer_Order
+                        (Order_ID, Order_Date, Total_Amount, Order_Type, Order_Status, Customer_ID, Branch_ID, Sales_Associate_ID, Payment_ID)
+                    VALUES
+                        (@NewOrderId, GETDATE(), @TotalAmount, @OrderType, 'Pending', @CustomerId, @BranchId, NULL, @PaymentId);
+                    SELECT @NewOrderId;";
 
-                // The table only allows 'Online' or 'In-Store'
                 string dbOrderType = CheckoutInput.OrderType == "Store Pickup" ? "In-Store" : "Online";
 
                 int orderId;
