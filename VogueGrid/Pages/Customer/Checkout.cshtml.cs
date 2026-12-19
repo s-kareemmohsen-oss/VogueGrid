@@ -272,4 +272,163 @@ namespace VogueGrid.Pages.Customer
                          Delivery_Street, Delivery_City)
                     VALUES
                         (@NewOrderId, GETDATE(), @TotalAmount, @OrderType, 'Pending',
-                         @CustomerId, @BranchId, NULL,
+                         @CustomerId, @BranchId, NULL, @PaymentId,
+                         @Street, @City);
+                    SELECT @NewOrderId;";
+
+                string dbOrderType = isPickup ? "In-Store" : "Online";
+
+                int orderId;
+                using (var cmd = new SqlCommand(orderSql, conn, tx))
+                {
+                    AddMoney(cmd, "@TotalAmount", OrderTotal);
+                    cmd.Parameters.Add("@OrderType", SqlDbType.VarChar, 10).Value = dbOrderType;
+                    cmd.Parameters.Add("@CustomerId", SqlDbType.Int).Value = customerId;
+                    cmd.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
+                    cmd.Parameters.Add("@PaymentId", SqlDbType.Int).Value = paymentId;
+                    cmd.Parameters.Add("@Street", SqlDbType.VarChar, 200).Value = isPickup ? DBNull.Value : street;
+                    cmd.Parameters.Add("@City", SqlDbType.VarChar, 100).Value = isPickup ? DBNull.Value : city;
+                    orderId = (int)cmd.ExecuteScalar();
+                }
+
+                // 3. Order_Item + stock decrement
+                const string itemSql = @"
+                    INSERT INTO Order_Item (Order_ID, SKU, Quantity, Unit_Price)
+                    VALUES (@OrderId, @SKU, @Quantity, @UnitPrice);";
+
+                const string stockSql = @"
+                    UPDATE Stocks
+                    SET Quantity_In_Stock = Quantity_In_Stock - @Quantity
+                    WHERE Branch_ID = @BranchId AND SKU = @SKU AND Quantity_In_Stock >= @Quantity;";
+
+                foreach (var item in CartItems)
+                {
+                    using (var cmd = new SqlCommand(itemSql, conn, tx))
+                    {
+                        cmd.Parameters.Add("@OrderId", SqlDbType.Int).Value = orderId;
+                        cmd.Parameters.Add("@SKU", SqlDbType.VarChar, 50).Value = item.SKU;
+                        cmd.Parameters.Add("@Quantity", SqlDbType.Int).Value = item.Quantity;
+                        AddMoney(cmd, "@UnitPrice", item.UnitPrice);
+                        cmd.ExecuteNonQuery();
+                    }
+
+                    int updated;
+                    using (var cmd = new SqlCommand(stockSql, conn, tx))
+                    {
+                        cmd.Parameters.Add("@BranchId", SqlDbType.Int).Value = branchId;
+                        cmd.Parameters.Add("@SKU", SqlDbType.VarChar, 50).Value = item.SKU;
+                        cmd.Parameters.Add("@Quantity", SqlDbType.Int).Value = item.Quantity;
+                        updated = cmd.ExecuteNonQuery();
+                    }
+
+                    if (updated == 0)
+                    {
+                        tx.Rollback();
+                        ModelState.AddModelError(string.Empty,
+                            $"Not enough stock for {item.ItemName} ({item.Color}, {item.Size}) at the selected branch.");
+                        return Page();
+                    }
+                }
+
+                tx.Commit();
+                HttpContext.Session.Remove(CartSessionKey);
+
+                TempData["SuccessMessage"] = $"Order #ORD-{orderId} placed successfully!";
+                return RedirectToPage("/Customer/MyOrders", new { selectedOrderId = orderId });
+            }
+            catch (SqlException ex)
+            {
+                try { tx.Rollback(); } catch { }
+                ModelState.AddModelError(string.Empty, $"Database error while placing order: {ex.Message}");
+                return Page();
+            }
+        }
+
+        // Finds the first branch that has enough stock for every item in the cart
+        private int? FindDeliveryBranch()
+        {
+            using var conn = new SqlConnection(_connectionString);
+            conn.Open();
+
+            foreach (var branch in AvailableBranches)
+            {
+                bool canFulfil = true;
+
+                foreach (var item in CartItems)
+                {
+                    using var cmd = new SqlCommand(
+                        "SELECT ISNULL(SUM(Quantity_In_Stock), 0) FROM Stocks WHERE Branch_ID = @b AND SKU = @s;", conn);
+                    cmd.Parameters.Add("@b", SqlDbType.Int).Value = branch.BranchId;
+                    cmd.Parameters.Add("@s", SqlDbType.VarChar, 50).Value = item.SKU;
+
+                    if (Convert.ToInt32(cmd.ExecuteScalar()) < item.Quantity)
+                    {
+                        canFulfil = false;
+                        break;
+                    }
+                }
+
+                if (canFulfil) return branch.BranchId;
+            }
+
+            return null;
+        }
+
+        private static void AddMoney(SqlCommand cmd, string name, decimal value)
+        {
+            var p = cmd.Parameters.Add(name, SqlDbType.Decimal);
+            p.Precision = 7;
+            p.Scale = 2;
+            p.Value = value;
+        }
+
+        // A card is valid through the last day of its expiry month
+        private static bool IsExpired(string mmYy)
+        {
+            int month = int.Parse(mmYy.Substring(0, 2), CultureInfo.InvariantCulture);
+            int year = 2000 + int.Parse(mmYy.Substring(3, 2), CultureInfo.InvariantCulture);
+            var lastDay = new DateTime(year, month, 1).AddMonths(1).AddDays(-1);
+            return lastDay < DateTime.Today;
+        }
+
+        private void LoadData()
+        {
+            CartItems = GetCartFromSession();
+            AvailableBranches = LoadBranchesFromDb();
+        }
+
+        private List<BranchViewModel> LoadBranchesFromDb()
+        {
+            var branches = new List<BranchViewModel>();
+
+            using var conn = new SqlConnection(_connectionString);
+            conn.Open();
+            const string sql = "SELECT Branch_ID, Branch_Name, City FROM Store_Branch ORDER BY Branch_ID;";
+
+            using var cmd = new SqlCommand(sql, conn);
+            using var reader = cmd.ExecuteReader();
+            while (reader.Read())
+            {
+                branches.Add(new BranchViewModel
+                {
+                    BranchId = reader.GetInt32(0),
+                    BranchName = reader.GetString(1),
+                    City = reader.GetString(2)
+                });
+            }
+            return branches;
+        }
+
+        private List<CartItemViewModel> GetCartFromSession()
+        {
+            var json = HttpContext.Session.GetString(CartSessionKey);
+            if (string.IsNullOrEmpty(json)) return new List<CartItemViewModel>();
+            return JsonSerializer.Deserialize<List<CartItemViewModel>>(json) ?? new List<CartItemViewModel>();
+        }
+
+        private void SaveCartToSession(List<CartItemViewModel> cart)
+        {
+            HttpContext.Session.SetString(CartSessionKey, JsonSerializer.Serialize(cart));
+        }
+    }
+}
