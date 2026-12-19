@@ -372,13 +372,12 @@
 
 @section Scripts {
     <script>
-        /** @@type {{Sku: string, Size: string, Color: string, Units: number, Availability: string}[]} */
         const variants = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Variants));
 
-        const sizeEl = /** @@type {HTMLSelectElement} */ (document.getElementById("size"));
-        const colorEl = /** @@type {HTMLSelectElement} */ (document.getElementById("color"));
+        const sizeEl = (document.getElementById("size"));
+        const colorEl = (document.getElementById("color"));
         const skuTextEl = document.getElementById("selectedSkuText");
-        const skuHiddenEl = /** @@type {HTMLInputElement} */ (document.getElementById("selectedSku"));
+        const skuHiddenEl = (document.getElementById("selectedSku"));
         const availTextEl = document.getElementById("availabilityText");
 
         function refresh() {
