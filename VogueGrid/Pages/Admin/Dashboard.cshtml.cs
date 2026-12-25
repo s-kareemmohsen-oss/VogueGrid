@@ -17,17 +17,13 @@ namespace VogueGrid.Pages.Admin
             _connectionString = configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
         }
 
-        // Logged-in Admin display
         public string AdminEmail { get; set; } = string.Empty;
         public string? ErrorMessage { get; set; }
 
-        // KPI Summary (from ahmed.sql Query 1)
         public DashboardKpi Kpi { get; set; } = new();
 
-        // Branch Overview (from ahmed.sql Query 2)
         public List<BranchSummaryRow> BranchSummaries { get; set; } = new();
 
-        // Dropdowns & Filters (from ahmed.sql Query 3 & 4)
         public List<BranchOption> Branches { get; set; } = new();
 
         [BindProperty(SupportsGet = true)] public int? BranchId { get; set; }
@@ -36,10 +32,8 @@ namespace VogueGrid.Pages.Admin
         [BindProperty(SupportsGet = true)] public DateTime? EndDate { get; set; }
         [BindProperty(SupportsGet = true)] public int? ViewOrderId { get; set; }
 
-        // Filtered Orders List
         public List<OrderMonitorRow> Orders { get; set; } = new();
 
-        // Selected Order Detail Inspector
         public OrderDetailView? SelectedOrder { get; set; }
 
         public IActionResult OnGet()
