@@ -1,266 +1,482 @@
 ﻿@page
 @model IndexModel
 @{
-    ViewData["Title"] = "Home page";
+    ViewData["Title"] = "VogueGrid";
+    var slides = Model.Items.OrderBy(_ => Guid.NewGuid()).Take(6).ToList();
 }
-
 
 <style>
     body {
-        background:
-            radial-gradient(circle at 20% 80%, rgba(235, 87, 87, 0.55), transparent 45%),
-            radial-gradient(circle at 85% 30%, rgba(242, 153, 74, 0.50), transparent 50%),
-            linear-gradient(160deg, #163840 0%, #1f4e5b 45%, #102a33 100%),
-            url('/images/login-bg.jpg') center/cover no-repeat fixed !important;
+        background: radial-gradient(circle at 20% 80%, rgba(235, 87, 87, 0.55), transparent 45%), radial-gradient(circle at 85% 30%, rgba(242, 153, 74, 0.50), transparent 50%), linear-gradient(160deg, #163840 0%, #1f4e5b 45%, #102a33 100%) !important;
         min-height: 100vh;
+        color: #ffffff;
     }
 
-    .glass-wrapper {
-        min-height: calc(100vh - 110px);
+    .vg-page-wrap {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 3rem;
+    }
+
+    .vg-topbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .vg-micro-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: rgba(226, 236, 240, 0.72);
+        margin-bottom: 0.25rem;
+    }
+
+    .vg-page-title {
+        font-size: 2.1rem;
+        font-weight: 700;
+        letter-spacing: -0.015em;
+        color: #ffffff;
+        margin: 0;
+    }
+
+    .vg-btn-primary {
+        background-color: #ffffff;
+        color: #182529 !important;
+        border: 1px solid #ffffff;
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        padding: 0.55rem 1.35rem;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+        transition: background-color 0.18s ease, transform 0.18s ease;
+    }
+
+        .vg-btn-primary:hover {
+            background-color: #e6eef0;
+            transform: translateY(-1px);
+        }
+
+    .vg-btn-secondary {
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff !important;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        padding: 0.55rem 1.25rem;
+        text-decoration: none;
+        display: inline-block;
+        cursor: pointer;
+        transition: background-color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    }
+
+        .vg-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.18);
+            border-color: rgba(255, 255, 255, 0.6);
+            transform: translateY(-1px);
+        }
+
+    /* Slideshow */
+    .vg-slider {
+        position: relative;
+        overflow: hidden;
+        border-radius: 18px;
+        margin-bottom: 1.75rem;
+        height: 320px;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.28);
+    }
+
+    .vg-slide {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+        padding: 1.5rem 3.5rem;
+        text-decoration: none;
+        color: #ffffff;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.6s ease;
+    }
+
+        .vg-slide.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+    .vg-slide-img {
+        width: 240px;
+        height: 260px;
+        object-fit: cover;
+        border-radius: 14px;
+        flex-shrink: 0;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .vg-slide-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+    }
+
+    .vg-slide-badge {
+        font-size: 0.72rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: rgba(226, 236, 240, 0.75);
+    }
+
+    .vg-slide-name {
+        font-size: 1.85rem;
+        font-weight: 700;
+        margin: 0;
+        color: #ffffff;
+    }
+
+    .vg-slide-price {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: rgba(243, 246, 248, 0.92);
+    }
+
+    .vg-slide-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.35);
+        color: #ffffff;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        cursor: pointer;
+        z-index: 2;
+        font-size: 1rem;
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 1.5rem 1rem;
     }
 
-    .glass-card {
-        width: 100%;
-        max-width: 420px;
-        background: rgba(255, 255, 255, 0.08);
-        backdrop-filter: blur(18px);
-        -webkit-backdrop-filter: blur(18px);
-        border: 1.5px solid rgba(255, 255, 255, 0.65);
-        border-radius: 22px;
-        padding: 2.6rem 2.3rem;
-        color: #ffffff;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
-        transition: max-width 0.25s ease;
+        .vg-slide-nav:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+    .vg-slide-prev {
+        left: 12px;
     }
 
-    .glass-card.register-mode {
-        max-width: 650px;
+    .vg-slide-next {
+        right: 12px;
     }
 
-    .glass-title {
-        font-size: 2rem;
-        font-weight: 700;
-        text-align: center;
-        margin-bottom: 2rem;
-        letter-spacing: 0.5px;
-    }
-
-  
-    .glass-field {
-        position: relative;
-        margin-bottom: 1.75rem;
-    }
-
-    .glass-field input,
-    .glass-field select {
-        width: 100%;
-        background: transparent !important;
-        border: none;
-        border-bottom: 1.5px solid rgba(255, 255, 255, 0.85);
-        border-radius: 0;
-        padding: 0.55rem 0.15rem;
-        color: #ffffff !important;
-        font-size: 0.98rem;
-        outline: none;
-        box-shadow: none !important;
-    }
-
-    .glass-field select option {
-        background-color: #163840;
-        color: #ffffff;
-    }
-
-    .glass-field label {
+    .vg-slide-dots {
         position: absolute;
-        left: 0.15rem;
-        top: 0.55rem;
-        color: rgba(255, 255, 255, 0.9);
-        font-size: 0.98rem;
-        pointer-events: none;
-        transition: all 0.2s ease;
-    }
-
-    .glass-field input:focus ~ label,
-    .glass-field input:not(:placeholder-shown) ~ label,
-    .glass-field select:focus ~ label,
-    .glass-field select.has-value ~ label {
-        top: -0.95rem;
-        font-size: 0.78rem;
-        color: rgba(255, 255, 255, 0.8);
-    }
-
-    .glass-options {
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
         display: flex;
+        gap: 8px;
+        z-index: 2;
+    }
+
+    .vg-slide-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.35);
+        border: none;
+        padding: 0;
+        cursor: pointer;
+        transition: background-color 0.2s, transform 0.2s;
+    }
+
+        .vg-slide-dot.active {
+            background: #ffffff;
+            transform: scale(1.25);
+        }
+
+    /* Category Pills */
+    .vg-filter-bar {
+        display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
-        font-size: 0.88rem;
-        margin-bottom: 1.6rem;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
     }
 
-    .glass-options a,
-    .glass-footer a {
-        color: #ffffff;
-        font-weight: 600;
-        text-decoration: none;
+    .vg-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.55rem;
     }
 
-    .glass-options a:hover,
-    .glass-footer a:hover {
-        text-decoration: underline;
-    }
-
-    .glass-btn {
-        width: 100%;
-        background: #ffffff;
-        color: #111111;
-        border: none;
-        border-radius: 30px;
-        padding: 0.78rem 1rem;
-        font-size: 1.02rem;
-        font-weight: 600;
+    .vg-pill {
+        background: rgba(255, 255, 255, 0.08);
+        color: rgba(255, 255, 255, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        border-radius: 999px;
+        padding: 0.4rem 1.05rem;
+        font-size: 0.82rem;
+        font-weight: 500;
         cursor: pointer;
-        transition: transform 0.15s ease, background-color 0.15s ease;
+        transition: all 0.18s ease;
     }
 
-    .glass-btn:hover {
-        background: #f1f1f1;
-        transform: translateY(-1px);
+        .vg-pill.active,
+        .vg-pill:hover {
+            background: #ffffff;
+            color: #182529;
+            border-color: #ffffff;
+        }
+
+    .vg-status-text {
+        font-size: 0.84rem;
+        color: rgba(235, 240, 242, 0.78);
+        margin: 0;
     }
 
-    .glass-footer {
-        text-align: center;
-        margin-top: 1.5rem;
-        font-size: 0.9rem;
-        color: rgba(255, 255, 255, 0.92);
+    /* Product Cards */
+    .vg-product-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1.25rem;
+    }
+
+    .vg-card-link {
+        text-decoration: none;
+        color: inherit;
+        display: block;
+    }
+
+    .vg-product-card {
+        height: 100%;
+        padding: 1.35rem;
+        display: flex;
+        flex-direction: column;
+        background: rgba(255, 255, 255, 0.06);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 16px;
+        box-shadow: 0 14px 34px rgba(0, 0, 0, 0.26);
+        transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .vg-card-link:hover .vg-product-card {
+        transform: translateY(-5px);
+        border-color: rgba(255, 255, 255, 0.6);
+        box-shadow: 0 22px 44px rgba(0, 0, 0, 0.36);
+    }
+
+    .vg-product-img {
+        width: 100%;
+        height: 240px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin-bottom: 1rem;
+    }
+
+    .vg-product-title {
+        font-size: 1.05rem;
+        font-weight: 600;
+        color: #ffffff;
+        margin: 0 0 0.85rem 0;
+    }
+
+    .vg-product-meta {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 1.25rem 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        font-size: 0.83rem;
+        color: rgba(243, 246, 248, 0.86);
+    }
+
+    .vg-card-action {
+        margin-top: auto;
+    }
+
+    @@media (max-width: 992px) {
+        .vg-product-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @@media (max-width: 768px) {
+        .vg-product-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .vg-slider {
+            height: 400px;
+        }
+
+        .vg-slide {
+            flex-direction: column;
+            justify-content: center;
+            text-align: center;
+            gap: 1rem;
+            padding: 1.25rem 2.5rem;
+        }
+
+        .vg-slide-img {
+            width: 180px;
+            height: 180px;
+        }
     }
 </style>
 
-<div class="glass-wrapper">
-    <div class="glass-card @(Model.ShowRegister ? "register-mode" : "")">
-
-        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
-        {
-            <div class="alert alert-danger alert-dismissible fade show py-2 px-3 mb-3 small" role="alert">
-                @Model.ErrorMessage
-                <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert"></button>
-            </div>
-        }
-
-        @if (!Model.ShowRegister)
-        {
-            <h2 class="glass-title">Login</h2>
-
-            <form method="post" asp-page-handler="Login">
-                <div class="glass-field">
-                    <input asp-for="LoginEmail" type="email" placeholder=" " required />
-                    <label>Email</label>
-                </div>
-
-                <div class="glass-field">
-                    <input asp-for="LoginPassword" type="password" placeholder=" " required />
-                    <label>Password</label>
-                </div>
-
-                <div class="glass-options">
-                    <label class="d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
-                        <input type="checkbox" class="form-check-input mt-0" checked />
-                        <span>Remember me</span>
-                    </label>
-                    <a href="#">Forgot Password?</a>
-                </div>
-
-                <button type="submit" class="glass-btn">Login</button>
-            </form>
-
-            <div class="glass-footer">
-                Don't have an account? <a asp-page="/Index" asp-route-ShowRegister="true">Register</a>
-            </div>
-        }
-        else
-        {
-            <h2 class="glass-title">Register</h2>
-
-            <form method="post" asp-page-handler="Register">
-                <div class="row g-3">
-                    <div class="col-md-6">
-                        <div class="glass-field">
-                            <input asp-for="FirstName" placeholder=" " required />
-                            <label>First Name *</label>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="glass-field">
-                            <input asp-for="LastName" placeholder=" " />
-                            <label>Last Name</label>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="glass-field">
-                            <input asp-for="Username" placeholder=" " required />
-                            <label>Username *</label>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="glass-field">
-                            <input asp-for="PhoneNumber" placeholder=" " required />
-                            <label>Phone Number *</label>
-                        </div>
-                    </div>
-                    <div class="col-md-8">
-                        <div class="glass-field">
-                            <input asp-for="Email" type="email" placeholder=" " required />
-                            <label>Email *</label>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="glass-field">
-                            <select asp-for="PreferredSize" class="has-value">
-                                <option value="XS">XS</option>
-                                <option value="S">S</option>
-                                <option value="M" selected>M</option>
-                                <option value="L">L</option>
-                                <option value="XL">XL</option>
-                            </select>
-                            <label>Preferred Size</label>
-                        </div>
-                    </div>
-                    <div class="col-12">
-                        <div class="glass-field">
-                            <input asp-for="Password" type="password" placeholder=" " required />
-                            <label>Password *</label>
-                        </div>
-                    </div>
-                    <div class="col-md-4">
-                        <div class="glass-field mb-2">
-                            <input asp-for="AddressCity" placeholder=" " />
-                            <label>City</label>
-                        </div>
-                    </div>
-                    <div class="col-md-5">
-                        <div class="glass-field mb-2">
-                            <input asp-for="AddressStreet" placeholder=" " />
-                            <label>Street</label>
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <div class="glass-field mb-2">
-                            <input asp-for="BuildingNo" placeholder=" " />
-                            <label>Building No.</label>
-                        </div>
-                    </div>
-                </div>
-
-                <button type="submit" class="glass-btn mt-3">Create Account</button>
-            </form>
-
-            <div class="glass-footer">
-                Already have an account? <a asp-page="/Index">Login</a>
-            </div>
-        }
-
+<div class="vg-page-wrap">
+    <!-- Top Header -->
+    <div class="vg-topbar">
+        <div>
+            <div class="vg-micro-label">VogueGrid &middot; Collection</div>
+            <h1 class="vg-page-title">Discover Our Clothes</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-page="/Login" class="vg-btn-secondary">Sign In</a>
+            <a asp-page="/Login" asp-route-ShowRegister="true" class="vg-btn-primary">Create Account</a>
+        </div>
     </div>
+
+    <!-- Featured Random Slideshow -->
+    @if (slides.Count > 0)
+    {
+        <section class="vg-slider" id="vgSlider">
+            @for (int i = 0; i < slides.Count; i++)
+            {
+                var s = slides[i];
+                <a asp-page="/Login" asp-route-itemId="@s.Id" class="vg-slide @(i == 0 ? "active" : "")">
+                    <img src="@($"/pics/{Uri.EscapeDataString(s.Name)}.jpg")"
+                         onerror="if(!this.dataset.tried){this.dataset.tried=1; this.src='@($"/pics/{Uri.EscapeDataString(s.Name)}.jpeg")';} else {this.style.display='none';}"
+                         alt="@s.Name"
+                         class="vg-slide-img" />
+                    <div class="vg-slide-info">
+                        <span class="vg-slide-badge">Featured &middot; @s.Category &middot; @s.GenderLabel</span>
+                        <h2 class="vg-slide-name">@s.Name</h2>
+                        <div class="vg-slide-price">@s.PriceText</div>
+                        <span class="vg-btn-primary" style="width: fit-content; margin-top: 0.4rem;">Sign in to shop &rarr;</span>
+                    </div>
+                </a>
+            }
+
+            <button type="button" class="vg-slide-nav vg-slide-prev" onclick="vgMoveSlide(-1)">&#10094;</button>
+            <button type="button" class="vg-slide-nav vg-slide-next" onclick="vgMoveSlide(1)">&#10095;</button>
+
+            <div class="vg-slide-dots">
+                @for (int i = 0; i < slides.Count; i++)
+                {
+                    <button type="button" class="vg-slide-dot @(i == 0 ? "active" : "")" onclick="vgGoToSlide(@i)"></button>
+                }
+            </div>
+        </section>
+    }
+
+    <!-- Category Filter Pills -->
+    <div class="vg-filter-bar">
+        <p class="vg-status-text" id="vgCountText">
+            @Model.Items.Count items &mdash; click any item to sign in and shop
+        </p>
+        <div class="vg-pills" id="vgCategoryPills">
+            <button type="button" class="vg-pill active" data-category="All">All</button>
+            @foreach (var cat in Model.Categories)
+            {
+                <button type="button" class="vg-pill" data-category="@cat">@cat</button>
+            }
+        </div>
+    </div>
+
+    <!-- Product Cards from Database -->
+    <section class="vg-product-grid" id="vgProductGrid">
+        @foreach (var item in Model.Items)
+        {
+            <a asp-page="/Login" asp-route-itemId="@item.Id" class="vg-card-link" data-category="@item.Category">
+                <article class="vg-product-card">
+                    <img src="@($"/pics/{Uri.EscapeDataString(item.Name)}.jpg")"
+                         onerror="if(!this.dataset.tried){this.dataset.tried=1; this.src='@($"/pics/{Uri.EscapeDataString(item.Name)}.jpeg")';} else {this.style.display='none';}"
+                         alt="@item.Name"
+                         class="vg-product-img"
+                         loading="lazy" />
+                    <h3 class="vg-product-title">@item.Name</h3>
+                    <ul class="vg-product-meta">
+                        <li>Category: @item.Category</li>
+                        <li>Gender: @item.GenderLabel</li>
+                        <li>Price: @item.PriceText</li>
+                    </ul>
+                    <div class="vg-card-action">
+                        <span class="vg-btn-secondary">Sign in to view &rarr;</span>
+                    </div>
+                </article>
+            </a>
+        }
+    </section>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            const slider = document.getElementById('vgSlider');
+            if (slider) {
+                const slides = slider.querySelectorAll('.vg-slide');
+                const dots = slider.querySelectorAll('.vg-slide-dot');
+                let current = 0;
+                let timer;
+
+                window.vgGoToSlide = function (index) {
+                    slides[current].classList.remove('active');
+                    dots[current].classList.remove('active');
+                    current = (index + slides.length) % slides.length;
+                    slides[current].classList.add('active');
+                    dots[current].classList.add('active');
+                };
+
+                window.vgMoveSlide = function (step) {
+                    vgGoToSlide(current + step);
+                };
+
+                function startAuto() {
+                    timer = setInterval(() => vgMoveSlide(1), 4000);
+                }
+
+                slider.addEventListener('mouseenter', () => clearInterval(timer));
+                slider.addEventListener('mouseleave', startAuto);
+                startAuto();
+            }
+
+            const pills = document.querySelectorAll('#vgCategoryPills .vg-pill');
+            const cards = document.querySelectorAll('#vgProductGrid .vg-card-link');
+            const countText = document.getElementById('vgCountText');
+
+            pills.forEach(pill => {
+                pill.addEventListener('click', () => {
+                    pills.forEach(p => p.classList.remove('active'));
+                    pill.classList.add('active');
+
+                    const selected = pill.dataset.category;
+                    let visible = 0;
+                    cards.forEach(card => {
+                        const match = selected === 'All' || card.dataset.category === selected;
+                        card.style.display = match ? '' : 'none';
+                        if (match) visible++;
+                    });
+                    countText.textContent = visible + ' items — click any item to sign in and shop';
+                });
+            });
+        })();
+    </script>
+}
