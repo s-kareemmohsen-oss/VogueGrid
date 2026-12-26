@@ -131,7 +131,7 @@ namespace VogueGrid.Pages.Customer
             if (HttpContext.Session.GetInt32("AccountID") == null)
             {
                 TempData["ErrorMessage"] = "Please log in to add items to your cart.";
-                return RedirectToPage("/Index");
+                return RedirectToPage("/Login", new { itemId = id });
             }
 
             if (id == null) return RedirectToPage("/Customer/Catalog");
@@ -230,6 +230,96 @@ namespace VogueGrid.Pages.Customer
             TempData["SuccessMessage"] =
                 $"{newItem.ItemName} ({newItem.Size}, {newItem.Color}) × {quantity} added to your cart.";
             return RedirectToPage("/Customer/Checkout");
+        }
+
+        // ---------------------------------------------------------------
+        // Submit a customer review for the current item
+        // ---------------------------------------------------------------
+        public IActionResult OnPostSubmitReview(int? id, int? rating, string? comment)
+        {
+            int? accountId = HttpContext.Session.GetInt32("AccountID");
+            if (accountId == null)
+            {
+                TempData["ErrorMessage"] = "Please log in to submit a review.";
+                return RedirectToPage("/Login", new { itemId = id });
+            }
+
+            if (id == null) return RedirectToPage("/Customer/Catalog");
+
+            if (rating == null || rating < 1 || rating > 5)
+            {
+                TempData["ErrorMessage"] = "Please select a rating between 1 and 5.";
+                return RedirectToPage(new { id });
+            }
+
+            if (string.IsNullOrWhiteSpace(comment))
+            {
+                TempData["ErrorMessage"] = "Please enter a review comment.";
+                return RedirectToPage(new { id });
+            }
+
+            try
+            {
+                using var conn = new SqlConnection(_config.GetConnectionString("VogueGridDB"));
+                conn.Open();
+
+                bool hasReviewId = false;
+                bool isIdentity = false;
+                using (var checkCmd = new SqlCommand(@"
+                    SELECT
+                        CASE WHEN COL_LENGTH('Review', 'Review_ID') IS NOT NULL THEN 1 ELSE 0 END,
+                        ISNULL(COLUMNPROPERTY(OBJECT_ID('Review'), 'Review_ID', 'IsIdentity'), 0);", conn))
+                using (var r = checkCmd.ExecuteReader())
+                {
+                    if (r.Read())
+                    {
+                        hasReviewId = r.GetInt32(0) == 1;
+                        isIdentity = r.GetInt32(1) == 1;
+                    }
+                }
+
+                if (hasReviewId && !isIdentity)
+                {
+                    int nextReviewId;
+                    using (var maxCmd = new SqlCommand("SELECT ISNULL(MAX(Review_ID), 0) + 1 FROM Review;", conn))
+                    {
+                        nextReviewId = Convert.ToInt32(maxCmd.ExecuteScalar());
+                    }
+
+                    const string insertWithIdSql = @"
+                        INSERT INTO Review (Review_ID, Customer_ID, Item_ID, Rating_Stars, Comment_Text, Review_Date)
+                        VALUES (@ReviewId, @CustomerId, @ItemId, @Rating, @Comment, GETDATE());";
+
+                    using var cmd = new SqlCommand(insertWithIdSql, conn);
+                    cmd.Parameters.AddWithValue("@ReviewId", nextReviewId);
+                    cmd.Parameters.AddWithValue("@CustomerId", accountId.Value);
+                    cmd.Parameters.AddWithValue("@ItemId", id.Value);
+                    cmd.Parameters.AddWithValue("@Rating", rating.Value);
+                    cmd.Parameters.AddWithValue("@Comment", comment.Trim());
+                    cmd.ExecuteNonQuery();
+                }
+                else
+                {
+                    const string insertSql = @"
+                        INSERT INTO Review (Customer_ID, Item_ID, Rating_Stars, Comment_Text, Review_Date)
+                        VALUES (@CustomerId, @ItemId, @Rating, @Comment, GETDATE());";
+
+                    using var cmd = new SqlCommand(insertSql, conn);
+                    cmd.Parameters.AddWithValue("@CustomerId", accountId.Value);
+                    cmd.Parameters.AddWithValue("@ItemId", id.Value);
+                    cmd.Parameters.AddWithValue("@Rating", rating.Value);
+                    cmd.Parameters.AddWithValue("@Comment", comment.Trim());
+                    cmd.ExecuteNonQuery();
+                }
+
+                TempData["SuccessMessage"] = "Thank you! Your review has been submitted.";
+            }
+            catch (SqlException ex)
+            {
+                TempData["ErrorMessage"] = $"Could not submit review: {ex.Message}";
+            }
+
+            return RedirectToPage(new { id });
         }
     }
 
