@@ -122,9 +122,20 @@ namespace VogueGrid.Pages.Admin
                         ErrorMessage = "Please select a Store Branch for the new Sales Associate.";
                         return RedirectToPage(new { RoleFilter, SearchTerm });
                     }
-                    const string sql = "INSERT INTO Sales_Associate (Account_ID, Branch_ID) VALUES (@AccountID, @BranchID);";
+
+                    int nextEmpCode;
+                    using (var empCmd = new SqlCommand("SELECT ISNULL(MAX(Employee_Code), 100) + 1 FROM Sales_Associate;", conn, tx))
+                    {
+                        nextEmpCode = Convert.ToInt32(empCmd.ExecuteScalar());
+                    }
+
+                    const string sql = @"
+        INSERT INTO Sales_Associate (Account_ID, Employee_Code, Hire_Date, Branch_ID)
+        VALUES (@AccountID, @EmployeeCode, GETDATE(), @BranchID);";
+
                     using var cmd = new SqlCommand(sql, conn, tx);
                     cmd.Parameters.AddWithValue("@AccountID", nextId);
+                    cmd.Parameters.AddWithValue("@EmployeeCode", nextEmpCode);
                     cmd.Parameters.AddWithValue("@BranchID", NewUser.BranchId.Value);
                     cmd.ExecuteNonQuery();
                 }
@@ -147,7 +158,7 @@ namespace VogueGrid.Pages.Admin
             }
             catch (SqlException ex) when (ex.Number == 2627 || ex.Number == 2601)
             {
-                ErrorMessage = "That Username or Email already exists. Please use a unique value.";
+                ErrorMessage = $"Duplicate value error: {ex.Message}";
             }
             catch (SqlException ex) when (ex.Number == 547)
             {
@@ -223,6 +234,23 @@ namespace VogueGrid.Pages.Admin
                 conn.Open();
                 using var tx = conn.BeginTransaction();
 
+                if (roleType == "Associate")
+                {
+                    using (var cmdOrders = new SqlCommand(
+                        "UPDATE Customer_Order SET Sales_Associate_ID = NULL WHERE Sales_Associate_ID = @AccountID;", conn, tx))
+                    {
+                        cmdOrders.Parameters.AddWithValue("@AccountID", accountId);
+                        cmdOrders.ExecuteNonQuery();
+                    }
+
+                    using (var cmdReturns = new SqlCommand(
+                        "UPDATE Return_Exchange SET Handled_By = NULL WHERE Handled_By = @AccountID;", conn, tx))
+                    {
+                        cmdReturns.Parameters.AddWithValue("@AccountID", accountId);
+                        cmdReturns.ExecuteNonQuery();
+                    }
+                }
+
                 string childDelete = roleType switch
                 {
                     "Admin" => "DELETE FROM Administrator WHERE Account_ID = @AccountID;",
@@ -258,7 +286,6 @@ namespace VogueGrid.Pages.Admin
 
             return RedirectToPage(new { RoleFilter, SearchTerm });
         }
-
         private bool IsAdmin() =>
             string.Equals(HttpContext.Session.GetString("UserRole"), "Admin", StringComparison.OrdinalIgnoreCase);
 

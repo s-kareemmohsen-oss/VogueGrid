@@ -119,11 +119,24 @@ namespace VogueGrid.Pages.Customer
                 const string sql = @"
     DECLARE @NewReturnId INT = ISNULL((SELECT MAX(Return_ID) FROM Return_Exchange), 0) + 1;
     DECLARE @AssociateId INT = (SELECT Sales_Associate_ID FROM Customer_Order WHERE Order_ID = @OrderId);
+
+    IF @AssociateId IS NULL
+    BEGIN
+        SELECT TOP 1 @AssociateId = sa.Account_ID
+        FROM Sales_Associate sa
+        INNER JOIN Customer_Order co ON sa.Branch_ID = co.Branch_ID
+        WHERE co.Order_ID = @OrderId;
+    END
+
+    IF @AssociateId IS NULL
+        SELECT TOP 1 @AssociateId = Account_ID FROM Sales_Associate;
+
     INSERT INTO Return_Exchange
         (Return_ID, Request_Type, Request_Date, Request_Status, Reason, Quantity, Order_ID, SKU, Handled_By)
     VALUES
         (@NewReturnId, @RequestType, GETDATE(), 'Pending', @Reason, @Quantity, @OrderId, @SKU, @AssociateId);
-    SELECT @NewReturnId;";
+
+    SELECT @NewReturnId;"; 
 
                 int returnId;
                 using (var cmd = new SqlCommand(sql, conn))
